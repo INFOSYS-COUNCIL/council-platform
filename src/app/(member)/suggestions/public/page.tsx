@@ -19,6 +19,7 @@ export default function PublicSuggestionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon="chat"
         title="모두의 건의"
         description="학생들이 전체 공개로 남긴 건의와 학생회 답변입니다. 작성자 이름은 보이지 않습니다."
       />
@@ -43,17 +44,23 @@ async function PublicSuggestions() {
     .limit(100);
 
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  if (data.length === 0) return <EmptyState title="아직 공개된 건의가 없습니다." />;
+  if (data.length === 0)
+    return <EmptyState title="아직 공개된 건의가 없습니다." />;
 
   return (
-    <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+    <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
       {data.map((s) => (
         <li key={s.id}>
-          <Link href={`/suggestions/public/${s.id}`} className={`flex items-center justify-between gap-3 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}>
+          <Link
+            href={`/suggestions/public/${s.id}`}
+            className={`flex items-center justify-between gap-3 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+          >
             <span className="min-w-0">
               <span className="block truncate font-medium">{s.title}</span>
               <span className="block text-sm text-zinc-600 dark:text-zinc-400">
-                {new Date(s.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}
+                {new Date(s.created_at).toLocaleDateString("ko-KR", {
+                  timeZone: "Asia/Seoul",
+                })}
               </span>
             </span>
             <SuggestionStatusBadge status={s.status} />

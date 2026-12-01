@@ -4,11 +4,15 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { SelectField } from "@/components/ui/form-field";
+import { ViewSelect } from "@/components/ui/select-menu";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/detail";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
+import {
+  FOCUS_RING,
+  LinkButton,
+  SecondaryLinkButton,
+} from "@/components/ui/link-button";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { PillLink } from "@/components/ui/pagination";
@@ -26,7 +30,11 @@ export const metadata: Metadata = {
 export default function PagesPage(props: PageProps<"/pages">) {
   return (
     <div className="space-y-6">
-      <PageHeader title="페이지" actions={<LinkButton href="/pages/new">페이지 만들기</LinkButton>} />
+      <PageHeader
+        icon="book"
+        title="페이지"
+        actions={<LinkButton href="/pages/new">페이지 만들기</LinkButton>}
+      />
       <Suspense fallback={<Skeleton />}>
         <PagesContent searchParams={props.searchParams} />
       </Suspense>
@@ -34,9 +42,19 @@ export default function PagesPage(props: PageProps<"/pages">) {
   );
 }
 
-type Row = { id: string; title: string; tags: string[]; meeting_at: string; created_by: string; };
+type Row = {
+  id: string;
+  title: string;
+  tags: string[];
+  meeting_at: string;
+  created_by: string;
+};
 
-async function PagesContent({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>>; }) {
+async function PagesContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const membership = await requireMember("/pages");
   const me = await getCurrentUserId();
   const raw = await searchParams;
@@ -44,7 +62,9 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
   const tag = typeof raw.tag === "string" ? raw.tag : "";
   const sort: "desc" | "asc" = raw.sort === "asc" ? "asc" : "desc";
   const grouped = raw.group === "tag";
-  const href = (change: Partial<{ tag: string; sort: string; group: boolean; }>) => {
+  const href = (
+    change: Partial<{ tag: string; sort: string; group: boolean }>,
+  ) => {
     const next = { tag, sort, group: grouped, ...change };
     const p = new URLSearchParams();
     if (q) p.set("q", q);
@@ -62,25 +82,35 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
     .eq("kind", "PAGE")
     .is("guide_department_id", null);
   // 검색어의 %·_는 글자 그대로 찾는다
-  if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  if (q)
+    query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   if (tag) query = query.contains("tags", [tag]);
-  const { data, error } = await query.order("meeting_at", { ascending: sort === "asc" }).limit(200);
+  const { data, error } = await query
+    .order("meeting_at", { ascending: sort === "asc" })
+    .limit(200);
 
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   const today = todayInSeoul();
   const isExecutive = membership.role === "EXECUTIVE";
-  const allTags = [...new Set(data.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b, "ko"));
+  const allTags = [...new Set(data.flatMap((p) => p.tags))].sort((a, b) =>
+    a.localeCompare(b, "ko"),
+  );
 
   const list = (rows: Row[]) => (
-    <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+    <ul className="workspace-list">
       {rows.map((p) => (
         <li key={p.id} className="flex items-center gap-2 pr-2">
-          <Link href={`/pages/${p.id}`} className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}>
+          <Link
+            href={`/pages/${p.id}`}
+            className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+          >
             <span className="truncate font-semibold">{p.title}</span>
             <span className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
               {formatDateTime(p.meeting_at, today)}
               {p.tags.map((t) => (
-                <Badge key={t} tone="muted">#{t}</Badge>
+                <Badge key={t} tone="muted">
+                  #{t}
+                </Badge>
               ))}
             </span>
           </Link>
@@ -96,7 +126,9 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
                   content: (
                     <ActionForm action={deletePage} submitLabel="삭제">
                       <input type="hidden" name="page_id" value={p.id} />
-                      <p className="text-sm">이 페이지를 지웁니다. 되돌릴 수 없습니다.</p>
+                      <p className="text-sm">
+                        이 페이지를 삭제합니다. 되돌릴 수 없습니다.
+                      </p>
                     </ActionForm>
                   ),
                 },
@@ -110,7 +142,7 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+      <div className="workspace-toolbar justify-between">
         {/* GET 폼이라 JavaScript 없이도 검색된다 */}
         <form action="/pages" role="search" className="flex items-center gap-2">
           {tag && <input type="hidden" name="tag" value={tag} />}
@@ -124,30 +156,57 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
             name="q"
             defaultValue={q}
             placeholder="제목 검색"
-            className={`h-11 w-48 rounded-lg border border-border-input bg-surface px-3 text-sm ${FOCUS_RING}`}
+            className={`h-11 w-full min-w-0 rounded-lg border border-border-input bg-surface px-3 text-sm sm:w-56 ${FOCUS_RING}`}
           />
+          <Button type="submit" variant="secondary" icon="search">
+            검색
+          </Button>
         </form>
-        <nav aria-label="정렬과 보기" className="flex flex-wrap items-end gap-2 text-sm">
-          <form action="/pages" className="flex items-end gap-2">
-            {q && <input type="hidden" name="q" value={q} />}
-            {tag && <input type="hidden" name="tag" value={tag} />}
-            {grouped && <input type="hidden" name="group" value="tag" />}
-            <SelectField label="정렬" name="sort" defaultValue={sort} options={[{ value: "desc", label: "최신 날짜순" }, { value: "asc", label: "오래된 날짜순" }]} />
-            <Button type="submit" variant="secondary">적용</Button>
-          </form>
-          <SecondaryLinkButton href={href({ group: !grouped })} aria-current={grouped ? "true" : undefined} className={grouped ? "bg-foreground! text-background" : ""}>
+        <nav
+          aria-label="정렬과 보기"
+          className="flex flex-wrap items-end gap-2 text-sm"
+        >
+          <ViewSelect
+            label="정렬"
+            value={sort}
+            options={[
+              { value: "desc", label: "최신순", href: href({ sort: "desc" }) },
+              { value: "asc", label: "오래된순", href: href({ sort: "asc" }) },
+            ]}
+          />
+          <SecondaryLinkButton
+            icon="filter"
+            href={href({ group: !grouped })}
+            aria-current={grouped ? "true" : undefined}
+            className={
+              grouped ? "bg-accent-soft! text-accent border-accent/30" : ""
+            }
+          >
             태그별로 묶어 보기
           </SecondaryLinkButton>
+          {(q || tag || grouped || sort === "asc") && (
+            <SecondaryLinkButton href="/pages" icon="reset">
+              초기화
+            </SecondaryLinkButton>
+          )}
         </nav>
       </div>
 
       {allTags.length > 0 && (
-        <nav aria-label="태그로 거르기" className="flex flex-wrap gap-2 text-sm">
+        <nav
+          aria-label="태그로 거르기"
+          className="flex flex-wrap gap-2 text-sm"
+        >
           <PillLink variant="chip" href={href({ tag: "" })} current={!tag}>
             모든 태그
           </PillLink>
           {allTags.map((t) => (
-            <PillLink variant="chip" key={t} href={href({ tag: t })} current={tag === t}>
+            <PillLink
+              variant="chip"
+              key={t}
+              href={href({ tag: t })}
+              current={tag === t}
+            >
               {`#${t}`}
             </PillLink>
           ))}
@@ -156,23 +215,34 @@ async function PagesContent({ searchParams }: { searchParams: Promise<Record<str
 
       {data.length === 0 ? (
         <EmptyState
-          title={q || tag ? "찾는 페이지가 없습니다." : "아직 페이지가 없습니다."}
+          title={
+            q || tag ? "찾는 페이지가 없습니다." : "아직 페이지가 없습니다."
+          }
           action={<LinkButton href="/pages/new">+ 페이지 만들기</LinkButton>}
         />
       ) : grouped ? (
         // 태그마다 접었다 펴는 묶음. 태그가 여러 개인 페이지는 각 묶음에 나온다
         <div className="space-y-3">
           {[...allTags, ""].map((t) => {
-            const rows = data.filter((p) => (t ? p.tags.includes(t) : p.tags.length === 0));
+            const rows = data.filter((p) =>
+              t ? p.tags.includes(t) : p.tags.length === 0,
+            );
             if (rows.length === 0) return null;
             return (
               <details key={t || "none"} open className="group">
-                <summary className={`cursor-pointer list-none py-1 font-semibold ${FOCUS_RING}`}>
-                  <span aria-hidden="true" className="mr-1 inline-block transition-transform group-open:rotate-90">
+                <summary
+                  className={`cursor-pointer list-none py-1 font-semibold ${FOCUS_RING}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mr-1 inline-block transition-transform group-open:rotate-90"
+                  >
                     ›
                   </span>
                   {t ? `#${t}` : "태그 없음"}{" "}
-                  <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">({rows.length})</span>
+                  <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
+                    ({rows.length})
+                  </span>
                 </summary>
                 <div className="mt-2">{list(rows)}</div>
               </details>

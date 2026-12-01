@@ -5,15 +5,35 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FINANCE_EVENTS } from "@/lib/finance/labels";
 import { XlsxPreview } from "@/components/finance/xlsx-preview";
 import { downloadFinanceFile, uploadFinanceFile } from "@/lib/finance/files";
-import { addFinanceDocVersion, createFinanceDoc, importFinanceDoc, saveFinanceForm } from "@/app/(member)/finance/actions";
+import {
+  addFinanceDocVersion,
+  createFinanceDoc,
+  importFinanceDoc,
+  saveFinanceForm,
+} from "@/app/(member)/finance/actions";
 
-const INPUT = "h-11 w-full rounded-lg border border-border-input bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const INPUT =
+  "h-11 w-full rounded-lg border border-border-input bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const LABEL = "block space-y-1 text-sm font-medium";
-const PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60";
-const SECONDARY = "inline-flex min-h-11 items-center justify-center rounded-lg border border-border-input bg-surface px-4 text-sm font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800";
+const PRIMARY =
+  "text-action text-action-primary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
+const SECONDARY =
+  "text-action text-muted inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 
 // 화면 가운데 창(Esc·바깥 누르기로 닫힘)
-function Modal({ title, subtitle, wide, onClose, children }: { title: string; subtitle?: string; wide?: boolean; onClose: () => void; children: ReactNode }) {
+function Modal({
+  title,
+  subtitle,
+  wide,
+  onClose,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  wide?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -34,19 +54,33 @@ function Modal({ title, subtitle, wide, onClose, children }: { title: string; su
     >
       <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
         <div>
-          <h2 id={titleId} className="text-lg font-bold">{title}</h2>
+          <h2 id={titleId} className="text-lg font-bold">
+            {title}
+          </h2>
           {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
         </div>
-        <button type="button" onClick={onClose} aria-label="닫기 (Esc)" className="grid size-10 place-items-center rounded-lg text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="닫기 (Esc)"
+          className="text-action grid size-10 place-items-center rounded-lg text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        >
           ✕
         </button>
       </div>
-      <div className="max-h-[80vh] space-y-4 overflow-y-auto p-5">{children}</div>
+      <div className="max-h-[80vh] space-y-4 overflow-y-auto p-5">
+        {children}
+      </div>
     </dialog>
   );
 }
 
-const ErrorText = ({ error }: { error: string | null }) => (error ? <p role="alert" className="text-sm text-danger">{error}</p> : null);
+const ErrorText = ({ error }: { error: string | null }) =>
+  error ? (
+    <p role="alert" className="text-sm text-danger">
+      {error}
+    </p>
+  ) : null;
 
 // 양식 카드 → 읽기 전용 미리보기 + "이 양식으로 작업하기"(국장·회장단은 담당자 지정)
 export function FormPreviewButton({
@@ -56,7 +90,14 @@ export function FormPreviewButton({
   defaultSemester,
   today,
 }: {
-  form: { id: string; name: string; sensitive: boolean; version: number; path: string; fileName: string };
+  form: {
+    id: string;
+    name: string;
+    sensitive: boolean;
+    version: number;
+    path: string;
+    fileName: string;
+  };
   canAssign: boolean;
   members: { value: string; label: string }[];
   defaultSemester: string;
@@ -79,7 +120,10 @@ export function FormPreviewButton({
         }}
         className="flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-surface p-3.5 text-left shadow-sm hover:border-coral-300 dark:border-zinc-800 dark:hover:border-coral-800"
       >
-        <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-green-100 text-xs font-extrabold text-green-800 dark:bg-green-950 dark:text-green-300">
+        <span
+          aria-hidden="true"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-green-100 text-xs font-extrabold text-green-800 dark:bg-green-950 dark:text-green-300"
+        >
           XLS
         </span>
         <span className="min-w-0">
@@ -91,7 +135,12 @@ export function FormPreviewButton({
         </span>
       </button>
       {open && (
-        <Modal wide title={form.name} subtitle={`원본 양식 v${form.version} · 읽기 전용 미리보기(아직 업무가 만들어지지 않습니다)`} onClose={() => setOpen(false)}>
+        <Modal
+          wide
+          title={form.name}
+          subtitle={`원본 양식 v${form.version} · 읽기 전용 미리보기(아직 업무가 만들어지지 않습니다)`}
+          onClose={() => setOpen(false)}
+        >
           <XlsxPreview path={form.path} />
           <form
             className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
@@ -119,21 +168,40 @@ export function FormPreviewButton({
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={`${LABEL} sm:col-span-3`}>
                 <span>문서 제목</span>
-                <input name="title" required maxLength={120} className={INPUT} placeholder={`예: 11월 ${form.name}`} />
+                <input
+                  name="title"
+                  required
+                  maxLength={120}
+                  className={INPUT}
+                  placeholder={`예: 11월 ${form.name}`}
+                />
               </label>
               <label className={LABEL}>
                 <span>학기</span>
-                <input name="semester" required defaultValue={defaultSemester} pattern="\d{4}-[12]" className={INPUT} />
+                <input
+                  name="semester"
+                  required
+                  defaultValue={defaultSemester}
+                  pattern="\d{4}-[12]"
+                  className={INPUT}
+                />
               </label>
               <label className={LABEL}>
                 <span>기준일</span>
-                <input name="base_date" type="date" defaultValue={today} className={INPUT} />
+                <input
+                  name="base_date"
+                  type="date"
+                  defaultValue={today}
+                  className={INPUT}
+                />
               </label>
               <label className={LABEL}>
                 <span>행사</span>
                 <select name="event_category" className={INPUT}>
                   <option value="">행사 없음</option>
-                  {FINANCE_EVENTS.map((name) => <option key={name}>{name}</option>)}
+                  {FINANCE_EVENTS.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
                 </select>
               </label>
               {canAssign ? (
@@ -149,15 +217,26 @@ export function FormPreviewButton({
                   </select>
                 </label>
               ) : (
-                <p className="self-end pb-2 text-xs text-muted">국원이 만든 업무는 미배정으로 시작하고, 국장이 담당자를 지정합니다.</p>
+                <p className="self-end pb-2 text-xs text-muted">
+                  국원이 만든 업무는 미배정으로 시작하고, 국장이 담당자를
+                  지정합니다.
+                </p>
               )}
             </div>
             <ErrorText error={error} />
             <div className="flex justify-end gap-2">
-              <button type="button" className={SECONDARY} onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                className={`text-action ${SECONDARY}`}
+                onClick={() => setOpen(false)}
+              >
                 닫기
               </button>
-              <button type="submit" className={PRIMARY} disabled={busy}>
+              <button
+                type="submit"
+                className={`text-action ${PRIMARY}`}
+                disabled={busy}
+              >
                 {busy ? "만드는 중…" : "업무 만들기"}
               </button>
             </div>
@@ -184,18 +263,33 @@ function FileField({ label = ".xlsx 파일" }: { label?: string }) {
   );
 }
 
-// 양식 등록(재무국장·회장단). formId를 주면 새 버전 올리기
-export function RegisterFormButton({ termId, formId, label }: { termId: string; formId?: string; label: string }) {
+// 양식 등록(재무국장·회장단). formId를 주면 새 버전 업로드
+export function RegisterFormButton({
+  termId,
+  formId,
+  label,
+}: {
+  termId: string;
+  formId?: string;
+  label: string;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <button type="button" className={SECONDARY} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={`text-action ${SECONDARY}`}
+        onClick={() => setOpen(true)}
+      >
         {label}
       </button>
       {open && (
-        <Modal title={formId ? "양식 새 버전 올리기" : "양식 등록"} onClose={() => setOpen(false)}>
+        <Modal
+          title={formId ? "양식 새 버전 업로드" : "양식 등록"}
+          onClose={() => setOpen(false)}
+        >
           <form
             className="space-y-3"
             onSubmit={async (e) => {
@@ -204,7 +298,10 @@ export function RegisterFormButton({ termId, formId, label }: { termId: string; 
               setBusy(true);
               setError(null);
               try {
-                const file = await uploadFinanceFile(termId, f.get("file") as File);
+                const file = await uploadFinanceFile(
+                  termId,
+                  f.get("file") as File,
+                );
                 const result = await saveFinanceForm({
                   id: formId,
                   name: String(f.get("name") ?? ""),
@@ -223,20 +320,37 @@ export function RegisterFormButton({ termId, formId, label }: { termId: string; 
           >
             <label className={LABEL}>
               <span>양식 이름</span>
-              <input name="name" required maxLength={80} className={INPUT} placeholder="예: 회계장부" />
+              <input
+                name="name"
+                required
+                maxLength={80}
+                className={INPUT}
+                placeholder="예: 회계장부"
+              />
             </label>
             <FileField />
             <label className="flex items-start gap-2 text-sm">
-              <input name="sensitive" type="checkbox" className="mt-0.5 size-4 accent-coral-700" />
+              <input
+                name="sensitive"
+                type="checkbox"
+                className="mt-0.5 size-4 accent-coral-700"
+              />
               <span>
                 민감 양식(개인정보 포함)
-                <span className="block text-xs text-muted">이 양식으로 만든 문서는 회장단·재무국장·만든 사람·담당자만 봅니다. 예: 학생회비 납부자 명단</span>
+                <span className="block text-xs text-muted">
+                  이 양식으로 만든 문서는 회장단·재무국장·만든 사람·담당자만
+                  봅니다. 예: 학생회비 납부자 명단
+                </span>
               </span>
             </label>
             <ErrorText error={error} />
             <div className="flex justify-end">
-              <button type="submit" className={PRIMARY} disabled={busy}>
-                {busy ? "올리는 중…" : "등록"}
+              <button
+                type="submit"
+                className={`text-action ${PRIMARY}`}
+                disabled={busy}
+              >
+                {busy ? "업로드 중…" : "등록"}
               </button>
             </div>
           </form>
@@ -247,18 +361,34 @@ export function RegisterFormButton({ termId, formId, label }: { termId: string; 
 }
 
 // 참고 자료 등록(지난 자료, 업무 없이). 재무국장·회장단
-export function ImportDocButton({ termId, defaultSemester, today }: { termId: string; defaultSemester: string; today: string }) {
+export function ImportDocButton({
+  termId,
+  defaultSemester,
+  today,
+}: {
+  termId: string;
+  defaultSemester: string;
+  today: string;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <button type="button" className={SECONDARY} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={`text-action ${SECONDARY}`}
+        onClick={() => setOpen(true)}
+      >
         + 참고 자료 등록
       </button>
       {open && (
-        <Modal title="참고 자료 등록" subtitle="업무 작성에 참고할 실제 사례를 등록합니다." onClose={() => setOpen(false)}>
+        <Modal
+          title="참고 자료 등록"
+          subtitle="업무 작성에 참고할 실제 사례를 등록합니다."
+          onClose={() => setOpen(false)}
+        >
           <form
             className="space-y-3"
             onSubmit={async (e) => {
@@ -267,7 +397,10 @@ export function ImportDocButton({ termId, defaultSemester, today }: { termId: st
               setBusy(true);
               setError(null);
               try {
-                const file = await uploadFinanceFile(termId, f.get("file") as File);
+                const file = await uploadFinanceFile(
+                  termId,
+                  f.get("file") as File,
+                );
                 const result = await importFinanceDoc({
                   title: String(f.get("title") ?? ""),
                   semester: String(f.get("semester") ?? ""),
@@ -290,23 +423,44 @@ export function ImportDocButton({ termId, defaultSemester, today }: { termId: st
             </label>
             <label className={LABEL}>
               <span>학기</span>
-              <select name="semester" required defaultValue={defaultSemester} className={INPUT}>
+              <select
+                name="semester"
+                required
+                defaultValue={defaultSemester}
+                className={INPUT}
+              >
                 {Array.from({ length: 8 }, (_, index) => {
-                  const current = Number(defaultSemester.slice(0, 4)) * 2 + Number(defaultSemester.slice(-1)) - 1;
+                  const current =
+                    Number(defaultSemester.slice(0, 4)) * 2 +
+                    Number(defaultSemester.slice(-1)) -
+                    1;
                   const value = current + 2 - index;
-                  const semester = `${Math.floor(value / 2)}-${value % 2 + 1}`;
-                  return <option key={semester} value={semester}>{semester.slice(2)}</option>;
+                  const semester = `${Math.floor(value / 2)}-${(value % 2) + 1}`;
+                  return (
+                    <option key={semester} value={semester}>
+                      {semester.slice(2)}
+                    </option>
+                  );
                 })}
               </select>
             </label>
             <FileField />
             <label className="flex items-center gap-2 text-sm">
-              <input name="sensitive" type="checkbox" className="size-4 accent-coral-700" /> 민감 자료(국장·담당자만)
+              <input
+                name="sensitive"
+                type="checkbox"
+                className="size-4 accent-coral-700"
+              />{" "}
+              민감 자료(국장·담당자만)
             </label>
             <ErrorText error={error} />
             <div className="flex justify-end">
-              <button type="submit" className={PRIMARY} disabled={busy}>
-                {busy ? "올리는 중…" : "등록"}
+              <button
+                type="submit"
+                className={`text-action ${PRIMARY}`}
+                disabled={busy}
+              >
+                {busy ? "업로드 중…" : "등록"}
               </button>
             </div>
           </form>
@@ -316,10 +470,18 @@ export function ImportDocButton({ termId, defaultSemester, today }: { termId: st
   );
 }
 
-// 작성한 파일을 새 버전으로 올리기(담당자·재무국장·회장단)
-export function UploadVersionForm({ termId, docId }: { termId: string; docId: string }) {
+// 작성한 파일을 새 버전으로 업로드(담당자·재무국장·회장단)
+export function UploadVersionForm({
+  termId,
+  docId,
+}: {
+  termId: string;
+  docId: string;
+}) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
   return (
     <form
       className="space-y-3 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
@@ -331,10 +493,15 @@ export function UploadVersionForm({ termId, docId }: { termId: string; docId: st
         setMessage(null);
         try {
           const file = await uploadFinanceFile(termId, f.get("file") as File);
-          const result = await addFinanceDocVersion({ docId, filePath: file.path, fileName: file.name, note: String(f.get("note") ?? "") });
+          const result = await addFinanceDocVersion({
+            docId,
+            filePath: file.path,
+            fileName: file.name,
+            note: String(f.get("note") ?? ""),
+          });
           if (result.error) throw new Error(result.error);
           formEl.reset();
-          setMessage({ ok: true, text: "새 버전을 올렸습니다." });
+          setMessage({ ok: true, text: "새 버전을 업로드했습니다." });
         } catch (err) {
           setMessage({ ok: false, text: (err as Error).message });
         } finally {
@@ -342,35 +509,58 @@ export function UploadVersionForm({ termId, docId }: { termId: string; docId: st
         }
       }}
     >
-      <p className="font-semibold">작성한 파일 올리기</p>
-      <p className="text-sm text-muted">아래 최신 파일을 내려받아 엑셀에서 작성한 뒤, 새 버전으로 올립니다. 이전 버전은 그대로 남습니다.</p>
+      <p className="font-semibold">작성한 파일 업로드</p>
+      <p className="text-sm text-muted">
+        아래 최신 파일을 내려받아 엑셀에서 작성한 뒤, 새 버전으로 올립니다. 이전
+        버전은 그대로 남습니다.
+      </p>
       <FileField label="작성한 .xlsx 파일" />
       <label className={LABEL}>
         <span>메모(선택)</span>
-        <input name="note" maxLength={300} className={INPUT} placeholder="예: 11월 영수증 반영" />
+        <input
+          name="note"
+          maxLength={300}
+          className={INPUT}
+          placeholder="예: 11월 영수증 반영"
+        />
       </label>
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={`text-sm ${message.ok ? "text-green-700 dark:text-green-400" : "text-danger"}`}>
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={`text-sm ${message.ok ? "text-green-700 dark:text-green-400" : "text-danger"}`}
+        >
           {message.text}
         </p>
       )}
       <div className="flex justify-end">
-        <button type="submit" className={PRIMARY} disabled={busy}>
-          {busy ? "올리는 중…" : "새 버전 올리기"}
+        <button
+          type="submit"
+          className={`text-action ${PRIMARY}`}
+          disabled={busy}
+        >
+          {busy ? "업로드 중…" : "새 버전 업로드"}
         </button>
       </div>
     </form>
   );
 }
 
-export function DownloadButton({ path, fileName, label = "내려받기" }: { path: string; fileName: string; label?: string }) {
+export function DownloadButton({
+  path,
+  fileName,
+  label = "다운로드",
+}: {
+  path: string;
+  fileName: string;
+  label?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <span className="inline-flex flex-col items-end gap-1">
       <button
         type="button"
-        className={SECONDARY}
+        className={`text-action ${SECONDARY}`}
         disabled={busy}
         onClick={async () => {
           setBusy(true);

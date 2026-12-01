@@ -50,7 +50,10 @@ export function CardStage({
   const [fitScale, setFitScale] = useState(0.4);
   const [zoom, setZoom] = useState<number | null>(null); // null: 화면에 맞춤
   const scale = zoom ?? fitScale;
-  const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({
+    x: null,
+    y: null,
+  });
   // 휠로 확대할 때 마우스 아래 지점이 그대로 있게 스크롤을 맞춘다
   const anchor = useRef<{
     ix: number;
@@ -176,14 +179,28 @@ export function CardStage({
     const dy = (e.clientY - d.sy) / scale;
     const resize = d.mode === "resize";
     let r = resize
-      ? { x: d.ox, y: d.oy, w: Math.max(40, snap(d.ow + dx, grid)), h: Math.max(20, snap(d.oh + dy, grid)) }
-      : { x: snap(d.ox + dx, grid), y: snap(d.oy + dy, grid), w: d.ow, h: d.oh };
+      ? {
+          x: d.ox,
+          y: d.oy,
+          w: Math.max(40, snap(d.ow + dx, grid)),
+          h: Math.max(20, snap(d.oh + dy, grid)),
+        }
+      : {
+          x: snap(d.ox + dx, grid),
+          y: snap(d.oy + dy, grid),
+          w: d.ow,
+          h: d.oh,
+        };
     // 격자를 끈 때만 빨간 기준선에 붙인다(Alt를 누르면 붙이지 않는다)
     let g: { x: number | null; y: number | null } = { x: null, y: null };
     if (grid === 0 && !e.altKey) {
-      const others = elements.filter((o) => o.id !== d.id).map((o) => ({ x: o.x, y: o.y, w: o.w, h: heightOf(o) }));
+      const others = elements
+        .filter((o) => o.id !== d.id)
+        .map((o) => ({ x: o.x, y: o.y, w: o.w, h: heightOf(o) }));
       const m = smartSnap(r, others, frame, 6 / scale, resize);
-      r = resize ? { ...r, w: r.w + m.dx, h: r.h + m.dy } : { ...r, x: r.x + m.dx, y: r.y + m.dy };
+      r = resize
+        ? { ...r, w: r.w + m.dx, h: r.h + m.dy }
+        : { ...r, x: r.x + m.dx, y: r.y + m.dy };
       g = { x: m.guideX, y: m.guideY };
     }
     setGuides(g);
@@ -217,7 +234,7 @@ export function CardStage({
   return (
     <div ref={boxRef} className="w-full space-y-2">
       <div
-        className="flex items-center justify-center gap-1 text-sm"
+        className="flex flex-wrap items-center justify-center gap-1 text-sm"
         role="group"
         aria-label="확대·축소"
       >
@@ -368,10 +385,18 @@ export function CardStage({
               />
             )}
             {guides.x !== null && (
-              <div aria-hidden="true" className="pointer-events-none absolute top-0 bottom-0 bg-red-500" style={{ left: guides.x, width: 1 / scale }} />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 bg-red-500"
+                style={{ left: guides.x, width: 1 / scale }}
+              />
             )}
             {guides.y !== null && (
-              <div aria-hidden="true" className="pointer-events-none absolute right-0 left-0 bg-red-500" style={{ top: guides.y, height: 1 / scale }} />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 left-0 bg-red-500"
+                style={{ top: guides.y, height: 1 / scale }}
+              />
             )}
             {grid > 0 && (
               <div

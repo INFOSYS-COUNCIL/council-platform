@@ -1,10 +1,11 @@
 "use client";
 
-import Image from "next/image";
+import { CouncilLogo } from "@/components/ui/council-logo";
+import { Icon } from "@/components/ui/icon";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 // 구성원 화면의 왼쪽 사이드바(Linear 방식). 넓은 화면에서는 항상 보이고,
 // 좁은 화면(375px 등)에서는 위쪽 막대의 "메뉴" 버튼으로 연다.
@@ -32,7 +33,7 @@ export type NavIcon =
 
 export type NavGroup = {
   label: string;
-  items: readonly { href: string; label: string; icon: NavIcon; }[];
+  items: readonly { href: string; label: string; icon: NavIcon }[];
 };
 
 const FOCUS =
@@ -68,11 +69,13 @@ export function Sidebar({
   footer,
   roleLabel,
   platformName,
+  logoUrl,
 }: {
   groups: readonly NavGroup[];
   footer: NavGroup["items"];
   roleLabel?: string;
   platformName: string;
+  logoUrl: string;
 }) {
   const pathname = usePathname();
   // "/suggestions"와 "/suggestions/public"처럼 겹치는 주소는 가장 길게 맞는 메뉴 하나만 현재로 본다
@@ -83,11 +86,15 @@ export function Sidebar({
   // 메뉴를 연 주소를 기억한다. 다른 화면으로 이동하면 주소가 달라져 저절로 닫힌다.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const open = openedAt === pathname;
-  const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
+  const collapsed = useSyncExternalStore(
+    subscribeCollapsed,
+    readCollapsed,
+    () => false,
+  );
   const toggleCollapsed = () => {
     try {
       localStorage.setItem(COLLAPSED_KEY, collapsed ? "0" : "1");
-    } catch { }
+    } catch {}
     window.dispatchEvent(new Event(COLLAPSED_EVENT));
   };
   // 접혔을 때 넓은 화면에서만 글자를 숨긴다(스크린리더는 계속 읽는다).
@@ -109,7 +116,7 @@ export function Sidebar({
         aria-controls="member-nav"
         aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
         title={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
-        className={`absolute top-1/2 -right-5 z-10 -translate-y-1/2 hidden size-10 place-items-center rounded-full border border-zinc-300 bg-surface text-zinc-600 shadow-sm hover:text-zinc-950 md:grid dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-50 ${FOCUS}`}
+        className={`text-action sidebar-collapse ${`absolute top-1/2 -right-5 z-10 -translate-y-1/2 hidden size-10 place-items-center rounded-full border border-zinc-300 bg-surface text-zinc-600 shadow-sm hover:text-zinc-950 md:grid dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-50 ${FOCUS}`}`}
       >
         <Icon name={collapsed ? "expand" : "collapse"} />
       </button>
@@ -119,9 +126,11 @@ export function Sidebar({
           href="/"
           className={`flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1 ${FOCUS}`}
         >
-          <Image src="/council-logo.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg object-cover" />
+          <CouncilLogo src={logoUrl} />
           <span className={`min-w-0 ${hideWide}`}>
-            <span className="block truncate text-sm font-semibold">{platformName}</span>
+            <span className="block truncate text-sm font-semibold">
+              {platformName}
+            </span>
             {roleLabel && (
               <span className="hidden truncate text-xs md:block text-zinc-600 dark:text-zinc-400">
                 정보시스템학과 · {roleLabel}
@@ -134,7 +143,7 @@ export function Sidebar({
           aria-expanded={open}
           aria-controls="member-nav"
           onClick={() => setOpenedAt(open ? null : pathname)}
-          className={`inline-flex items-center gap-1.5 rounded-md border border-zinc-300 px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 md:hidden dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS}`}
+          className={`text-action ${`inline-flex items-center gap-1.5 rounded-md border border-zinc-300 px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 md:hidden dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS}`}`}
         >
           <Icon name={open ? "close" : "menu"} />
           <span className="sr-only">메뉴</span>
@@ -149,13 +158,19 @@ export function Sidebar({
         <div className="space-y-5">
           {groups.map((group) => (
             <div key={group.label}>
-              <p className={`px-2 pb-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 ${hideWide}`}>
+              <p
+                className={`px-2 pb-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 ${hideWide}`}
+              >
                 {group.label}
               </p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <NavLink item={item} current={item.href === currentHref} collapsed={collapsed} />
+                    <NavLink
+                      item={item}
+                      current={item.href === currentHref}
+                      collapsed={collapsed}
+                    />
                   </li>
                 ))}
               </ul>
@@ -165,7 +180,11 @@ export function Sidebar({
         <ul className="space-y-0.5 border-t border-zinc-200 pt-3 dark:border-zinc-800">
           {footer.map((item) => (
             <li key={item.href}>
-              <NavLink item={item} current={item.href === currentHref} collapsed={collapsed} />
+              <NavLink
+                item={item}
+                current={item.href === currentHref}
+                collapsed={collapsed}
+              />
             </li>
           ))}
         </ul>
@@ -220,12 +239,19 @@ function NavLink({
       onFocus={showTip}
       onMouseLeave={() => setTip(null)}
       onBlur={() => setTip(null)}
-      className={`flex items-center gap-2.5 min-h-11 rounded-lg px-3 py-2 text-sm ${FOCUS} ${current
-          ? "bg-surface font-semibold text-accent ring-1 ring-zinc-200 dark:ring-zinc-800"
+      className={`flex items-center gap-2.5 min-h-11 rounded-lg px-3 py-2 text-sm ${FOCUS} ${
+        current
+          ? "bg-accent-soft font-semibold text-accent"
           : "text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-50"
-        }`}
+      }`}
     >
-      <span className={current ? "text-coral-700 dark:text-coral-300" : "text-zinc-500 dark:text-zinc-400"}>
+      <span
+        className={
+          current
+            ? "text-coral-700 dark:text-coral-300"
+            : "text-zinc-500 dark:text-zinc-400"
+        }
+      >
         <Icon name={item.icon} />
       </span>
       <span className={collapsed ? "md:sr-only" : ""}>{item.label}</span>
@@ -239,114 +265,5 @@ function NavLink({
         </span>
       )}
     </Link>
-  );
-}
-
-// 선 아이콘(16px). 장식용이라 스크린리더에는 읽히지 않는다.
-const ICON_PATHS: Record<NavIcon | "menu" | "close", ReactNode> = {
-  home: <path d="M3 7.5 8 3.5l5 4V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3.5A.5.5 0 0 1 3 13Z" />,
-  tasks: (
-    <>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="m5.75 8 1.5 1.5 3-3" />
-    </>
-  ),
-  calendar: (
-    <>
-      <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
-      <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" />
-    </>
-  ),
-  doc: (
-    <>
-      <path d="M4 2.5h5l3 3v8a.5.5 0 0 1-.5.5h-7.5a.5.5 0 0 1-.5-.5v-10.5a.5.5 0 0 1 .5-.5Z" />
-      <path d="M9 2.5v3h3M5.5 8.5h5M5.5 11h3.5" />
-    </>
-  ),
-  pages: (
-    <>
-      <path d="M5.5 4.5V2.5h7v9h-2" />
-      <path d="M3.5 4.5h7v9h-7Z" />
-    </>
-  ),
-  book: <path d="M8 4.5C6.5 3.3 4.5 3 2.5 3.3v9.2c2-.3 4 0 5.5 1.2 1.5-1.2 3.5-1.5 5.5-1.2V3.3c-2-.3-4 0-5.5 1.2ZM8 4.5v9.2" />,
-  image: (
-    <>
-      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
-      <circle cx="6" cy="6" r="1.2" />
-      <path d="m3 12 3.5-3.5 2.5 2.5 1.5-1.5 2.5 2.5" />
-    </>
-  ),
-  wallet: (
-    <>
-      <rect x="2" y="4" width="12" height="9" rx="1.5" />
-      <path d="M2 6.5h12M10.5 9.5h1.5" />
-    </>
-  ),
-  chart: <path d="M2.5 13.5h11M4.5 11V7.5M8 11V4M11.5 11V9" />,
-  org: (
-    <>
-      <rect x="6" y="2" width="4" height="3" rx=".5" />
-      <rect x="2" y="11" width="4" height="3" rx=".5" />
-      <rect x="10" y="11" width="4" height="3" rx=".5" />
-      <path d="M8 5v3M4 11V8h8v3" />
-    </>
-  ),
-  globe: (
-    <>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M2.5 8h11M8 2.5c1.6 1.6 2.4 3.4 2.4 5.5S9.6 11.9 8 13.5M8 2.5C6.4 4.1 5.6 5.9 5.6 8s.8 3.9 2.4 5.5" />
-    </>
-  ),
-  inbox: (
-    <>
-      <path d="M2.5 9 4 3.5h8L13.5 9v3.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1Z" />
-      <path d="M2.5 9H6l.5 1.5h3L10 9h3.5" />
-    </>
-  ),
-  chat: <path d="M2.5 4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H6.5l-3 2.5v-2.5h0a1 1 0 0 1-1-1Z" />,
-  settings: (
-    <>
-      <path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7" />
-      <circle cx="11" cy="4.5" r="1.5" />
-      <circle cx="5" cy="11.5" r="1.5" />
-    </>
-  ),
-  user: (
-    <>
-      <circle cx="8" cy="5.5" r="2.5" />
-      <path d="M3 13.5a5 5 0 0 1 10 0" />
-    </>
-  ),
-  menu: <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />,
-  collapse: (
-    <>
-      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
-      <path d="M6 2.5v11M10.5 6 8.5 8l2 2" />
-    </>
-  ),
-  expand: (
-    <>
-      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
-      <path d="M6 2.5v11M8.5 6l2 2-2 2" />
-    </>
-  ),
-  close: <path d="m4 4 8 8M12 4l-8 8" />,
-};
-
-function Icon({ name }: { name: keyof typeof ICON_PATHS; }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {ICON_PATHS[name]}
-    </svg>
   );
 }

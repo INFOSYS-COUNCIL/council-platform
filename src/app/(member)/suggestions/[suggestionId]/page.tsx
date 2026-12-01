@@ -17,7 +17,9 @@ export const metadata: Metadata = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function SuggestionPage(props: PageProps<"/suggestions/[suggestionId]">) {
+export default function SuggestionPage(
+  props: PageProps<"/suggestions/[suggestionId]">,
+) {
   return (
     <Suspense fallback={<Skeleton />}>
       <SuggestionDetail params={props.params} />
@@ -25,7 +27,11 @@ export default function SuggestionPage(props: PageProps<"/suggestions/[suggestio
   );
 }
 
-async function SuggestionDetail({ params }: { params: Promise<{ suggestionId: string }> }) {
+async function SuggestionDetail({
+  params,
+}: {
+  params: Promise<{ suggestionId: string }>;
+}) {
   const { suggestionId } = await params;
   const me = await requireUser(`/suggestions/${suggestionId}`);
   if (!UUID.test(suggestionId)) notFound();
@@ -40,35 +46,41 @@ async function SuggestionDetail({ params }: { params: Promise<{ suggestionId: st
     .maybeSingle();
   if (!own) notFound();
 
-  const [{ data: s, error }, { data: answers, error: answersError }] = await Promise.all([
-    supabase.from("suggestions").select("id, title, content, status, created_at, withdrawn_at").eq("id", suggestionId).single(),
-    // 작성자 화면에는 공개 답변만. 작성자가 학생회 처리자이기도 하면 RLS가 내부 메모까지 돌려주므로 여기서 거른다
-    supabase
-      .from("suggestion_messages")
-      .select("id, body, created_at, updated_at")
-      .eq("suggestion_id", suggestionId)
-      .eq("message_type", "AUTHOR_VISIBLE")
-      .not("approved_at", "is", null)
-      .order("created_at"),
-  ]);
+  const [{ data: s, error }, { data: answers, error: answersError }] =
+    await Promise.all([
+      supabase
+        .from("suggestions")
+        .select("id, title, content, status, created_at, withdrawn_at")
+        .eq("id", suggestionId)
+        .single(),
+      // 작성자 화면에는 공개 답변만. 작성자가 학생회 처리자이기도 하면 RLS가 내부 메모까지 돌려주므로 여기서 거른다
+      supabase
+        .from("suggestion_messages")
+        .select("id, body, created_at, updated_at")
+        .eq("suggestion_id", suggestionId)
+        .eq("message_type", "AUTHOR_VISIBLE")
+        .not("approved_at", "is", null)
+        .order("created_at"),
+    ]);
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
 
   return (
     <div className="space-y-8">
       <PageHeader
+        icon="chat"
         title={s.title}
         description={`${new Date(s.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })} 제출`}
         actions={<SuggestionStatusBadge status={s.status} />}
       />
       <p>
-        <SecondaryLinkButton href="/suggestions">
-          ← 내 건의
-        </SecondaryLinkButton>
+        <SecondaryLinkButton href="/suggestions">← 내 건의</SecondaryLinkButton>
       </p>
       {s.withdrawn_at && <Alert tone="info">철회한 건의입니다.</Alert>}
 
       <Section title="내용">
-        <p className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">{s.content}</p>
+        <p className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          {s.content}
+        </p>
       </Section>
 
       <Section title="학생회 답변">
@@ -79,10 +91,20 @@ async function SuggestionDetail({ params }: { params: Promise<{ suggestionId: st
         ) : (
           <ol className="space-y-3">
             {answers.map((a) => (
-              <li key={a.id} className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-3 dark:bg-zinc-900">
+              <li
+                key={a.id}
+                className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-3 dark:bg-zinc-900"
+              >
                 <p className="whitespace-pre-wrap">{a.body}</p>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  {new Date(a.updated_at ?? a.created_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short" })}
+                  {new Date(a.updated_at ?? a.created_at).toLocaleString(
+                    "ko-KR",
+                    {
+                      timeZone: "Asia/Seoul",
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    },
+                  )}
                   {a.updated_at && " · 수정됨"}
                 </p>
               </li>

@@ -13,11 +13,20 @@ import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, isoToSeoulLocal, todayInSeoul } from "@/lib/dates";
-import { MEETING_SCOPE_LABELS, MEETING_STATUS_HELP, MEETING_STATUS_LABELS, type MeetingScope } from "@/lib/meetings/labels";
+import {
+  MEETING_SCOPE_LABELS,
+  MEETING_STATUS_HELP,
+  MEETING_STATUS_LABELS,
+  type MeetingScope,
+} from "@/lib/meetings/labels";
 import { markdownFileName } from "@/lib/meetings/export";
 import { byEditAmount, type EditStat } from "@/lib/meetings/edit-stats";
 import { fetchEditStats, fetchMeetingState } from "@/lib/meetings/queries";
-import { departmentSelectOptions, getTermOrgOptions, memberSelectOptions } from "@/lib/org/options";
+import {
+  departmentSelectOptions,
+  getTermOrgOptions,
+  memberSelectOptions,
+} from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import {
   addMeetingEditor,
@@ -36,7 +45,9 @@ export const metadata: Metadata = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function MeetingDetailPage(props: PageProps<"/meetings/[meetingId]">) {
+export default function MeetingDetailPage(
+  props: PageProps<"/meetings/[meetingId]">,
+) {
   return (
     <Suspense fallback={<Skeleton />}>
       <MeetingDetail params={props.params} />
@@ -44,7 +55,11 @@ export default function MeetingDetailPage(props: PageProps<"/meetings/[meetingId
   );
 }
 
-async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; }>; }) {
+async function MeetingDetail({
+  params,
+}: {
+  params: Promise<{ meetingId: string }>;
+}) {
   const { meetingId } = await params;
   const membership = await requireMember(`/meetings/${meetingId}`);
   if (!UUID.test(meetingId)) notFound();
@@ -52,9 +67,19 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
 
   const supabase = await createClient();
   const [meetingResult, editorsResult, rulesResult, org] = await Promise.all([
-    supabase.from("meeting_minutes").select("*, event:events(id, name)").eq("id", meetingId).maybeSingle(),
-    supabase.from("meeting_editors").select("user_id").eq("meeting_id", meetingId),
-    supabase.from("meeting_access_rules").select("subject_type, role_group, department_id").eq("meeting_id", meetingId),
+    supabase
+      .from("meeting_minutes")
+      .select("*, event:events(id, name)")
+      .eq("id", meetingId)
+      .maybeSingle(),
+    supabase
+      .from("meeting_editors")
+      .select("user_id")
+      .eq("meeting_id", meetingId),
+    supabase
+      .from("meeting_access_rules")
+      .select("subject_type, role_group, department_id")
+      .eq("meeting_id", meetingId),
     getTermOrgOptions(membership.termId),
   ]);
   if (meetingResult.error || editorsResult.error || rulesResult.error) {
@@ -68,12 +93,16 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
   let state;
   let stats: Map<string, EditStat>;
   try {
-    [state, stats] = await Promise.all([fetchMeetingState(supabase, meetingId), fetchEditStats(supabase, meetingId)]);
+    [state, stats] = await Promise.all([
+      fetchMeetingState(supabase, meetingId),
+      fetchEditStats(supabase, meetingId),
+    ]);
   } catch {
     return <Alert>본문을 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   }
 
-  const nameOf = (id: string) => org.members.find((m) => m.userId === id)?.name ?? "(비활성 구성원)";
+  const nameOf = (id: string) =>
+    org.members.find((m) => m.userId === id)?.name ?? "(비활성 구성원)";
   // 편집자 목록: 지정된 편집자만, 많이 고친 사람이 위로. 글자 수는 보이지 않고(수정 압박·부정확, QA 3차)
   // 실제로 편집했는지와 가장 많이 고친 "주 편집자"만 표시한다
   const assignedEditors = new Set(editorsResult.data.map((e) => e.user_id));
@@ -84,22 +113,43 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
   const isExecutive = membership.role === "EXECUTIVE";
   const isDirector = membership.role === "DIRECTOR";
   const canManage = isExecutive || (isDirector && meeting.created_by === me);
-  const canEdit = meeting.status === "DRAFT" && (isExecutive || assignedEditors.has(me));
+  const canEdit =
+    meeting.status === "DRAFT" && (isExecutive || assignedEditors.has(me));
   const archived = meeting.status === "ARCHIVED";
-  const canHandleArchived = isExecutive || (isDirector && meeting.author_id === me);
-  const canDelete = isExecutive || (isDirector && (meeting.created_by === me || meeting.author_id === me));
+  const canHandleArchived =
+    isExecutive || (isDirector && meeting.author_id === me);
+  const canDelete =
+    isExecutive ||
+    (isDirector && (meeting.created_by === me || meeting.author_id === me));
   const today = todayInSeoul();
 
-  const groupRule = rulesResult.data.find((r) => r.subject_type === "ROLE_GROUP");
+  const groupRule = rulesResult.data.find(
+    (r) => r.subject_type === "ROLE_GROUP",
+  );
   const scopeLabel = groupRule
-    ? MEETING_SCOPE_LABELS[groupRule.role_group as "ALL_COUNCIL" | "DIRECTORS" | "EXECUTIVES"].label
+    ? MEETING_SCOPE_LABELS[
+        groupRule.role_group as "ALL_COUNCIL" | "DIRECTORS" | "EXECUTIVES"
+      ].label
     : `선택한 국만 · ${rulesResult.data
-      .map((r) => org.departments.find((d) => d.id === r.department_id)?.name ?? "비활성 부서")
-      .join(", ")}`;
-  const currentScope: MeetingScope = (groupRule?.role_group as MeetingScope | undefined) ?? "DEPARTMENTS";
-  const currentDepartmentIds = groupRule ? [] : rulesResult.data.flatMap((r) => (r.department_id ? [r.department_id] : []));
+        .map(
+          (r) =>
+            org.departments.find((d) => d.id === r.department_id)?.name ??
+            "비활성 부서",
+        )
+        .join(", ")}`;
+  const currentScope: MeetingScope =
+    (groupRule?.role_group as MeetingScope | undefined) ?? "DEPARTMENTS";
+  const currentDepartmentIds = groupRule
+    ? []
+    : rulesResult.data.flatMap((r) =>
+        r.department_id ? [r.department_id] : [],
+      );
   const hidden = <input type="hidden" name="meeting_id" value={meeting.id} />;
-  const candidates = memberSelectOptions(org.members.filter((m) => m.role !== "EXECUTIVE" && !assignedEditors.has(m.userId)));
+  const candidates = memberSelectOptions(
+    org.members.filter(
+      (m) => m.role !== "EXECUTIVE" && !assignedEditors.has(m.userId),
+    ),
+  );
 
   // 관리 ⋯ 메뉴: 진행 상태·회의 정보·대표 작성자·삭제를 한곳에 모은다(화면에는 내용만 둔다)
   const manageItems: ManageItem[] = [];
@@ -111,9 +161,25 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
         content: (
           <ActionForm action={updateMeeting} submitLabel="저장">
             {hidden}
-            <TextField label="제목" name="title" required maxLength={100} defaultValue={meeting.title} />
-            <DateTimePicker label="회의 일시" name="meeting_at" required defaultValue={isoToSeoulLocal(meeting.meeting_at)} hint="한국 시간" />
-            <input type="hidden" name="orig_scope" value={`${currentScope}:${[...currentDepartmentIds].sort().join(",")}`} />
+            <TextField
+              label="제목"
+              name="title"
+              required
+              maxLength={100}
+              defaultValue={meeting.title}
+            />
+            <DateTimePicker
+              label="회의 일시"
+              name="meeting_at"
+              required
+              defaultValue={isoToSeoulLocal(meeting.meeting_at)}
+              hint="한국 시간"
+            />
+            <input
+              type="hidden"
+              name="orig_scope"
+              value={`${currentScope}:${[...currentDepartmentIds].sort().join(",")}`}
+            />
             <MeetingScopeFields
               departments={departmentSelectOptions(org.departments)}
               defaultScope={currentScope}
@@ -126,9 +192,17 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
         key: "author",
         label: "대표 작성자 바꾸기",
         content: (
-          <ActionForm action={setMeetingAuthor} submitLabel="대표 작성자 바꾸기">
+          <ActionForm
+            action={setMeetingAuthor}
+            submitLabel="대표 작성자 바꾸기"
+          >
             {hidden}
-            <SelectField label="대표 작성자" name="user_id" options={memberSelectOptions(org.members)} defaultValue={meeting.author_id} />
+            <SelectField
+              label="대표 작성자"
+              name="user_id"
+              options={memberSelectOptions(org.members)}
+              defaultValue={meeting.author_id}
+            />
           </ActionForm>
         ),
       },
@@ -139,7 +213,10 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
           <ActionForm action={changeMeetingStatus} submitLabel="보관하기">
             {hidden}
             <input type="hidden" name="status" value="ARCHIVED" />
-            <p className="text-sm">보관하면 목록의 &quot;보관됨&quot;으로 옮겨지고 본문이 잠겨 읽기만 할 수 있습니다.</p>
+            <p className="text-sm">
+              보관하면 목록의 &quot;보관됨&quot;으로 옮겨지고 본문이 잠겨 읽기만
+              할 수 있습니다.
+            </p>
           </ActionForm>
         ),
       },
@@ -153,7 +230,9 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
         <ActionForm action={changeMeetingStatus} submitLabel="다시 편집하기">
           {hidden}
           <input type="hidden" name="status" value="DRAFT" />
-          <p className="text-sm">&quot;편집 중&quot;으로 돌아가 다시 고칠 수 있게 됩니다.</p>
+          <p className="text-sm">
+            &quot;편집 중&quot;으로 돌아가 다시 고칠 수 있게 됩니다.
+          </p>
         </ActionForm>
       ),
     });
@@ -167,7 +246,9 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
         <ActionForm action={deleteMeeting} submitLabel="삭제">
           {hidden}
           <input type="hidden" name="status_tab" value={meeting.status} />
-          <p className="text-sm">이 회의록을 본문까지 완전히 지웁니다. 되돌릴 수 없습니다.</p>
+          <p className="text-sm">
+            이 회의록을 본문까지 완전히 삭제합니다. 되돌릴 수 없습니다.
+          </p>
         </ActionForm>
       ),
     });
@@ -176,11 +257,16 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
   return (
     <div className="space-y-8">
       <PageHeader
+        icon="doc"
         title={meeting.title}
         actions={
           <span className="flex items-center gap-1">
             <MeetingStatusBadge status={meeting.status} />
-            <ManageMenu title="회의록 관리" subtitle={meeting.title} items={manageItems} />
+            <ManageMenu
+              title="회의록 관리"
+              subtitle={meeting.title}
+              items={manageItems}
+            />
           </span>
         }
       />
@@ -189,19 +275,29 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
           ← 회의록 목록
         </SecondaryLinkButton>
       </p>
-      {meeting.status !== "DRAFT" && <Alert tone="info">
-        지금 <strong>{MEETING_STATUS_LABELS[meeting.status]}</strong> · {MEETING_STATUS_HELP[meeting.status]}
-      </Alert>}
+      {meeting.status !== "DRAFT" && (
+        <Alert tone="info">
+          지금 <strong>{MEETING_STATUS_LABELS[meeting.status]}</strong> ·{" "}
+          {MEETING_STATUS_HELP[meeting.status]}
+        </Alert>
+      )}
 
       <Section title="개요">
         <InfoList>
-          <Info label="회의 일시">{formatDateTime(meeting.meeting_at, today)}</Info>
+          <Info label="회의 일시">
+            {formatDateTime(meeting.meeting_at, today)}
+          </Info>
           <Info label="대표 작성자">{nameOf(meeting.author_id)}</Info>
           <Info label="열람 범위">{scopeLabel}</Info>
-          {meeting.confirmed_at && <Info label="최종 확정한 때">{formatDateTime(meeting.confirmed_at, today)}</Info>}
+          {meeting.confirmed_at && (
+            <Info label="최종 확정한 때">
+              {formatDateTime(meeting.confirmed_at, today)}
+            </Info>
+          )}
         </InfoList>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          회장단, 만든 사람, 대표 작성자와 편집자는 열람 범위와 상관없이 볼 수 있습니다.
+          회장단, 만든 사람, 대표 작성자와 편집자는 열람 범위와 상관없이 볼 수
+          있습니다.
           {meeting.event && " 행사를 볼 수 없는 사람은 볼 수 없습니다."}
         </p>
       </Section>
@@ -226,22 +322,39 @@ async function MeetingDetail({ params }: { params: Promise<{ meetingId: string; 
             <DialogButton label="+ 편집자 추가">
               <ActionForm action={addMeetingEditor} submitLabel="편집자 추가">
                 {hidden}
-                <SelectField label="추가할 사람" name="user_id" options={candidates} placeholder="추가할 사람을 고르세요" />
+                <SelectField
+                  label="추가할 사람"
+                  name="user_id"
+                  options={candidates}
+                  placeholder="추가할 사람을 고르세요"
+                />
               </ActionForm>
             </DialogButton>
           )
         }
       >
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
           {editorIds.map((id) => (
-            <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
+            <li
+              key={id}
+              className="flex items-center justify-between gap-3 px-3 py-2"
+            >
               <span className="min-w-0 text-sm">
-                {nameOf(id)} {id === meeting.author_id && <Badge tone="muted">대표 작성자</Badge>}
+                {nameOf(id)}{" "}
+                {id === meeting.author_id && (
+                  <Badge tone="muted">대표 작성자</Badge>
+                )}
                 {id === mainEditor && <Badge tone="info">주 편집자</Badge>}
-                <span className="block text-xs text-zinc-600 dark:text-zinc-400">{stats.has(id) ? "편집함" : "아직 편집하지 않음"}</span>
+                <span className="block text-xs text-zinc-600 dark:text-zinc-400">
+                  {stats.has(id) ? "편집함" : "아직 편집하지 않음"}
+                </span>
               </span>
               {canManage && !archived && id !== meeting.author_id && (
-                <ActionForm action={removeMeetingEditor} submitLabel="빼기" variant="secondary">
+                <ActionForm
+                  action={removeMeetingEditor}
+                  submitLabel="빼기"
+                  variant="secondary"
+                >
                   {hidden}
                   <input type="hidden" name="user_id" value={id} />
                 </ActionForm>

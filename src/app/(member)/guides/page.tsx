@@ -26,9 +26,7 @@ export const metadata: Metadata = {
 export default function GuidesPage() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="가이드라인"
-      />
+      <PageHeader icon="book" title="가이드라인" />
       <Suspense fallback={<Skeleton />}>
         <GuidesContent />
       </Suspense>
@@ -49,14 +47,18 @@ async function GuidesContent() {
     getTermOrgOptions(membership.termId),
   ]);
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  if (org.departments.length === 0) return <p className="text-sm">아직 등록된 국이 없습니다.</p>;
+  if (org.departments.length === 0)
+    return <p className="text-sm">아직 등록된 국이 없습니다.</p>;
 
   // 내 국을 맨 위에
   const departments = [...org.departments].sort(
-    (a, b) => Number(b.id === membership.departmentId) - Number(a.id === membership.departmentId),
+    (a, b) =>
+      Number(b.id === membership.departmentId) -
+      Number(a.id === membership.departmentId),
   );
   const canWrite = (deptId: string) =>
-    membership.role === "EXECUTIVE" || (membership.role === "DIRECTOR" && membership.departmentId === deptId);
+    membership.role === "EXECUTIVE" ||
+    (membership.role === "DIRECTOR" && membership.departmentId === deptId);
 
   return (
     <div className="space-y-8">
@@ -65,27 +67,44 @@ async function GuidesContent() {
         return (
           <Section
             key={d.id}
-            title={d.id === membership.departmentId ? `${d.name} (내 국)` : d.name}
+            title={
+              d.id === membership.departmentId ? `${d.name} (내 국)` : d.name
+            }
             action={
               canWrite(d.id) && (
                 <DialogButton label="+ 가이드라인 추가">
                   <ActionForm action={createGuide} submitLabel="만들고 쓰기">
                     <input type="hidden" name="department_id" value={d.id} />
-                    <TextField label="제목" name="title" required maxLength={100} hint="예: 개강총회 공지글 쓰는 법" />
-                    <TextField label="태그" name="tags" hint="행사 이름 등을 쉼표로 나눠 적습니다. 예: 개강총회, 공지" />
+                    <TextField
+                      label="제목"
+                      name="title"
+                      required
+                      maxLength={100}
+                      hint="예: 개강총회 공지글 쓰는 법"
+                    />
+                    <TextField
+                      label="태그"
+                      name="tags"
+                      hint="행사 이름 등을 쉼표로 나눠 적습니다. 예: 개강총회, 공지"
+                    />
                   </ActionForm>
                 </DialogButton>
               )
             }
           >
             {guides.length === 0 ? (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">아직 가이드라인이 없습니다.</p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                아직 가이드라인이 없습니다.
+              </p>
             ) : (
               /* 페이지 목록과 같은 모양: 한 줄씩, 제목·태그, 오른쪽 ⋯ 관리(일시는 넣지 않는다) */
-              <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+              <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
                 {guides.map((g) => (
                   <li key={g.id} className="flex items-center gap-2 pr-2">
-                    <Link href={`/pages/${g.id}`} className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}>
+                    <Link
+                      href={`/pages/${g.id}`}
+                      className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                    >
                       <span className="truncate font-semibold">{g.title}</span>
                       {g.tags.length > 0 && (
                         <span className="flex flex-wrap items-center gap-1.5">
@@ -105,10 +124,23 @@ async function GuidesContent() {
                             label: "삭제",
                             danger: true,
                             content: (
-                              <ActionForm action={deletePage} submitLabel="삭제">
-                                <input type="hidden" name="page_id" value={g.id} />
-                                <input type="hidden" name="back" value="/guides" />
-                                <p className="text-sm">이 가이드라인을 지웁니다. 되돌릴 수 없습니다.</p>
+                              <ActionForm
+                                action={deletePage}
+                                submitLabel="삭제"
+                              >
+                                <input
+                                  type="hidden"
+                                  name="page_id"
+                                  value={g.id}
+                                />
+                                <input
+                                  type="hidden"
+                                  name="back"
+                                  value="/guides"
+                                />
+                                <p className="text-sm">
+                                  이 가이드라인을 삭제합니다. 되돌릴 수 없습니다.
+                                </p>
                               </ActionForm>
                             ),
                           },

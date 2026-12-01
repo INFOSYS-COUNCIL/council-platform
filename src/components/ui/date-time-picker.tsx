@@ -18,7 +18,8 @@ const TIMES = Array.from({ length: 36 }, (_, i) => {
 });
 const CELL =
   "grid h-9 place-items-center rounded-md text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30";
-const SELECTED = "bg-coral-700 font-semibold text-white dark:bg-coral-400 dark:text-zinc-950";
+const SELECTED =
+  "bg-coral-700 font-semibold text-white dark:bg-coral-400 dark:text-zinc-950";
 
 // "13:30" → "오후 1:30"
 export function timeLabelKo(time: string): string {
@@ -58,7 +59,9 @@ export function DateTimePicker({
   };
   const date = value.slice(0, 10);
   const time = value.slice(11, 16);
-  const [month, setMonth] = useState((value || min || todayInSeoul()).slice(0, 7));
+  const [month, setMonth] = useState(
+    (value || min || todayInSeoul()).slice(0, 7),
+  );
   const [open, setOpen] = useState(false);
   const days = monthGrid(month);
   const [year, monthNo] = month.split("-").map(Number);
@@ -76,12 +79,15 @@ export function DateTimePicker({
     // 같은 날 최소 시각보다 이르면 최소 시각으로 맞춘다. 시각이 없으면 오전 10시로 둔다.
     const sameDayMin = day === minDate ? (min?.slice(11, 16) ?? "") : "";
     let t = time || "10:00";
-    if (sameDayMin && t < sameDayMin) t = TIMES.find((x) => x >= sameDayMin) ?? sameDayMin;
+    if (sameDayMin && t < sameDayMin)
+      t = TIMES.find((x) => x >= sameDayMin) ?? sameDayMin;
     setValue(`${day}T${t}`);
   };
 
   const display = !value
-    ? withTime ? "날짜와 시각을 고르세요" : "날짜를 고르세요"
+    ? withTime
+      ? "날짜와 시각을 고르세요"
+      : "날짜를 고르세요"
     : withTime && time
       ? `${formatDate(date)} ${timeLabelKo(time)}`
       : formatDate(date);
@@ -90,7 +96,11 @@ export function DateTimePicker({
     <div className="space-y-1.5">
       <span id={`${id}-label`} className="block text-sm font-medium">
         {label}
-        {required && <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">(필수)</span>}
+        {required && (
+          <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">
+            (필수)
+          </span>
+        )}
       </span>
       <input type="hidden" name={name} value={value} />
       <button
@@ -98,19 +108,45 @@ export function DateTimePicker({
         aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open}
         aria-controls={`${id}-panel`}
-        aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
+        aria-describedby={
+          [hint && `${id}-hint`, error && `${id}-error`]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         onClick={() => setOpen(!open)}
-        className={`flex w-full items-center justify-between gap-2 min-h-11 rounded-lg border bg-surface px-3 py-2 text-left text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${error ? "border-danger" : "border-border-input"
-          } ${value ? "" : "text-zinc-500 dark:text-zinc-400"}`}
+        className={`flex w-full items-center justify-between gap-2 min-h-11 rounded-lg border bg-surface px-3 py-2 text-left text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          error ? "border-danger" : "border-border-input"
+        } ${value ? "" : "text-zinc-500 dark:text-zinc-400"}`}
       >
         <span id={`${id}-value`}>{display}</span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0 text-coral-700 dark:text-coral-300" fill="none" stroke="currentColor" strokeWidth="1.4">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="size-4 shrink-0 text-coral-700 dark:text-coral-300"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        >
           <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
           <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" />
         </svg>
       </button>
-      {hint && <p id={`${id}-hint`} className="text-xs text-zinc-600 dark:text-zinc-400">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+      {hint && (
+        <p
+          id={`${id}-hint`}
+          className="text-xs text-zinc-600 dark:text-zinc-400"
+        >
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="text-sm text-red-700 dark:text-red-400"
+        >
+          {error}
+        </p>
+      )}
 
       {open && (
         <div
@@ -122,16 +158,35 @@ export function DateTimePicker({
         >
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <button type="button" aria-label="지난달" onClick={() => setMonth(addMonths(month, -1))} className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}>
+              <button
+                type="button"
+                aria-label="지난달"
+                onClick={() => setMonth(addMonths(month, -1))}
+                className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}
+              >
                 ←
               </button>
-              <span className="text-sm font-semibold" aria-live="polite">{year}년 {monthNo}월</span>
-              <button type="button" aria-label="다음 달" onClick={() => setMonth(addMonths(month, 1))} className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}>
+              <span className="text-sm font-semibold" aria-live="polite">
+                {year}년 {monthNo}월
+              </span>
+              <button
+                type="button"
+                aria-label="다음 달"
+                onClick={() => setMonth(addMonths(month, 1))}
+                className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}
+              >
                 →
               </button>
             </div>
-            <div className="grid grid-cols-7 gap-0.5 text-center text-xs text-zinc-600 dark:text-zinc-400" aria-hidden="true">
-              {WEEKDAYS.map((w) => <span key={w} className="py-1">{w}</span>)}
+            <div
+              className="grid grid-cols-7 gap-0.5 text-center text-xs text-zinc-600 dark:text-zinc-400"
+              aria-hidden="true"
+            >
+              {WEEKDAYS.map((w) => (
+                <span key={w} className="py-1">
+                  {w}
+                </span>
+              ))}
             </div>
             <div className="grid grid-cols-7 gap-0.5">
               {days.map((day) => {
@@ -144,10 +199,11 @@ export function DateTimePicker({
                     aria-pressed={selected}
                     aria-label={formatDate(day)}
                     onClick={() => pickDate(day)}
-                    className={`${CELL} ${day.startsWith(month) ? "" : "text-zinc-400 dark:text-zinc-600"} ${selected
+                    className={`${CELL} ${day.startsWith(month) ? "" : "text-zinc-400 dark:text-zinc-600"} ${
+                      selected
                         ? SELECTED
                         : `hover:bg-coral-50 dark:hover:bg-zinc-800 ${day === today ? "ring-1 ring-coral-300 dark:ring-coral-800" : ""}`
-                      }`}
+                    }`}
                   >
                     {Number(day.slice(8))}
                   </button>
@@ -159,9 +215,18 @@ export function DateTimePicker({
           {withTime && (
             <div>
               <p className="mb-2 text-sm font-semibold">
-                시각 {!date && <span className="font-normal text-zinc-600 dark:text-zinc-400">(먼저 날짜를 고르세요)</span>}
+                시각{" "}
+                {!date && (
+                  <span className="font-normal text-zinc-600 dark:text-zinc-400">
+                    (먼저 날짜를 고르세요)
+                  </span>
+                )}
               </p>
-              <div role="group" aria-label="시각" className="grid max-h-44 grid-cols-3 gap-1 overflow-y-auto sm:grid-cols-4">
+              <div
+                role="group"
+                aria-label="시각"
+                className="grid max-h-44 grid-cols-3 gap-1 overflow-y-auto sm:grid-cols-4"
+              >
                 {times.map((t) => (
                   <button
                     key={t}
@@ -188,7 +253,7 @@ export function DateTimePicker({
                 }}
                 className="rounded-md px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
-                지우기
+                초기화
               </button>
             ) : (
               <span />
@@ -242,7 +307,8 @@ export function DateTimeRange({
         value={start}
         onChange={(next) => {
           setStart(next);
-          if (next && (!end || end < next)) setEnd(withTime ? plusHour(next) : next);
+          if (next && (!end || end < next))
+            setEnd(withTime ? plusHour(next) : next);
         }}
       />
       <DateTimePicker
@@ -262,6 +328,9 @@ export function DateTimeRange({
 // "YYYY-MM-DDTHH:mm" + 1시간 (자정을 넘기면 그날 23:30으로 둔다)
 export function plusHour(value: string): string {
   const [h, m] = value.slice(11, 16).split(":").map(Number);
-  const next = h + 1 > 23 ? "23:30" : `${String(h + 1).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const next =
+    h + 1 > 23
+      ? "23:30"
+      : `${String(h + 1).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   return `${value.slice(0, 10)}T${next}`;
 }

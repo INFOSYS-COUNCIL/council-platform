@@ -12,11 +12,21 @@ import { PhotoForm } from "../../photo-form";
 
 export const metadata: Metadata = { title: "과 활동 수정" };
 
-export default function EditPhotoPage(props: PageProps<"/photos/[photoId]/edit">) {
-  return <Suspense fallback={<Skeleton />}><EditContent params={props.params} /></Suspense>;
+export default function EditPhotoPage(
+  props: PageProps<"/photos/[photoId]/edit">,
+) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <EditContent params={props.params} />
+    </Suspense>
+  );
 }
 
-async function EditContent({ params }: { params: Promise<{ photoId: string }> }) {
+async function EditContent({
+  params,
+}: {
+  params: Promise<{ photoId: string }>;
+}) {
   const { photoId } = await params;
   await requireMember(`/photos/${photoId}/edit`, PHOTO_MANAGER_ROLES);
   if (!UUID_PATTERN.test(photoId)) notFound();
@@ -30,9 +40,16 @@ async function EditContent({ params }: { params: Promise<{ photoId: string }> })
   if (!post) notFound();
   return (
     <div className="space-y-6">
-      <SecondaryLinkButton href={`/photos/${post.id}`}>상세 화면으로</SecondaryLinkButton>
-      <PageHeader title="과 활동 수정" />
-      <PhotoForm key={`${post.id}:${post.revision}`} postId={post.id} userId={userId} initial={post} />
+      <SecondaryLinkButton href={`/photos/${post.id}`}>
+        상세 화면으로
+      </SecondaryLinkButton>
+      <PageHeader icon="image" title="과 활동 수정" />
+      <PhotoForm
+        key={`${post.id}:${post.revision}`}
+        postId={post.id}
+        userId={userId}
+        initial={post}
+      />
     </div>
   );
 }

@@ -77,7 +77,7 @@ function OrgRow({ label, item, update, setActive, remove }: { label: string; ite
           label: "삭제",
           danger: true,
           content: <form action={removeAction} className="space-y-3">
-            <p className="text-sm">{`이 ${label}을(를) 완전히 지웁니다. 되돌릴 수 없습니다. 이 ${label}을(를) 쓰는 구성원이나 기록이 있으면 지워지지 않으니, 그때는 사용 중지해 주세요.`}</p>
+            <p className="text-sm">{`이 ${label}을(를) 완전히 삭제합니다. 되돌릴 수 없습니다. 이 ${label}을(를) 쓰는 구성원이나 기록이 있으면 지워지지 않으니, 그때는 사용 중지해 주세요.`}</p>
             <input type="hidden" name="id" value={item.id} />
             <SubmitButton>삭제</SubmitButton>
             <FormMessage state={removeState} />

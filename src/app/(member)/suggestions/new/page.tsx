@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function NewSuggestionPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="건의하기" />
+      <PageHeader icon="chat" title="건의하기" />
       <Suspense fallback={<Skeleton className="h-80" />}>
         <NewSuggestion />
       </Suspense>

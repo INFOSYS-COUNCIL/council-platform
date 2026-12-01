@@ -24,7 +24,11 @@ const ROUTE = ADMIN_ROUTES.templates;
 export default function TemplatesPage(props: PageProps<"/admin/templates">) {
   return (
     <div className="space-y-6">
-      <PageHeader title="회의록 템플릿" description="새 회의록을 만들 때 처음 들어가는 본문입니다. 이번 기수에만 쓰입니다." />
+      <PageHeader
+        icon="settings"
+        title="회의록 템플릿"
+        description="새 회의록을 만들 때 처음 들어가는 본문입니다. 이번 기수에만 쓰입니다."
+      />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <TemplatesContent searchParams={props.searchParams} />
       </Suspense>
@@ -52,11 +56,16 @@ async function TemplatesContent({
   return (
     <>
       {data.length === 0 ? (
-        <p className="text-sm">아직 템플릿이 없습니다. 아래에서 새 템플릿을 만들어 주세요.</p>
+        <p className="text-sm">
+          아직 템플릿이 없습니다. 아래에서 새 템플릿을 만들어 주세요.
+        </p>
       ) : (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
           {data.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <li
+              key={t.id}
+              className="flex flex-wrap items-center justify-between gap-3 p-3"
+            >
               <span className="font-medium">
                 {t.name} {!t.is_active && <Badge tone="muted">사용 중지</Badge>}
               </span>
@@ -69,8 +78,14 @@ async function TemplatesContent({
                     label: "수정",
                     content: (
                       <div className="space-y-3">
-                        <p className="text-sm">아래 편집 화면에서 이름과 본문을 고칩니다.</p>
-                        <LinkButton href={`${ROUTE.href}?edit=${t.id}#template-editor`}>수정 화면 열기</LinkButton>
+                        <p className="text-sm">
+                          아래 편집 화면에서 이름과 본문을 고칩니다.
+                        </p>
+                        <LinkButton
+                          href={`${ROUTE.href}?edit=${t.id}#template-editor`}
+                        >
+                          수정 화면 열기
+                        </LinkButton>
                       </div>
                     ),
                   },
@@ -78,12 +93,21 @@ async function TemplatesContent({
                     key: "toggle",
                     label: t.is_active ? "사용 중지" : "다시 사용",
                     content: (
-                      <ActionForm action={toggleTemplate} submitLabel={t.is_active ? "사용 중지" : "다시 사용"}>
+                      <ActionForm
+                        action={toggleTemplate}
+                        submitLabel={t.is_active ? "사용 중지" : "다시 사용"}
+                      >
                         <p className="text-sm">
-                          {t.is_active ? "새 회의록을 만들 때 이 템플릿이 목록에 보이지 않게 합니다." : "새 회의록을 만들 때 다시 고를 수 있게 합니다."}
+                          {t.is_active
+                            ? "새 회의록을 만들 때 이 템플릿이 목록에 보이지 않게 합니다."
+                            : "새 회의록을 만들 때 다시 고를 수 있게 합니다."}
                         </p>
                         <input type="hidden" name="template_id" value={t.id} />
-                        <input type="hidden" name="active" value={String(!t.is_active)} />
+                        <input
+                          type="hidden"
+                          name="active"
+                          value={String(!t.is_active)}
+                        />
                       </ActionForm>
                     ),
                   },
@@ -93,7 +117,10 @@ async function TemplatesContent({
                     danger: true,
                     content: (
                       <ActionForm action={deleteTemplate} submitLabel="삭제">
-                        <p className="text-sm">템플릿을 완전히 지웁니다. 이 템플릿으로 만든 회의록이 있으면 지울 수 없고, 대신 사용 중지할 수 있습니다.</p>
+                        <p className="text-sm">
+                          템플릿을 완전히 삭제합니다. 이 템플릿으로 만든 회의록이
+                          있으면 삭제할 수 없고, 대신 사용 중지할 수 있습니다.
+                        </p>
                         <input type="hidden" name="template_id" value={t.id} />
                       </ActionForm>
                     ),
@@ -108,12 +135,20 @@ async function TemplatesContent({
       <Section title={editing ? `"${editing.name}" 수정` : "새 템플릿 만들기"}>
         <span id="template-editor" />
         {editing && (
-          <Link href={ROUTE.href} className={`inline-flex min-h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS_RING}`}>
+          <Link
+            href={ROUTE.href}
+            className={`inline-flex min-h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+          >
             ← 수정 그만두고 새로 만들기
           </Link>
         )}
         {/* key: 다른 Template을 고르면 편집기를 새로 만든다 */}
-        <TemplateForm key={editing?.id ?? "new"} templateId={editing?.id} name={editing?.name ?? ""} blocks={editing?.blocks ?? []} />
+        <TemplateForm
+          key={editing?.id ?? "new"}
+          templateId={editing?.id}
+          name={editing?.name ?? ""}
+          blocks={editing?.blocks ?? []}
+        />
       </Section>
     </>
   );

@@ -785,14 +785,14 @@ isOneToOne: false
                   ]
                 },"site_settings": {
                   Row: {
-                    "council_generation": number | null,"council_name": string,"id": boolean,"task_due_soon_days": number,"updated_at": string
+                    "brand_color": string,"council_generation": number | null,"council_name": string,"id": boolean,"logo_path": string | null,"task_due_soon_days": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"task_due_soon_days"?: number,"updated_at"?: string
+                    "brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"task_due_soon_days"?: number,"updated_at"?: string
+                    "brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1762,9 +1762,11 @@ isOneToOne: false
       } },
 "set_council_generation":
 { Args: { "p_generation": number }; Returns: {
-              "council_generation": number | null,
+              "brand_color": string,
+"council_generation": number | null,
 "council_name": string,
 "id": boolean,
+"logo_path": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -1776,9 +1778,11 @@ isOneToOne: false
       } },
 "set_council_name":
 { Args: { "p_name": string }; Returns: {
-              "council_generation": number | null,
+              "brand_color": string,
+"council_generation": number | null,
 "council_name": string,
 "id": boolean,
+"logo_path": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -1893,6 +1897,38 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_site_brand_color":
+{ Args: { "p_color": string }; Returns: {
+              "brand_color": string,
+"council_generation": number | null,
+"council_name": string,
+"id": boolean,
+"logo_path": string | null,
+"task_due_soon_days": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "site_settings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_site_logo":
+{ Args: { "p_path": string }; Returns: {
+              "brand_color": string,
+"council_generation": number | null,
+"council_name": string,
+"id": boolean,
+"logo_path": string | null,
+"task_due_soon_days": number,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "site_settings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_task_assignees":
 { Args: { "p_task_id": string,"p_user_ids": (string)[] }; Returns: {
               "archived_at": string | null,
@@ -1923,9 +1959,11 @@ isOneToOne: false
       } },
 "set_task_due_soon_days":
 { Args: { "p_days": number }; Returns: {
-              "council_generation": number | null,
+              "brand_color": string,
+"council_generation": number | null,
 "council_name": string,
 "id": boolean,
+"logo_path": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }

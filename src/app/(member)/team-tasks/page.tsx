@@ -10,7 +10,11 @@ import { requireMember } from "@/lib/auth/session";
 import { formatDate, isOverdue, todayInSeoul } from "@/lib/dates";
 import { getTermOrgOptions } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
-import { buildOrgChart, type OrgGroup, type OrgPerson } from "@/lib/tasks/org-chart";
+import {
+  buildOrgChart,
+  type OrgGroup,
+  type OrgPerson,
+} from "@/lib/tasks/org-chart";
 import type { TaskStatus } from "@/lib/tasks/labels";
 
 export const metadata: Metadata = {
@@ -34,7 +38,7 @@ type Task = {
 export default function TeamTasksPage() {
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader title="업무 현황" />
+      <PageHeader icon="chart" title="업무 현황" />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <TeamTasksContent />
       </Suspense>
@@ -49,31 +53,45 @@ async function TeamTasksContent() {
     getTermOrgOptions(membership.termId),
     supabase
       .from("tasks")
-      .select("id, title, status, due_date, assignees:task_assignees(user_id), department_id")
+      .select(
+        "id, title, status, due_date, assignees:task_assignees(user_id), department_id",
+      )
       .eq("term_id", membership.termId)
       .neq("status", "DONE")
       .is("archived_at", null)
       .order("due_date", { ascending: true, nullsFirst: false }),
   ]);
-  if (tasksResult.error) return <Alert>업무를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
+  if (tasksResult.error)
+    return <Alert>업무를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
 
   const today = todayInSeoul();
   const groups = buildOrgChart<Task>(org, tasksResult.data, membership);
   const [executives, departments] =
-    groups[0]?.key === "executives" ? [groups[0], groups.slice(1)] : [null, groups];
+    groups[0]?.key === "executives"
+      ? [groups[0], groups.slice(1)]
+      : [null, groups];
 
   return (
     <div className="space-y-6">
       {executives && (
         <section aria-labelledby="org-executives" className="mx-auto max-w-xl">
-          <GroupCard group={executives} today={today} headingId="org-executives" />
+          <GroupCard
+            group={executives}
+            today={today}
+            headingId="org-executives"
+          />
         </section>
       )}
       {executives && departments.length > 0 && (
-        <div aria-hidden="true" className="mx-auto h-6 w-px bg-zinc-300 dark:bg-zinc-700" />
+        <div
+          aria-hidden="true"
+          className="mx-auto h-6 w-px bg-zinc-300 dark:bg-zinc-700"
+        />
       )}
       {departments.length === 0 ? (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">볼 수 있는 국이 없습니다.</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          볼 수 있는 국이 없습니다.
+        </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {departments.map((g) => (
@@ -87,18 +105,35 @@ async function TeamTasksContent() {
   );
 }
 
-function GroupCard({ group, today, headingId }: { group: OrgGroup<Task>; today: string; headingId: string }) {
-  const total = new Set([...group.people.flatMap((person) => person.tasks), ...group.unassigned].map((task) => task.id)).size;
+function GroupCard({
+  group,
+  today,
+  headingId,
+}: {
+  group: OrgGroup<Task>;
+  today: string;
+  headingId: string;
+}) {
+  const total = new Set(
+    [
+      ...group.people.flatMap((person) => person.tasks),
+      ...group.unassigned,
+    ].map((task) => task.id),
+  ).size;
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="rounded-xl border border-zinc-200 bg-surface shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <h2 id={headingId} className="font-bold">
           {group.title}
         </h2>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">진행 중인 업무 {total}건</span>
+        <span className="text-sm text-zinc-600 dark:text-zinc-400">
+          진행 중인 업무 {total}건
+        </span>
       </div>
       {group.people.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-zinc-600 dark:text-zinc-400">구성원이 없습니다.</p>
+        <p className="px-4 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+          구성원이 없습니다.
+        </p>
       ) : (
         <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {group.people.map((p) => (
@@ -108,7 +143,9 @@ function GroupCard({ group, today, headingId }: { group: OrgGroup<Task>; today: 
       )}
       {group.unassigned.length > 0 && (
         <details className="border-t border-zinc-200 dark:border-zinc-800">
-          <summary className={`cursor-pointer px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 ${FOCUS_RING}`}>
+          <summary
+            className={`cursor-pointer px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 ${FOCUS_RING}`}
+          >
             담당자 없는 업무 {group.unassigned.length}건
           </summary>
           <TaskList tasks={group.unassigned} today={today} />
@@ -118,8 +155,16 @@ function GroupCard({ group, today, headingId }: { group: OrgGroup<Task>; today: 
   );
 }
 
-function PersonRow({ person, today }: { person: OrgPerson<Task>; today: string }) {
-  const overdue = person.tasks.filter((t) => isOverdue(t.due_date, false, today)).length;
+function PersonRow({
+  person,
+  today,
+}: {
+  person: OrgPerson<Task>;
+  today: string;
+}) {
+  const overdue = person.tasks.filter((t) =>
+    isOverdue(t.due_date, false, today),
+  ).length;
   // 국원은 국장 아래에 들여 써서 조직도처럼 보이게 한다
   const indent = person.role === "MEMBER" ? "pl-8" : "pl-4";
   return (
@@ -129,18 +174,39 @@ function PersonRow({ person, today }: { person: OrgPerson<Task>; today: string }
           className={`flex cursor-pointer list-none items-center justify-between gap-2 py-2.5 pr-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${indent} ${FOCUS_RING}`}
         >
           <span className="flex min-w-0 items-center gap-2">
-            {person.role === "MEMBER" && <span aria-hidden="true" className="text-zinc-400">└</span>}
+            {person.role === "MEMBER" && (
+              <span aria-hidden="true" className="text-zinc-400">
+                └
+              </span>
+            )}
             <span className="truncate font-medium">{person.name}</span>
-            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{ROLE_LABELS[person.role]}</span>
+            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+              {ROLE_LABELS[person.role]}
+            </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5 text-xs">
-            <span className="text-zinc-600 dark:text-zinc-400">업무 {person.tasks.length}</span>
-            {overdue > 0 && <span className="font-semibold text-red-700 dark:text-red-400">마감 지남 {overdue}</span>}
-            <span aria-hidden="true" className="text-zinc-400 transition-transform group-open:rotate-90">›</span>
+            <span className="text-zinc-600 dark:text-zinc-400">
+              업무 {person.tasks.length}
+            </span>
+            {overdue > 0 && (
+              <span className="font-semibold text-red-700 dark:text-red-400">
+                마감 지남 {overdue}
+              </span>
+            )}
+            <span
+              aria-hidden="true"
+              className="text-zinc-400 transition-transform group-open:rotate-90"
+            >
+              ›
+            </span>
           </span>
         </summary>
         {person.tasks.length === 0 ? (
-          <p className={`pb-3 text-sm text-zinc-600 dark:text-zinc-400 ${indent}`}>맡은 업무가 없습니다.</p>
+          <p
+            className={`pb-3 text-sm text-zinc-600 dark:text-zinc-400 ${indent}`}
+          >
+            맡은 업무가 없습니다.
+          </p>
         ) : (
           <TaskList tasks={person.tasks} today={today} />
         )}
