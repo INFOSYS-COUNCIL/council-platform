@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function OrgPage() {
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader title="조직도" />
+      <PageHeader icon="org" title="조직도" />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <OrgContent />
       </Suspense>
@@ -25,6 +25,7 @@ export default function OrgPage() {
 async function OrgContent() {
   await requireMember("/org");
   const chart = await getPublicOrgChart().catch(() => null);
-  if (!chart) return <Alert>조직도를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
+  if (!chart)
+    return <Alert>조직도를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   return <OrgChart {...chart} />;
 }

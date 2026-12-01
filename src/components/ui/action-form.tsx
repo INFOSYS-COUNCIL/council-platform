@@ -1,6 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { initialActionState, type ActionState } from "@/lib/actions/result";
 import { Button } from "./button";
 import { FormMessage } from "./form-message";
@@ -26,7 +32,10 @@ export function ActionForm({
   className?: string;
   children?: ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState(action, initialActionState);
+  const [state, formAction, pending] = useActionState(
+    action,
+    initialActionState,
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -45,7 +54,21 @@ export function ActionForm({
       }}
     >
       {children}
-      <Button type="submit" variant={variant} disabled={pending} aria-busy={pending}>
+      <Button
+        type="submit"
+        icon={
+          submitLabel.includes("삭제")
+            ? "trash"
+            : submitLabel.includes("저장")
+              ? "save"
+              : /추가|만들기|등록/.test(submitLabel)
+                ? "plus"
+                : "check"
+        }
+        variant={variant}
+        disabled={pending}
+        aria-busy={pending}
+      >
         {pending ? pendingLabel : submitLabel}
       </Button>
       <FormMessage state={state} />

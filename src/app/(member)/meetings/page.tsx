@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
 import { FOCUS_RING, LinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
+import { ViewSelect } from "@/components/ui/select-menu";
 import { pageNumber, Pagination, PillLink } from "@/components/ui/pagination";
 import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
@@ -46,7 +47,8 @@ async function MeetingsContent({
   const me = await getCurrentUserId();
   const raw = await searchParams;
   // 보관한 회의록은 "보관" 탭에서만 보인다(기획서 6.8절)
-  const status: MeetingStatus = MEETING_STATUS_ORDER.find((s) => s === raw.status) ?? "DRAFT";
+  const status: MeetingStatus =
+    MEETING_STATUS_ORDER.find((s) => s === raw.status) ?? "DRAFT";
   const page = pageNumber(raw.page);
   // 정렬: 회의 날짜 최신순(기본) / 오래된순
   const sort: "desc" | "asc" = raw.sort === "asc" ? "asc" : "desc";
@@ -60,13 +62,20 @@ async function MeetingsContent({
   const from = (page - 1) * PER_PAGE;
   let query = supabase
     .from("meeting_minutes")
-    .select("id, title, meeting_at, updated_at, created_by, author_id", { count: "exact" })
+    .select("id, title, meeting_at, updated_at, created_by, author_id", {
+      count: "exact",
+    })
     .eq("term_id", membership.termId)
     .eq("kind", "MEETING")
     .eq("status", status);
   // 검색어의 %·_는 글자 그대로 찾는다
-  if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  const { data: meetings, count, error } = await query
+  if (q)
+    query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  const {
+    data: meetings,
+    count,
+    error,
+  } = await query
     .order("meeting_at", { ascending: sort === "asc" })
     .order("updated_at", { ascending: false })
     .range(from, from + PER_PAGE - 1);
@@ -77,9 +86,14 @@ async function MeetingsContent({
 
   return (
     <div className="space-y-6">
-      <PageHeader title="회의록" actions={canCreate && <LinkButton href={newHref}>회의록 만들기</LinkButton>} />
-      {/* 상태·정렬·검색을 왼쪽에 모은다. 정렬은 드롭다운 대신 두 버튼(맥에서 선택 상자가 위로 열리던 문제, QA 3차) */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+      <PageHeader
+        icon="doc"
+        title="회의록"
+        actions={
+          canCreate && <LinkButton href={newHref}>회의록 만들기</LinkButton>
+        }
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="회의록 상태" className="flex flex-wrap gap-2">
           {MEETING_STATUS_ORDER.map((s) => (
             <PillLink key={s} href={href(s)} current={s === status}>
@@ -87,25 +101,39 @@ async function MeetingsContent({
             </PillLink>
           ))}
         </nav>
-        <nav aria-label="날짜 정렬" className="flex flex-wrap gap-2">
-          <PillLink variant="chip" href={href(status, 1, "desc")} current={sort === "desc"}>최신 날짜순</PillLink>
-          <PillLink variant="chip" href={href(status, 1, "asc")} current={sort === "asc"}>오래된 날짜순</PillLink>
-        </nav>
-        {/* GET 폼이라 JavaScript 없이도 검색된다 */}
-        <form action="/meetings" role="search" className="flex items-center gap-2">
-          <input type="hidden" name="status" value={status} />
-          {sort === "asc" && <input type="hidden" name="sort" value="asc" />}
-          <label htmlFor="meetings-q" className="sr-only">회의록 제목 검색</label>
-          <input
-            id="meetings-q"
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="회의록 제목 검색"
-            className={`h-11 w-48 rounded-lg border border-border-input bg-surface px-3 text-sm ${FOCUS_RING}`}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* GET 폼이라 JavaScript 없이도 검색된다 */}
+          <form
+            action="/meetings"
+            role="search"
+            className="flex items-center gap-2"
+          >
+            <input type="hidden" name="status" value={status} />
+            {sort === "asc" && <input type="hidden" name="sort" value="asc" />}
+            <label htmlFor="meetings-q" className="sr-only">
+              회의록 제목 검색
+            </label>
+            <input
+              id="meetings-q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="회의록 제목 검색"
+              className={`h-11 w-44 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:bg-surface dark:bg-zinc-800 ${FOCUS_RING}`}
+            />
+            <Button type="submit" variant="secondary" icon="search">
+              검색
+            </Button>
+          </form>
+          <ViewSelect
+            label="날짜 정렬"
+            value={sort}
+            options={[
+              { value: "desc", label: "최신순", href: href(status, 1, "desc") },
+              { value: "asc", label: "오래된순", href: href(status, 1, "asc") },
+            ]}
           />
-          <Button type="submit" variant="secondary">검색</Button>
-        </form>
+        </div>
       </div>
 
       {error ? (
@@ -118,13 +146,20 @@ async function MeetingsContent({
       ) : meetings.length === 0 ? (
         <EmptyState
           title={q ? `"${q}"에 맞는 회의록이 없습니다.` : "회의록이 없습니다."}
-          action={canCreate && status === "DRAFT" ? <LinkButton href={newHref}>회의록 만들기</LinkButton> : undefined}
+          action={
+            canCreate && status === "DRAFT" ? (
+              <LinkButton href={newHref}>회의록 만들기</LinkButton>
+            ) : undefined
+          }
         />
       ) : (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="workspace-list">
           {meetings.map((m) => (
             <li key={m.id} className="flex items-center gap-1 pr-2">
-              <Link href={`/meetings/${m.id}`} className={`flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}>
+              <Link
+                href={`/meetings/${m.id}`}
+                className={`flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+              >
                 <span className="min-w-0">
                   <span className="block font-semibold">{m.title}</span>
                   <span className="block text-sm text-zinc-600 dark:text-zinc-400">
@@ -135,13 +170,21 @@ async function MeetingsContent({
                   수정 {formatDateTime(m.updated_at, today)}
                 </span>
               </Link>
-              <ManageMenu title="회의록 관리" subtitle={m.title} items={meetingItems(m, status, membership.role, me)} />
+              <ManageMenu
+                title="회의록 관리"
+                subtitle={m.title}
+                items={meetingItems(m, status, membership.role, me)}
+              />
             </li>
           ))}
         </ul>
       )}
 
-      <Pagination page={page} totalPages={Math.ceil((count ?? 0) / PER_PAGE)} hrefFor={(p) => href(status, p)} />
+      <Pagination
+        page={page}
+        totalPages={Math.ceil((count ?? 0) / PER_PAGE)}
+        hrefFor={(p) => href(status, p)}
+      />
     </div>
   );
 }
@@ -150,7 +193,13 @@ async function MeetingsContent({
 // 관리(정보 수정·보관): 회장단 또는 만든 국장 / 보관 풀기: 회장단 또는 대표 작성자 국장
 // 삭제: 상태와 관계없이 회장단 또는 만든 사람·대표 작성자인 국장
 function meetingItems(
-  m: { id: string; title: string; meeting_at: string; created_by: string; author_id: string; },
+  m: {
+    id: string;
+    title: string;
+    meeting_at: string;
+    created_by: string;
+    author_id: string;
+  },
   status: MeetingStatus,
   role: string,
   me: string | null,
@@ -159,7 +208,8 @@ function meetingItems(
   const isDirector = role === "DIRECTOR";
   const canManage = isExecutive || (isDirector && m.created_by === me);
   const canHandleArchived = isExecutive || (isDirector && m.author_id === me);
-  const canDelete = isExecutive || (isDirector && (m.created_by === me || m.author_id === me));
+  const canDelete =
+    isExecutive || (isDirector && (m.created_by === me || m.author_id === me));
   const hidden = <input type="hidden" name="meeting_id" value={m.id} />;
   const items: ManageItem[] = [];
 
@@ -171,8 +221,20 @@ function meetingItems(
         content: (
           <ActionForm action={updateMeeting} submitLabel="저장">
             {hidden}
-            <TextField label="제목" name="title" required maxLength={100} defaultValue={m.title} />
-            <DateTimePicker label="회의 일시" name="meeting_at" required defaultValue={isoToSeoulLocal(m.meeting_at)} hint="한국 시간" />
+            <TextField
+              label="제목"
+              name="title"
+              required
+              maxLength={100}
+              defaultValue={m.title}
+            />
+            <DateTimePicker
+              label="회의 일시"
+              name="meeting_at"
+              required
+              defaultValue={isoToSeoulLocal(m.meeting_at)}
+              hint="한국 시간"
+            />
           </ActionForm>
         ),
       },
@@ -183,7 +245,10 @@ function meetingItems(
           <ActionForm action={changeMeetingStatus} submitLabel="보관하기">
             {hidden}
             <input type="hidden" name="status" value="ARCHIVED" />
-            <p className="text-sm">보관하면 목록의 &quot;보관됨&quot;으로 옮겨지고 본문이 잠겨 읽기만 할 수 있습니다.</p>
+            <p className="text-sm">
+              보관하면 목록의 &quot;보관됨&quot;으로 옮겨지고 본문이 잠겨 읽기만
+              할 수 있습니다.
+            </p>
           </ActionForm>
         ),
       },
@@ -197,7 +262,9 @@ function meetingItems(
         <ActionForm action={changeMeetingStatus} submitLabel="다시 편집하기">
           {hidden}
           <input type="hidden" name="status" value="DRAFT" />
-          <p className="text-sm">&quot;편집 중&quot;으로 돌아가 다시 고칠 수 있게 됩니다.</p>
+          <p className="text-sm">
+            &quot;편집 중&quot;으로 돌아가 다시 고칠 수 있게 됩니다.
+          </p>
         </ActionForm>
       ),
     });
@@ -211,7 +278,9 @@ function meetingItems(
         <ActionForm action={deleteMeeting} submitLabel="삭제">
           {hidden}
           <input type="hidden" name="status_tab" value={status} />
-          <p className="text-sm">이 회의록을 본문까지 완전히 지웁니다. 되돌릴 수 없습니다.</p>
+          <p className="text-sm">
+            이 회의록을 본문까지 완전히 삭제합니다. 되돌릴 수 없습니다.
+          </p>
         </ActionForm>
       ),
     });

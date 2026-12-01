@@ -31,7 +31,9 @@ async function CardDetail({ params }: { params: Promise<{ cardId: string }> }) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("card_news")
-    .select("id, title, slides, created_by, template:card_templates(id, name, width, height, background_color, background_path, font_path, layouts)")
+    .select(
+      "id, title, slides, created_by, template:card_templates(id, name, width, height, background_color, background_path, font_path, layouts)",
+    )
     .eq("id", cardId)
     .maybeSingle();
   const template = data && [data.template].flat()[0];
@@ -41,7 +43,11 @@ async function CardDetail({ params }: { params: Promise<{ cardId: string }> }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={data.title} description={`틀: ${template.name} (${template.width}×${template.height})`} />
+      <PageHeader
+        icon="image"
+        title={data.title}
+        description={`틀: ${template.name} (${template.width}×${template.height})`}
+      />
       <p>
         <SecondaryLinkButton href="/cards">← 카드뉴스</SecondaryLinkButton>
       </p>

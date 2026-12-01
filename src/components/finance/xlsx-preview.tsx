@@ -19,7 +19,10 @@ export function XlsxPreview({ path }: { path: string }) {
     let live = true;
     (async () => {
       try {
-        const [{ default: ExcelJS }, buf] = await Promise.all([import("exceljs"), fetchFinanceFile(path)]);
+        const [{ default: ExcelJS }, buf] = await Promise.all([
+          import("exceljs"),
+          fetchFinanceFile(path),
+        ]);
         const wb = new ExcelJS.Workbook();
         await wb.xlsx.load(buf);
         const out: Sheet[] = wb.worksheets.map((ws) => {
@@ -34,23 +37,40 @@ export function XlsxPreview({ path }: { path: string }) {
               const formula = cell.type === ExcelJS.ValueType.Formula;
               const value = cell.value;
               // 빈 캐시 결과나 빈 리치 텍스트가 들어 있어도 나머지 시트를 표시한다.
-              const text = value == null ? "" : typeof value === "object" && "richText" in value
-                ? value.richText.map((part) => part?.text ?? "").join("")
-                : typeof value === "object" && ("formula" in value || "sharedFormula" in value)
-                  ? String(typeof value.result === "object" && value.result && "error" in value.result
-                    ? value.result.error ?? "" : value.result ?? "")
-                  : typeof value === "object" && "error" in value
-                    ? String(value.error ?? "")
-                    : cell.text;
+              const text =
+                value == null
+                  ? ""
+                  : typeof value === "object" && "richText" in value
+                    ? value.richText.map((part) => part?.text ?? "").join("")
+                    : typeof value === "object" &&
+                        ("formula" in value || "sharedFormula" in value)
+                      ? String(
+                          typeof value.result === "object" &&
+                            value.result &&
+                            "error" in value.result
+                            ? (value.result.error ?? "")
+                            : (value.result ?? ""),
+                        )
+                      : typeof value === "object" && "error" in value
+                        ? String(value.error ?? "")
+                        : cell.text;
               cells.push({ text, formula, bold: !!cell.font?.bold });
             }
             rows.push(cells);
           }
-          return { name: ws.name, rows, cols, truncated: ws.rowCount > MAX_ROWS || ws.columnCount > MAX_COLS };
+          return {
+            name: ws.name,
+            rows,
+            cols,
+            truncated: ws.rowCount > MAX_ROWS || ws.columnCount > MAX_COLS,
+          };
         });
         if (live) setSheets(out);
       } catch {
-        if (live) setError("미리보기를 표시할 수 없습니다. 파일을 내려받아 Excel에서 열어 주세요.");
+        if (live)
+          setError(
+            "미리보기를 표시할 수 없습니다. 파일을 내려받아 Excel에서 열어 주세요.",
+          );
       }
     })();
     return () => {
@@ -58,14 +78,28 @@ export function XlsxPreview({ path }: { path: string }) {
     };
   }, [path]);
 
-  if (error) return <p role="alert" className="text-sm text-danger">{error}</p>;
-  if (!sheets) return <p role="status" className="text-sm text-muted">양식을 불러오는 중…</p>;
+  if (error)
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {error}
+      </p>
+    );
+  if (!sheets)
+    return (
+      <p role="status" className="text-sm text-muted">
+        양식을 불러오는 중…
+      </p>
+    );
   const sheet = sheets[active];
   const colName = (i: number) => String.fromCharCode(65 + i);
 
   return (
     <div className="space-y-2">
-      <div role="tablist" aria-label="시트" className="flex flex-wrap gap-1 border-b border-zinc-200 dark:border-zinc-800">
+      <div
+        role="tablist"
+        aria-label="시트"
+        className="flex flex-wrap gap-1 border-b border-zinc-200 dark:border-zinc-800"
+      >
         {sheets.map((s, i) => (
           <button
             key={s.name}
@@ -73,7 +107,7 @@ export function XlsxPreview({ path }: { path: string }) {
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`-mb-px rounded-t-lg px-3 py-2 text-sm ${i === active ? "border border-zinc-200 border-b-surface bg-surface font-semibold dark:border-zinc-800" : "text-muted"}`}
+            className={`text-action ${`-mb-px rounded-t-lg px-3 py-2 text-sm ${i === active ? "border border-zinc-200 border-b-surface bg-surface font-semibold dark:border-zinc-800" : "text-muted"}`}`}
           >
             {s.name}
           </button>
@@ -86,7 +120,11 @@ export function XlsxPreview({ path }: { path: string }) {
               <tr>
                 <th className="sticky top-0 left-0 z-10 bg-zinc-100 px-2 py-1 dark:bg-zinc-800" />
                 {Array.from({ length: sheet.cols }, (_, i) => (
-                  <th key={i} scope="col" className="sticky top-0 min-w-20 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800">
+                  <th
+                    key={i}
+                    scope="col"
+                    className="sticky top-0 min-w-20 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800"
+                  >
                     {colName(i)}
                   </th>
                 ))}
@@ -95,7 +133,10 @@ export function XlsxPreview({ path }: { path: string }) {
             <tbody>
               {sheet.rows.map((row, r) => (
                 <tr key={r}>
-                  <th scope="row" className="sticky left-0 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800">
+                  <th
+                    scope="row"
+                    className="sticky left-0 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800"
+                  >
                     {r + 1}
                   </th>
                   {row.map((c, i) => (
@@ -114,8 +155,10 @@ export function XlsxPreview({ path }: { path: string }) {
         </div>
       )}
       <p className="text-xs text-muted">
-        읽기 전용 미리보기입니다. 회색 수식 셀은 파일에 저장된 계산값을 보여 줍니다.
-        {sheet?.truncated && ` 앞의 ${MAX_ROWS}행 × ${MAX_COLS}열까지만 보입니다.`}
+        읽기 전용 미리보기입니다. 회색 수식 셀은 파일에 저장된 계산값을 보여
+        줍니다.
+        {sheet?.truncated &&
+          ` 앞의 ${MAX_ROWS}행 × ${MAX_COLS}열까지만 보입니다.`}
       </p>
     </div>
   );

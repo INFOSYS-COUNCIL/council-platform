@@ -1,7 +1,12 @@
 import { ActionForm } from "@/components/ui/action-form";
 import { ManageMenu } from "@/components/ui/manage-menu";
+import { DialogButton } from "@/components/ui/dialog-button";
 import { isoToSeoulLocal } from "@/lib/dates";
-import { SCHEDULE_COLORS, scheduleColor, type ScheduleColor } from "@/lib/schedules/colors";
+import {
+  SCHEDULE_COLORS,
+  scheduleColor,
+  type ScheduleColor,
+} from "@/lib/schedules/colors";
 import { timeLabel, type ScheduleTime } from "@/lib/schedules/week";
 import { createSchedule, deleteSchedule, updateSchedule } from "./actions";
 import { ScheduleFields, type ScheduleInitial } from "./schedule-fields";
@@ -16,7 +21,7 @@ export type ScheduleRow = ScheduleTime & {
   event_id: string | null;
   created_by: string;
   color?: string;
-  event?: { name: string; } | null;
+  event?: { name: string } | null;
 };
 
 function initialOf(s: ScheduleRow): ScheduleInitial {
@@ -27,25 +32,64 @@ function initialOf(s: ScheduleRow): ScheduleInitial {
     allDay: s.is_all_day,
     starts: s.is_all_day ? (s.start_date ?? "") : isoToSeoulLocal(s.starts_at),
     ends: s.is_all_day ? (s.end_date ?? "") : isoToSeoulLocal(s.ends_at),
-    color: (s.color && s.color in SCHEDULE_COLORS ? s.color : "coral") as ScheduleColor,
+    color: (s.color && s.color in SCHEDULE_COLORS
+      ? s.color
+      : "coral") as ScheduleColor,
   };
 }
 
 // canManage: 만든 사람·회장단·행사 관리자(DB 함수와 같은 기준)
-export function ScheduleItem({ s, canManage, prefix }: { s: ScheduleRow; canManage: boolean; prefix?: string; }) {
+export function ScheduleItem({
+  s,
+  canManage,
+  prefix,
+}: {
+  s: ScheduleRow;
+  canManage: boolean;
+  prefix?: string;
+}) {
   return (
     <li className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface px-3 py-3 dark:border-zinc-800">
       <span className="flex min-w-0 items-start gap-2.5">
-        <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-full ${scheduleColor(s.color).dot}`} />
+        <span
+          aria-hidden="true"
+          className={`mt-1.5 size-2.5 shrink-0 rounded-full ${scheduleColor(s.color).dot}`}
+        />
         <span className="min-w-0">
-          <span className="mr-2 text-sm font-semibold text-coral-800 dark:text-coral-300">{timeLabel(s)}</span>
-          <span className="font-medium">{prefix && `${prefix} `}{s.title}</span>
-          <span className="block text-sm text-zinc-600 dark:text-zinc-400">
-            {[s.event?.name, s.location].filter(Boolean).join(" · ") || "기수 공통"}
+          <span className="mr-2 text-sm font-semibold text-coral-800 dark:text-coral-300">
+            {timeLabel(s)}
           </span>
-          {s.description && <span className="mt-1 block whitespace-pre-wrap text-sm">{s.description}</span>}
+          <span className="font-medium">
+            {prefix && `${prefix} `}
+            {s.title}
+          </span>
+          <span className="block text-sm text-zinc-600 dark:text-zinc-400">
+            {[s.event?.name, s.location].filter(Boolean).join(" · ") ||
+              "기수 공통"}
+          </span>
         </span>
       </span>
+      <DialogButton label="상세" title={s.title} placement="side">
+        <dl className="grid grid-cols-[64px_1fr] gap-3 text-sm">
+          <dt className="text-muted">시간</dt>
+          <dd>{timeLabel(s)}</dd>
+          <dt className="text-muted">시작</dt>
+          <dd>{initialOf(s).starts.replace("T", " ")}</dd>
+          <dt className="text-muted">종료</dt>
+          <dd>{initialOf(s).ends.replace("T", " ")}</dd>
+          <dt className="text-muted">장소</dt>
+          <dd>{s.location || "미정"}</dd>
+          {s.event && (
+            <>
+              <dt className="text-muted">행사</dt>
+              <dd>{s.event.name}</dd>
+            </>
+          )}
+        </dl>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed">
+          {s.description || "등록한 설명이 없습니다."}
+        </p>
+      </DialogButton>
       {canManage && (
         <ManageMenu
           title="일정 관리"
@@ -55,9 +99,15 @@ export function ScheduleItem({ s, canManage, prefix }: { s: ScheduleRow; canMana
               key: "edit",
               label: "수정",
               content: (
-                <ActionForm action={updateSchedule} submitLabel="고친 내용 저장">
+                <ActionForm
+                  action={updateSchedule}
+                  submitLabel="변경 사항 저장"
+                >
                   <input type="hidden" name="schedule_id" value={s.id} />
-                  <ScheduleFields defaultDate={initialOf(s).starts.slice(0, 10)} initial={initialOf(s)} />
+                  <ScheduleFields
+                    defaultDate={initialOf(s).starts.slice(0, 10)}
+                    initial={initialOf(s)}
+                  />
                 </ActionForm>
               ),
             },
@@ -67,7 +117,9 @@ export function ScheduleItem({ s, canManage, prefix }: { s: ScheduleRow; canMana
               danger: true,
               content: (
                 <ActionForm action={deleteSchedule} submitLabel="삭제">
-                  <p className="text-sm">이 일정을 지웁니다. 되돌릴 수 없습니다.</p>
+                  <p className="text-sm">
+                    이 일정을 삭제합니다. 되돌릴 수 없습니다.
+                  </p>
                   <input type="hidden" name="schedule_id" value={s.id} />
                 </ActionForm>
               ),
@@ -79,7 +131,7 @@ export function ScheduleItem({ s, canManage, prefix }: { s: ScheduleRow; canMana
   );
 }
 
-export function NewScheduleForm({ defaultDate }: { defaultDate: string; }) {
+export function NewScheduleForm({ defaultDate }: { defaultDate: string }) {
   return (
     <ActionForm action={createSchedule} submitLabel="일정 추가">
       <ScheduleFields defaultDate={defaultDate} />

@@ -20,7 +20,7 @@ const ROLE_LABELS = {
 export default function MePage() {
   return (
     <div className="max-w-xl space-y-6">
-      <PageHeader title="내 계정" />
+      <PageHeader icon="user" title="내 계정" />
       <Suspense fallback={<p>계정 정보를 불러오는 중…</p>}>
         <AccountDetails />
       </Suspense>
@@ -59,16 +59,25 @@ async function AccountDetails() {
       <ThemePicker />
       <dl className="space-y-4 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
         <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">이메일</dt>
+          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            이메일
+          </dt>
           <dd className="break-all">{profile.email}</dd>
         </div>
         <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">학번</dt>
+          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            학번
+          </dt>
           {/* 학번은 승인 명단에만 있다. 일반 학생은 등록된 학번이 없다 */}
-          <dd>{memberships.find((m) => m.approved?.student_no)?.approved?.student_no ?? "등록되지 않음"}</dd>
+          <dd>
+            {memberships.find((m) => m.approved?.student_no)?.approved
+              ?.student_no ?? "등록되지 않음"}
+          </dd>
         </div>
         <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">이름</dt>
+          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            이름
+          </dt>
           <dd>{profile.display_name ?? "(이름 없음)"}</dd>
         </div>
       </dl>

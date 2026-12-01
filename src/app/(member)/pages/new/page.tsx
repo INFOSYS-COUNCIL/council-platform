@@ -3,7 +3,11 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMember } from "@/lib/auth/session";
-import { departmentSelectOptions, getTermOrgOptions, memberSelectOptions } from "@/lib/org/options";
+import {
+  departmentSelectOptions,
+  getTermOrgOptions,
+  memberSelectOptions,
+} from "@/lib/org/options";
 import { NewPageForm } from "./new-page-form";
 
 export const metadata: Metadata = {
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
 export default function NewPagePage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="페이지 만들기" />
+      <PageHeader icon="book" title="페이지 만들기" />
       <Suspense fallback={<Skeleton />}>
         <NewPageContent />
       </Suspense>
@@ -25,5 +29,10 @@ export default function NewPagePage() {
 async function NewPageContent() {
   const membership = await requireMember("/pages/new");
   const org = await getTermOrgOptions(membership.termId);
-  return <NewPageForm departments={departmentSelectOptions(org.departments)} members={memberSelectOptions(org.members)} />;
+  return (
+    <NewPageForm
+      departments={departmentSelectOptions(org.departments)}
+      members={memberSelectOptions(org.members)}
+    />
+  );
 }

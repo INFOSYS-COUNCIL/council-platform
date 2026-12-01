@@ -12,7 +12,11 @@ import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, todayInSeoul } from "@/lib/dates";
 import { markdownFileName } from "@/lib/meetings/export";
 import { fetchMeetingState } from "@/lib/meetings/queries";
-import { departmentSelectOptions, getTermOrgOptions, memberSelectOptions } from "@/lib/org/options";
+import {
+  departmentSelectOptions,
+  getTermOrgOptions,
+  memberSelectOptions,
+} from "@/lib/org/options";
 import { PAGE_SCOPE_LABELS, type PageScope } from "@/lib/pages/labels";
 import { createClient } from "@/lib/supabase/server";
 import { MeetingEditor } from "../../meetings/[meetingId]/meeting-editor";
@@ -43,11 +47,21 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
 
   const supabase = await createClient();
   const [pageResult, rulesResult, org] = await Promise.all([
-    supabase.from("meeting_minutes").select("id, kind, title, tags, meeting_at, created_by, status, guide_department_id").eq("id", pageId).maybeSingle(),
-    supabase.from("meeting_access_rules").select("subject_type, role_group, department_id, user_id").eq("meeting_id", pageId),
+    supabase
+      .from("meeting_minutes")
+      .select(
+        "id, kind, title, tags, meeting_at, created_by, status, guide_department_id",
+      )
+      .eq("id", pageId)
+      .maybeSingle(),
+    supabase
+      .from("meeting_access_rules")
+      .select("subject_type, role_group, department_id, user_id")
+      .eq("meeting_id", pageId),
     getTermOrgOptions(membership.termId),
   ]);
-  if (pageResult.error || rulesResult.error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
+  if (pageResult.error || rulesResult.error)
+    return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   const page = pageResult.data;
   if (!page) notFound();
   if (page.kind !== "PAGE") redirect(`/meetings/${page.id}`);
@@ -65,19 +79,29 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
     : rules.some((r) => r.subject_type === "DEPARTMENT")
       ? "DEPARTMENTS"
       : "ALL_COUNCIL";
-  const departmentIds = rules.flatMap((r) => (r.department_id ? [r.department_id] : []));
+  const departmentIds = rules.flatMap((r) =>
+    r.department_id ? [r.department_id] : [],
+  );
   const userIds = rules.flatMap((r) => (r.user_id ? [r.user_id] : []));
-  const nameOf = (id: string) => org.members.find((m) => m.userId === id)?.name ?? "(비활성 구성원)";
+  const nameOf = (id: string) =>
+    org.members.find((m) => m.userId === id)?.name ?? "(비활성 구성원)";
   const scopeDetail =
     scope === "DEPARTMENTS"
-      ? departmentIds.map((id) => org.departments.find((d) => d.id === id)?.name ?? "비활성 부서").join(", ")
+      ? departmentIds
+          .map(
+            (id) =>
+              org.departments.find((d) => d.id === id)?.name ?? "비활성 부서",
+          )
+          .join(", ")
       : scope === "USERS"
         ? userIds.map(nameOf).join(", ")
         : null;
   const canManage = membership.role === "EXECUTIVE" || page.created_by === me;
   // 국별 가이드: 회장단·그 국 국장·만든 사람만 고친다(나머지는 읽기만). DB의 can_edit_meeting과 같은 규칙
   const guide = page.guide_department_id;
-  const isGuideWriter = canManage || (membership.role === "DIRECTOR" && membership.departmentId === guide);
+  const isGuideWriter =
+    canManage ||
+    (membership.role === "DIRECTOR" && membership.departmentId === guide);
   const canEditBody = page.status === "DRAFT" && (!guide || isGuideWriter);
   const today = todayInSeoul();
   const hidden = <input type="hidden" name="page_id" value={page.id} />;
@@ -94,7 +118,13 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
               <PageFields
                 departments={departmentSelectOptions(org.departments)}
                 members={memberSelectOptions(org.members)}
-                initial={{ title: page.title, tags: page.tags, scope, departmentIds, userIds }}
+                initial={{
+                  title: page.title,
+                  tags: page.tags,
+                  scope,
+                  departmentIds,
+                  userIds,
+                }}
               />
             </ActionForm>
           ),
@@ -106,7 +136,9 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
           content: (
             <ActionForm action={deletePage} submitLabel="삭제">
               {hidden}
-              <p className="text-sm">이 페이지를 지웁니다. 되돌릴 수 없습니다.</p>
+              <p className="text-sm">
+                이 페이지를 삭제합니다. 되돌릴 수 없습니다.
+              </p>
             </ActionForm>
           ),
         },
@@ -116,9 +148,16 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon="book"
         title={page.title}
         description={`${formatDateTime(page.meeting_at, today)} · 만든 사람 ${nameOf(page.created_by)} · ${PAGE_SCOPE_LABELS[scope].label}${scopeDetail ? ` (${scopeDetail})` : ""}`}
-        actions={<ManageMenu title="페이지 관리" subtitle={page.title} items={manageItems} />}
+        actions={
+          <ManageMenu
+            title="페이지 관리"
+            subtitle={page.title}
+            items={manageItems}
+          />
+        }
       />
       {guide && (
         <p>
@@ -134,7 +173,8 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
       )}
       <Section title="본문">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          &quot;/새 페이지&quot;·&quot;/기존 페이지&quot;로 다른 페이지 바로가기를 넣을 수 있습니다. 누르면 그 페이지로 이동합니다.
+          &quot;/새 페이지&quot;·&quot;/기존 페이지&quot;로 다른 페이지
+          바로가기를 넣을 수 있습니다. 누르면 그 페이지로 이동합니다.
         </p>
         <MeetingEditor
           meetingId={page.id}

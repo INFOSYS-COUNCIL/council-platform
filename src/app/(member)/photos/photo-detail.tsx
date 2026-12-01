@@ -20,13 +20,15 @@ export function PhotoDetail({
   return (
     <article className="mx-auto max-w-4xl space-y-6">
       <SecondaryLinkButton href="/photos">과 활동 목록으로</SecondaryLinkButton>
-      <PageHeader title={title} actions={actions} />
+      <PageHeader icon="image" title={title} actions={actions} />
       {(description || tags.length > 0) && (
         <div className="rounded-2xl border border-[#dfcdbd] bg-[#fff8f0] text-[#2a1a15] p-5 shadow-sm sm:p-6">
           <Section title="활동 소개">
-            {description && <p className="whitespace-pre-wrap break-words text-base leading-8 text-[#2a1a15]">
-              {description}
-            </p>}
+            {description && (
+              <p className="whitespace-pre-wrap break-words text-base leading-8 text-[#2a1a15]">
+                {description}
+              </p>
+            )}
             <PhotoTags tags={tags} onPaper />
           </Section>
         </div>

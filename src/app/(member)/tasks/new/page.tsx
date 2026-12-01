@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function NewTaskPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="업무 만들기" />
+      <PageHeader icon="tasks" title="업무 만들기" />
       <Suspense fallback={<Skeleton />}>
         <NewTaskContent />
       </Suspense>
@@ -32,7 +32,10 @@ async function NewTaskContent() {
 
   return (
     <NewTaskForm
-      departments={[...departmentSelectOptions(departments), { value: "NONE", label: "담당국 없음" }]}
+      departments={[
+        ...departmentSelectOptions(departments),
+        { value: "NONE", label: "담당국 없음" },
+      ]}
       members={memberSelectOptions(members)}
       // 국장은 자기 국 업무를 만드는 경우가 대부분이라 미리 고른다 (D-3)
       defaultDepartmentId={membership.departmentId ?? ""}

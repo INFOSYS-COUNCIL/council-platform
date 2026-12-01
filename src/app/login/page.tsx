@@ -1,11 +1,10 @@
-import Image from "next/image";
+import { CouncilLogo } from "@/components/ui/council-logo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GoogleLoginButton } from "./google-login-button";
 import { LoginError } from "./login-error";
-import { SunsetScene } from "@/components/sunset-scene";
 import { safeNextPath } from "@/lib/auth/redirect";
-import { getPlatformName } from "@/lib/site";
+import { getCouncilProfile } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "로그인",
@@ -18,11 +17,16 @@ export default function LoginPage({
 }) {
   return (
     <main className="relative isolate flex min-h-screen flex-1 flex-col overflow-hidden">
-      <SunsetScene className="absolute inset-0 -z-10 size-full" />
+      <div
+        aria-hidden="true"
+        className="brand-gradient absolute inset-0 -z-10 opacity-10"
+      />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-sm space-y-6 rounded-2xl bg-white/80 p-6 shadow-[0_20px_60px_-20px_rgb(244_91_79/0.35)] ring-1 ring-white/70 backdrop-blur-md sm:p-8 dark:bg-zinc-900/85 dark:ring-zinc-800">
+        <div className="workspace-panel w-full max-w-sm space-y-6 p-6 sm:p-8">
           <div className="space-y-3">
-            <Image src="/council-logo.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg object-cover" />
+            <Suspense fallback={null}>
+              <Logo />
+            </Suspense>
             <h1 className="text-xl font-semibold tracking-tight">
               <Suspense fallback="학생회">
                 <PlatformName />
@@ -47,12 +51,20 @@ export default function LoginPage({
   );
 }
 
-async function LoginButtonWithNext({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function LoginButtonWithNext({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const next = (await searchParams).next;
   const path = typeof next === "string" ? safeNextPath(next, "") : "";
   return <GoogleLoginButton next={path || undefined} />;
 }
 
 async function PlatformName() {
-  return await getPlatformName();
+  return (await getCouncilProfile()).name;
+}
+
+async function Logo() {
+  return <CouncilLogo src={(await getCouncilProfile()).logoUrl} />;
 }
