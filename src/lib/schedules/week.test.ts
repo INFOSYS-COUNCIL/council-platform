@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, groupByDay, isCalendarDate, monthGrid, sundayOf, timeLabel, weekBars, weekDays } from "./week";
+import { addMonths, countByDay, groupByDay, isCalendarDate, monthGrid, sundayOf, timeBlocks, timeLabel, weekBars, weekDays } from "./week";
 
 describe("isCalendarDate", () => {
   it.each(["2026-11-15", "2028-02-29"])("실제 날짜 %s를 받는다", (value) => {
@@ -81,5 +81,54 @@ describe("weekBars", () => {
   it("주를 넘는 일정은 이번 주 끝까지 잘라 놓고 이어짐을 표시한다", () => {
     const { bars } = weekBars([range("2026-11-05", "2026-11-20")], week);
     expect(bars).toMatchObject([{ col: 0, span: 7, fromPrev: true, toNext: true }]);
+  });
+});
+
+describe("countByDay", () => {
+  it("걸친 날마다 세고 범위 밖은 빼며 달을 넘는다", () => {
+    const trip = { is_all_day: true, start_date: "2026-11-29", end_date: "2026-12-02", starts_at: null, ends_at: null };
+    const one = { ...trip, start_date: "2026-12-01", end_date: "2026-12-01" };
+    expect(Object.fromEntries(countByDay([trip, one], "2026-11-30", "2026-12-31"))).toEqual({
+      "2026-11-30": 1,
+      "2026-12-01": 2,
+      "2026-12-02": 1,
+    });
+  });
+});
+
+describe("timeBlocks", () => {
+  // 한국 시각으로 적는다
+  const at = (from: string, to: string) => ({
+    is_all_day: false,
+    start_date: null,
+    end_date: null,
+    starts_at: new Date(`${from}:00+09:00`).toISOString(),
+    ends_at: new Date(`${to}:00+09:00`).toISOString(),
+  });
+  const shape = (list: ReturnType<typeof at>[], day: string) =>
+    timeBlocks(list, day).map(({ start, end, lane, lanes }) => [start, end, lane, lanes]);
+
+  it("겹치면 나란히 놓고, 이어지기만 하면 나누지 않는다", () => {
+    expect(
+      shape(
+        [at("2026-12-03T10:00", "2026-12-03T11:00"), at("2026-12-03T10:30", "2026-12-03T12:00"), at("2026-12-03T12:00", "2026-12-03T13:00")],
+        "2026-12-03",
+      ),
+    ).toEqual([
+      [600, 660, 0, 2],
+      [630, 720, 1, 2],
+      [720, 780, 0, 1],
+    ]);
+  });
+  it("자정을 넘는 일정은 그날 몫만, 0시 정각에 끝나면 다음 날엔 놓지 않는다", () => {
+    const night = at("2026-12-03T23:00", "2026-12-04T01:00");
+    expect(shape([night], "2026-12-03")).toEqual([[1380, 1440, 0, 1]]);
+    expect(shape([night], "2026-12-04")).toEqual([[0, 60, 0, 1]]);
+    expect(shape([at("2026-12-03T22:00", "2026-12-04T00:00")], "2026-12-04")).toEqual([]);
+  });
+  it("짧은 일정은 30분 자리를 주고, 종일 일정은 넣지 않는다", () => {
+    const allDay = { is_all_day: true, start_date: "2026-12-03", end_date: "2026-12-03", starts_at: null, ends_at: null };
+    expect(shape([at("2026-12-03T09:00", "2026-12-03T09:00")], "2026-12-03")).toEqual([[540, 570, 0, 1]]);
+    expect(timeBlocks([allDay], "2026-12-03")).toEqual([]);
   });
 });

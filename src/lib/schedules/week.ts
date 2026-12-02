@@ -110,3 +110,57 @@ export function weekBars<T extends ScheduleTime>(schedules: T[], week: string[])
   });
   return { bars, lanes: taken.length };
 }
+
+// 일정이 걸친 날마다 개수(연 달력·작은 달력의 점). 범위 밖 날짜는 세지 않는다
+export function countByDay(schedules: ScheduleTime[], first: string, last: string): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const s of schedules) {
+    const [from, to] = scheduleDateRange(s);
+    for (let day = from < first ? first : from; day <= to && day <= last; day = addDays(day, 1)) {
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+// 하루 시간표에 놓을 일정: 그날 0시부터 분 단위 [start, end]. 자정을 넘는 일정은 그날 몫만 자른다.
+// 겹치는 일정은 나란히 놓는다: lane번째 칸, 함께 겹친 묶음은 lanes칸으로 나눈다.
+export type TimeBlock<T> = { item: T; start: number; end: number; lane: number; lanes: number };
+const DAY_MINUTES = 24 * 60;
+// 짧은 일정도 제목이 보일 만큼은 자리를 차지한다
+const MIN_BLOCK = 30;
+
+export function timeBlocks<T extends ScheduleTime>(schedules: T[], day: string): TimeBlock<T>[] {
+  const minutes = (local: string) => Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
+  const items = schedules
+    .filter((s) => !s.is_all_day)
+    .flatMap((item) => {
+      const [from, to] = [isoToSeoulLocal(item.starts_at), isoToSeoulLocal(item.ends_at)];
+      const continued = from.slice(0, 10) < day;
+      if (from.slice(0, 10) > day || to.slice(0, 10) < day) return [];
+      const start = continued ? 0 : minutes(from);
+      const end = to.slice(0, 10) > day ? DAY_MINUTES : minutes(to);
+      // 어제 시작해 오늘 0시 정각에 끝난 일정은 오늘 몫이 없다
+      return continued && end === 0 ? [] : [{ item, start, end: Math.max(end, Math.min(start + MIN_BLOCK, DAY_MINUTES)) }];
+    })
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+
+  const out: TimeBlock<T>[] = [];
+  let group: TimeBlock<T>[] = [];
+  let groupEnd = -1;
+  const closeGroup = () => {
+    const lanes = Math.max(0, ...group.map((b) => b.lane + 1));
+    group.forEach((b) => (b.lanes = lanes));
+    out.push(...group);
+    group = [];
+  };
+  for (const b of items) {
+    if (b.start >= groupEnd) closeGroup();
+    let lane = 0;
+    while (group.some((g) => g.lane === lane && g.end > b.start)) lane++;
+    group.push({ ...b, lane, lanes: 1 });
+    groupEnd = Math.max(groupEnd, b.end);
+  }
+  closeGroup();
+  return out;
+}

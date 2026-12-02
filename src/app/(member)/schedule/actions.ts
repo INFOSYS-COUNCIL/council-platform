@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COLORS = ["coral", "orange", "amber", "green", "teal", "blue", "violet", "pink"];
 
 function text(formData: FormData, name: string): string {
@@ -21,12 +22,16 @@ function readFields(formData: FormData) {
   const starts = text(formData, "starts");
   const ends = text(formData, "ends") || starts;
   const color = text(formData, "color") || "coral";
+  // 분류: COUNCIL·EXECUTIVE 또는 국 id. 칸이 없으면(행사 일정 등) 보내지 않아 DB가 그대로 둔다
+  const audience = text(formData, "audience");
 
   if (isAllDay ? !DATE.test(starts) || !DATE.test(ends) : !DATETIME.test(starts) || !DATETIME.test(ends)) {
     return "시작과 종료를 달력에서 골라 주세요.";
   }
   if (ends < starts) return "종료는 시작보다 앞설 수 없습니다.";
   if (!COLORS.includes(color)) return "색을 다시 골라 주세요.";
+  const isDepartment = UUID.test(audience);
+  if (audience && !isDepartment && audience !== "COUNCIL" && audience !== "EXECUTIVE") return "분류를 다시 골라 주세요.";
 
   return {
     p_title: text(formData, "title"),
@@ -38,6 +43,8 @@ function readFields(formData: FormData) {
     p_location: text(formData, "location"),
     p_description: text(formData, "description"),
     p_color: color,
+    p_audience: isDepartment ? "DEPARTMENT" : audience || undefined,
+    p_department_id: isDepartment ? audience : undefined,
   };
 }
 

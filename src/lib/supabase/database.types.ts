@@ -753,14 +753,14 @@ isOneToOne: false
                   ]
                 },"schedules": {
                   Row: {
-                    "color": string,"created_at": string,"created_by": string,"description": string,"end_date": string | null,"ends_at": string | null,"event_id": string | null,"id": string,"is_all_day": boolean,"location": string,"start_date": string | null,"starts_at": string | null,"term_id": string,"title": string,"updated_at": string
+                    "audience": string,"color": string,"created_at": string,"created_by": string,"department_id": string | null,"description": string,"end_date": string | null,"ends_at": string | null,"event_id": string | null,"id": string,"is_all_day": boolean,"location": string,"start_date": string | null,"starts_at": string | null,"term_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: string,"created_at"?: string,"created_by": string,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day": boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id": string,"title": string,"updated_at"?: string
+                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by": string,"department_id"?: string | null,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day": boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "color"?: string,"created_at"?: string,"created_by"?: string,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day"?: boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
+                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by"?: string,"department_id"?: string | null,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day"?: boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -769,6 +769,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedules_department"
+      columns: ["term_id","department_id"]
+isOneToOne: false
+      referencedRelation: "departments"
+      referencedColumns: ["term_id","id"]
     },{
       foreignKeyName: "schedules_event_same_term"
       columns: ["term_id","event_id"]
@@ -1484,10 +1490,12 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "create_schedule":
-{ Args: { "p_color"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_event_id": string,"p_is_all_day": boolean,"p_location"?: string,"p_start_date": string,"p_starts_at": string,"p_term_id": string,"p_title": string }; Returns: {
-              "color": string,
+{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_event_id": string,"p_is_all_day": boolean,"p_location"?: string,"p_start_date": string,"p_starts_at": string,"p_term_id": string,"p_title": string }; Returns: {
+              "audience": string,
+"color": string,
 "created_at": string,
 "created_by": string,
+"department_id": string | null,
 "description": string,
 "end_date": string | null,
 "ends_at": string | null,
@@ -2208,10 +2216,12 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "update_schedule":
-{ Args: { "p_color"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_is_all_day": boolean,"p_location"?: string,"p_schedule_id": string,"p_start_date": string,"p_starts_at": string,"p_title": string }; Returns: {
-              "color": string,
+{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_is_all_day": boolean,"p_location"?: string,"p_schedule_id": string,"p_start_date": string,"p_starts_at": string,"p_title": string }; Returns: {
+              "audience": string,
+"color": string,
 "created_at": string,
 "created_by": string,
+"department_id": string | null,
 "description": string,
 "end_date": string | null,
 "ends_at": string | null,

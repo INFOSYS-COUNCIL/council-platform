@@ -10,9 +10,11 @@ export function ViewSelect({
   label,
   value,
   options,
+  icon = "sort",
 }: {
   label: string;
   value: string;
+  icon?: IconName;
   options: readonly { value: string; label: string; href: string }[];
 }) {
   const router = useRouter();
@@ -21,7 +23,7 @@ export function ViewSelect({
     <SelectMenu
       label={label}
       value={value}
-      icon="sort"
+      icon={icon}
       options={options}
       disabled={pending}
       onChange={(next) => {

@@ -3,7 +3,7 @@
 - 주요 실행(만들기·저장·제출)은 `Button`/`LinkButton` 기본형, 보조 실행은 `secondary`를 사용한다.
 - 모든 만들기 동작은 같은 크기의 `plus` 아이콘과 간격을 사용한다. 건의하기는 오른쪽 `external` 아이콘을 사용한다.
 - 버튼은 배경으로 역할을 구분한다. 확대·축소·글자 크기 변화 효과를 사용하지 않는다. 키보드 포커스 표시는 유지한다.
-- 보기 전환은 `PillLink`, 정렬·필터는 `SelectMenu`/`ViewSelect`로 표시하며 선택 즉시 적용한다.
+- 보기 전환은 `PillLink`(일정 보기는 이름을 `aria-label`·`title`로 붙인 아이콘 묶음), 정렬·필터는 `SelectMenu`/`ViewSelect`로 표시하며 선택 즉시 적용한다.
 - 같은 대상의 수정·복제·삭제는 `ManageMenu`로 묶는다. 삭제는 문구와 색상으로 구분한다.
 - 아이콘만 쓰는 버튼에는 `aria-label`과 `title`을 제공한다.
 - 목록 제목은 `PageHeader`, 상태는 `Badge`, 빈 목록은 `EmptyState`, 오류는 `Alert`를 사용한다.
