@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays } from "./week";
 
-// 월요일부터 7일 동안 걸쳐 있는 일정. 볼 수 있는 일정만 RLS가 돌려준다.
+// 주 첫날(대시보드는 일요일)부터 7일 동안 걸쳐 있는 일정. 볼 수 있는 일정만 RLS가 돌려준다.
 export function fetchWeekSchedules(termId: string, monday: string) {
   return fetchSchedules(termId, monday, addDays(monday, 6));
 }
