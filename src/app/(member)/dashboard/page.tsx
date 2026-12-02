@@ -25,7 +25,8 @@ import {
   todayInSeoul,
 } from "@/lib/dates";
 import { fetchWeekSchedules } from "@/lib/schedules/queries";
-import { groupByDay, timeLabel, weekDays } from "@/lib/schedules/week";
+import { scheduleColor } from "@/lib/schedules/colors";
+import { groupByDay, sundayOf, timeLabel, weekDays } from "@/lib/schedules/week";
 import { handlerFilter } from "@/lib/suggestions/handler";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationBell, type NotificationItem } from "./notification-bell";
@@ -118,7 +119,7 @@ async function DashboardContent() {
       .is("archived_at", null)
       .order("due_date", { ascending: true, nullsFirst: false })
       .limit(5),
-    fetchWeekSchedules(membership.termId, today),
+    fetchWeekSchedules(membership.termId, sundayOf(today)),
     supabase
       .from("dashboard_links")
       .select("id, name, url, description")
@@ -169,8 +170,8 @@ async function DashboardContent() {
     summaryTasks().eq("status", "REVIEW"),
   ]);
 
-  // 오늘을 포함해 앞으로 7일.
-  const days = weekDays(today);
+  // 이번 주(일~토). 위에 주간 달력, 아래에 이번 주 일정 목록
+  const days = weekDays(sundayOf(today));
   const byDay = groupByDay(week.data ?? [], days);
   const upcomingDays = days.filter((d) => byDay.get(d)!.length > 0);
   const upcomingCount = upcomingDays.reduce(
@@ -375,7 +376,8 @@ async function DashboardContent() {
             count={upcomingCount}
             failed={!!week.error}
             empty={upcomingDays.length === 0}
-            emptyText="앞으로 7일 동안 일정이 없습니다."
+            emptyText="이번 주에는 일정이 없습니다."
+            top={!week.error && <WeekStrip days={days} byDay={byDay} today={today} />}
             action={
               <Link
                 href="/schedule"
@@ -395,7 +397,11 @@ async function DashboardContent() {
                     <>
                       <span
                         className={
-                          day === today ? "font-semibold text-accent" : ""
+                          day === today
+                            ? "font-semibold text-accent"
+                            : day < today
+                              ? "text-zinc-400 dark:text-zinc-500"
+                              : ""
                         }
                       >
                         {day === today ? "오늘" : formatDate(day, today)}
@@ -436,6 +442,61 @@ async function DashboardContent() {
   );
 }
 
+// 이번 주 달력 한 줄: 요일·날짜와 그날 일정(최대 2개, 나머지는 +n). 날짜를 누르면 일정 화면 그날로 간다
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+function WeekStrip({
+  days,
+  byDay,
+  today,
+}: {
+  days: string[];
+  byDay: Map<string, { id: string; title: string; color: string | null }[]>;
+  today: string;
+}) {
+  return (
+    <ol
+      aria-label="이번 주 달력"
+      className="grid grid-cols-7 divide-x divide-zinc-200 border-b border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800"
+    >
+      {days.map((day, i) => {
+        const items = byDay.get(day) ?? [];
+        const isToday = day === today;
+        return (
+          <li key={day} className="min-w-0">
+            <Link
+              href={`/schedule?date=${day}`}
+              aria-label={`${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일 ${WEEKDAYS[i]}요일${isToday ? " (오늘)" : ""}, 일정 ${items.length}개`}
+              className={`flex h-full min-h-24 flex-col gap-1 px-1 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${day < today ? "opacity-60" : ""} ${FOCUS_RING}`}
+            >
+              <span
+                className={`text-center text-xs ${i === 0 ? "text-red-600 dark:text-red-400" : i === 6 ? "text-sky-600 dark:text-sky-400" : "text-muted"}`}
+              >
+                {WEEKDAYS[i]}
+              </span>
+              <span
+                className={`mx-auto flex size-7 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-accent font-semibold text-on-accent" : ""}`}
+              >
+                {Number(day.slice(8))}
+              </span>
+              {items.slice(0, 2).map((s) => (
+                <span
+                  key={s.id}
+                  className={`truncate rounded px-1 text-[11px] leading-5 ${scheduleColor(s.color).chip}`}
+                >
+                  {s.title}
+                </span>
+              ))}
+              {items.length > 2 && (
+                <span className="px-1 text-[11px] text-muted">+{items.length - 2}</span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Column({
   title,
   count,
@@ -443,6 +504,7 @@ function Column({
   empty,
   emptyText,
   action,
+  top,
   children,
 }: {
   title: string;
@@ -451,6 +513,7 @@ function Column({
   empty: boolean | undefined;
   emptyText: string;
   action?: ReactNode;
+  top?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -473,6 +536,7 @@ function Column({
         </h2>
         {action}
       </div>
+      {top}
       {failed ? (
         <p className="px-4 py-5 text-sm text-danger">
           불러오지 못했습니다. 새로고침해 주세요.
