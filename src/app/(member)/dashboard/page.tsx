@@ -72,7 +72,7 @@ const NOTIFICATION_TEXT = {
 
 async function DashboardContent() {
   await requireUser("/dashboard");
-  if (!(await getActiveMembership())) redirect("/student");
+  if (!(await getActiveMembership())) redirect("/");
   const membership = await requireMember("/dashboard");
   const me = (await getCurrentUserId())!;
   const today = todayInSeoul();

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
 import { OrgChart } from "@/components/org/org-chart";
 import { SectionPager } from "@/components/section-pager";
-import { LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
-import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
+import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
+import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
 import { getCouncilProfile } from "@/lib/site";
 
@@ -337,11 +337,19 @@ async function PublicOrg() {
 async function AccountButton() {
   const userId = await getCurrentUserId();
   const membership = userId ? await getActiveMembership() : null;
+  // 회장단이 학생 화면 미리보기 중이면 돌아가는 버튼(화면 틀이 바뀌어 새로 불러온다)
+  if (userId && !membership && (await getRealMembership())) {
+    return (
+      <a href="/student-view?off" className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}>
+        학생회 화면으로 돌아가기
+      </a>
+    );
+  }
   return (
     <SecondaryLinkButton
-      href={!userId ? "/login" : membership ? "/dashboard" : "/student"}
+      href={!userId ? "/login" : membership ? "/dashboard" : "/suggestions"}
     >
-      {!userId ? "로그인" : membership ? "대시보드" : "학생 홈"}
+      {!userId ? "로그인" : membership ? "대시보드" : "내 건의"}
     </SecondaryLinkButton>
   );
 }

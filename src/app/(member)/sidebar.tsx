@@ -33,7 +33,8 @@ export type NavIcon =
 
 export type NavGroup = {
   label: string;
-  items: readonly { href: string; label: string; icon: NavIcon }[];
+  // reload: 화면 틀이 바뀌는 이동(학생 화면 보기)은 새로 불러온다. 같은 그룹 안 이동은 레이아웃을 다시 그리지 않기 때문
+  items: readonly { href: string; label: string; icon: NavIcon; reload?: boolean }[];
 };
 
 const FOCUS =
@@ -226,14 +227,15 @@ function NavLink({
     const r = e.currentTarget.getBoundingClientRect();
     setTip({ top: r.top + r.height / 2, left: r.right + 8 });
   };
+  const Anchor = item.reload ? "a" : Link;
   return (
     // prefetch={false}: 좁은 화면에서 메뉴를 열면 링크 10개가 한꺼번에 보이며 동시에 미리 불러온다.
     // 로그인 토큰이 만료된 뒤(휴대폰에서 탭을 오래 두었다 다시 연 경우)라면 그 요청들이 같은
     // refresh token으로 동시에 갱신을 시도하고, 실패한 응답이 로그인 쿠키를 지워 로그인 화면으로
     // 튕긴다. 미리 불러오지 않으면 누른 화면 하나만 요청하므로 갱신도 한 번만 일어난다.
-    <Link
+    <Anchor
       href={item.href}
-      prefetch={false}
+      {...(item.reload ? {} : { prefetch: false })}
       aria-current={current ? "page" : undefined}
       onMouseEnter={showTip}
       onFocus={showTip}
@@ -264,6 +266,6 @@ function NavLink({
           {item.label}
         </span>
       )}
-    </Link>
+    </Anchor>
   );
 }

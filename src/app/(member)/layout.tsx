@@ -1,7 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 import { ADMIN_ROLES } from "@/lib/admin/routes";
-import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
+import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
+import { isStudentView } from "@/lib/auth/student-view";
 import { getCouncilProfile } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar, type NavGroup, type NavIcon } from "./sidebar";
@@ -102,17 +103,15 @@ async function MemberShell({ children }: { children: ReactNode }) {
     getCouncilProfile(),
     getCurrentUserId(),
   ]);
+  // 회장단이 "학생 화면 보기"를 켜면 getActiveMembership이 null이라 학생 틀이 나온다. 미리보기 띠만 실제 소속으로 정한다
+  const studentView = !membership && (await isStudentView((await getRealMembership())?.role));
   if (!membership)
     return (
       <div className="student-shell flex min-h-full flex-1 flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           본문 바로가기
         </a>
-        <StudentNav
-          platformName={profile.name}
-          logoUrl={profile.logoUrl}
-          loggedIn={!!userId}
-        />
+        <StudentNav loggedIn={!!userId} studentView={studentView} />
         <main
           id="main"
           className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-8 sm:py-10"
@@ -178,6 +177,9 @@ async function MemberSidebar({
   const footer: NavGroup["items"][number][] = [];
   if (membership && ADMIN_ROLES.includes(membership.role)) {
     footer.push({ href: "/admin", label: "관리", icon: "settings" });
+  }
+  if (membership.role === "EXECUTIVE") {
+    footer.push({ href: "/student-view", label: "학생 화면 보기", icon: "globe", reload: true });
   }
   footer.push({ href: "/me", label: "내 계정", icon: "user" });
 

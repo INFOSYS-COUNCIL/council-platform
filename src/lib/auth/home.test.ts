@@ -6,7 +6,7 @@ describe("homePathFor", () => {
     expect(homePathFor(true)).toBe("/dashboard");
   });
 
-  it("소속이 없는 일반 학생은 학생 홈으로 보낸다", () => {
-    expect(homePathFor(false)).toBe("/student");
+  it("소속이 없는 일반 학생은 메인 화면으로 보낸다", () => {
+    expect(homePathFor(false)).toBe("/");
   });
 });
