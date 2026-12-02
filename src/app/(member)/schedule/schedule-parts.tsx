@@ -1,3 +1,4 @@
+import type { SelectOption } from "@/components/ui/form-field";
 import { ActionForm } from "@/components/ui/action-form";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { DialogButton } from "@/components/ui/dialog-button";
@@ -22,7 +23,21 @@ export type ScheduleRow = ScheduleTime & {
   created_by: string;
   color?: string;
   event?: { name: string } | null;
+  audience: string;
+  department_id: string | null;
+  department?: { name: string } | null;
 };
+
+// 분류를 고르고 거르는 값: COUNCIL·EXECUTIVE·DIRECTOR 또는 국 id
+export const audienceValue = (s: Pick<ScheduleRow, "audience" | "department_id">) =>
+  s.department_id ?? s.audience;
+
+const audienceLabel = (s: ScheduleRow) =>
+  s.audience === "EXECUTIVE"
+    ? "회장단"
+    : s.audience === "DIRECTOR"
+      ? "국장단"
+      : (s.department?.name ?? "학생회 전체");
 
 function initialOf(s: ScheduleRow): ScheduleInitial {
   return {
@@ -42,10 +57,12 @@ function initialOf(s: ScheduleRow): ScheduleInitial {
 export function ScheduleItem({
   s,
   canManage,
+  audiences,
   prefix,
 }: {
   s: ScheduleRow;
   canManage: boolean;
+  audiences: readonly SelectOption[];
   prefix?: string;
 }) {
   return (
@@ -64,13 +81,20 @@ export function ScheduleItem({
             {s.title}
           </span>
           <span className="block text-sm text-zinc-600 dark:text-zinc-400">
-            {[s.event?.name, s.location].filter(Boolean).join(" · ") ||
-              "기수 공통"}
+            {[s.event?.name ?? audienceLabel(s), s.location]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
       </span>
       <DialogButton label="상세" title={s.title} placement="side">
         <dl className="grid grid-cols-[64px_1fr] gap-3 text-sm">
+          {!s.event && (
+            <>
+              <dt className="text-muted">분류</dt>
+              <dd>{audienceLabel(s)}</dd>
+            </>
+          )}
           <dt className="text-muted">시간</dt>
           <dd>{timeLabel(s)}</dd>
           <dt className="text-muted">시작</dt>
@@ -107,6 +131,8 @@ export function ScheduleItem({
                   <ScheduleFields
                     defaultDate={initialOf(s).starts.slice(0, 10)}
                     initial={initialOf(s)}
+                    audiences={audiences}
+                    audience={s.event_id ? null : audienceValue(s)}
                   />
                 </ActionForm>
               ),
@@ -131,10 +157,22 @@ export function ScheduleItem({
   );
 }
 
-export function NewScheduleForm({ defaultDate }: { defaultDate: string }) {
+export function NewScheduleForm({
+  defaultDate,
+  audiences,
+  audience,
+}: {
+  defaultDate: string;
+  audiences: readonly SelectOption[];
+  audience: string;
+}) {
   return (
     <ActionForm action={createSchedule} submitLabel="일정 추가">
-      <ScheduleFields defaultDate={defaultDate} />
+      <ScheduleFields
+        defaultDate={defaultDate}
+        audiences={audiences}
+        audience={audience}
+      />
     </ActionForm>
   );
 }

@@ -4,17 +4,22 @@ import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Section, Skeleton } from "@/components/ui/detail";
 import { DialogButton } from "@/components/ui/dialog-button";
+import { Icon } from "@/components/ui/icon";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ViewSelect } from "@/components/ui/select-menu";
 import { TaskStatusBadge } from "@/components/ui/badge";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PillLink } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDate, todayInSeoul } from "@/lib/dates";
+import { getTermOrgOptions } from "@/lib/org/options";
 import { fetchSchedules, fetchTaskSchedules } from "@/lib/schedules/queries";
 import { scheduleColor } from "@/lib/schedules/colors";
 import {
   addDays,
   addMonths,
+  countByDay,
   groupByDay,
   isCalendarDate,
   isMultiDay,
@@ -23,20 +28,32 @@ import {
   weekBars,
   weekDays,
 } from "@/lib/schedules/week";
-import { NewScheduleForm, ScheduleItem } from "./schedule-parts";
+import { audienceValue, NewScheduleForm, ScheduleItem } from "./schedule-parts";
+import { MiniMonth, TimeGrid, WEEKDAY_HEADERS } from "./schedule-views";
 
 export const metadata: Metadata = {
   title: "일정",
 };
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-const WEEKDAY_HEADERS = ["일", "월", "화", "수", "목", "금", "토"];
+const MODES = [
+  ["day", "하루", "list"],
+  ["timetable", "주간 시간표", "columns"],
+  ["week", "주간 목록", "rows"],
+  ["month", "월 달력", "grid"],
+  ["year", "연 달력", "grid-dense"],
+  ["agenda", "월 목록", "agenda"],
+] as const;
+type Mode = (typeof MODES)[number][0];
+// 달(month) 단위로 움직이는 보기. 나머지는 날짜(date) 단위
+const BY_MONTH: readonly Mode[] = ["month", "year", "agenda"];
 // 한 주에 보여 줄 여러 날 일정 막대 줄 수. 넘치는 것은 날짜 칸의 +N으로 센다
 const MAX_LANES = 3;
 
-// 달력(월 보기). 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일) 두 가지로 본다.
+// 일정. 하루·주간 시간표·주간 목록·월 달력·연 달력·월 목록으로 보고, 분류(학생회 전체·회장단·국장단·국별)로 거른다.
+// 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일) 두 가지로 본다.
 // 날짜를 누르면 그 날 일정이 아래에 나온다. 새 일정 추가는 버튼을 눌러야 폼이 열린다.
-// 주소: /schedule?view=tasks&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
+// 주소: /schedule?mode=month&view=tasks&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
 export default function SchedulePage(props: PageProps<"/schedule">) {
   return (
     <Suspense fallback={<Skeleton />}>
@@ -55,25 +72,57 @@ async function ScheduleContent({
   const params = await searchParams;
   const today = todayInSeoul();
   const selected = isCalendarDate(params.date) ? params.date : today;
+  const mode: Mode = MODES.find(([m]) => m === params.mode)?.[0] ?? "month"; // 기본은 월 달력(QA 3차)
+  const byMonth = BY_MONTH.includes(mode);
   const month =
-    typeof params.month === "string" && MONTH.test(params.month)
+    byMonth && typeof params.month === "string" && MONTH.test(params.month)
       ? params.month
       : selected.slice(0, 7);
   const view = params.view === "tasks" ? "tasks" : "all";
-  const mode = params.mode === "week" ? "week" : "month"; // 기본은 월 달력(QA 3차)
   const days =
-    mode === "month" ? monthGrid(month) : weekDays(sundayOf(selected));
+    mode === "month"
+      ? monthGrid(month)
+      : mode === "agenda"
+        ? monthGrid(month).filter((d) => d.startsWith(month))
+        : mode === "year"
+          ? [`${month.slice(0, 4)}-01-01`, `${month.slice(0, 4)}-12-31`]
+          : mode === "day"
+            ? [selected]
+            : weekDays(sundayOf(selected));
+  // 하루 보기는 옆 작은 달력의 점까지 그려서 그 달을 함께 읽는다
+  const loaded = mode === "day" ? monthGrid(month) : days;
   const weeks = Array.from({ length: days.length / 7 }, (_, w) =>
     days.slice(w * 7, w * 7 + 7),
   );
 
-  const range = [membership.termId, days[0], days[days.length - 1]] as const;
-  const [schedules, tasks] = await Promise.all([
+  const range = [
+    membership.termId,
+    loaded[0],
+    loaded[loaded.length - 1],
+  ] as const;
+  const [schedules, tasks, org] = await Promise.all([
     view === "all" ? fetchSchedules(...range) : null,
     view === "tasks" ? fetchTaskSchedules(...range) : null,
+    getTermOrgOptions(membership.termId),
   ]);
   const error = schedules?.error ?? tasks?.error;
-  const data = (schedules?.data ?? tasks?.data ?? []) as {
+  const isExecutive = membership.role === "EXECUTIVE";
+  // 볼 수 있는 분류만 고를 수 있다(회장단은 모두). 실제 열람은 RLS가 막는다. 만들 때 고르는 분류도 같다
+  const audiences = [
+    { value: "COUNCIL", label: "학생회 전체" },
+    ...(isExecutive ? [{ value: "EXECUTIVE", label: "회장단" }] : []),
+    ...(membership.role !== "MEMBER"
+      ? [{ value: "DIRECTOR", label: "국장단" }]
+      : []),
+    ...org.departments
+      .filter((d) => isExecutive || d.id === membership.departmentId)
+      .map((d) => ({ value: d.id, label: d.name })),
+  ];
+  const cat = audiences.find((o) => o.value === params.cat)?.value ?? null;
+  const scheduleRows = (schedules?.data ?? []).filter(
+    (s) => !cat || audienceValue(s) === cat,
+  );
+  const data = (tasks?.data ?? scheduleRows) as {
     id: string;
     title: string;
     color?: string | null;
@@ -86,16 +135,51 @@ async function ScheduleContent({
 
   const byDay = groupByDay(data, days);
   const selectedItems = byDay.get(selected) ?? [];
-  const selectedSchedules = (schedules?.data ?? []).filter((x) =>
+  const selectedSchedules = scheduleRows.filter((x) =>
     selectedItems.some((y) => y.id === x.id),
   );
   const selectedTasks = (tasks?.data ?? []).filter((x) =>
     selectedItems.some((y) => y.id === x.id),
   );
-  const q = (extra: string) =>
-    `/schedule?mode=${mode}&${view === "tasks" ? "view=tasks&" : ""}${extra}`;
+  // 보기·종류·분류를 유지한 주소. 바꿀 것만 넘긴다
+  const href = (over: {
+    mode?: Mode;
+    view?: "all" | "tasks";
+    cat?: string | null;
+    month?: string;
+    date?: string;
+  }) => {
+    const next = { mode, view, cat, ...over };
+    const p = new URLSearchParams({ mode: next.mode });
+    if (next.view === "tasks") p.set("view", "tasks");
+    if (next.cat) p.set("cat", next.cat);
+    if (next.month) p.set("month", next.month);
+    if (next.date) p.set("date", next.date);
+    return `/schedule?${p}`;
+  };
+  const dayHref = (day: string) => href({ mode: "day", date: day });
+  // 지금 보던 자리(달을 넘겼으면 그 달 1일)
+  const anchor = selected.startsWith(mode === "year" ? month.slice(0, 4) : month)
+    ? selected
+    : `${month}-01`;
+  const here = byMonth ? { month, date: selected } : { date: selected };
+  const step = (dir: 1 | -1) =>
+    byMonth
+      ? { month: addMonths(month, dir * (mode === "year" ? 12 : 1)) }
+      : { date: addDays(selected, dir * (mode === "day" ? 1 : 7)) };
+  const unit =
+    mode === "year"
+      ? "해"
+      : byMonth
+        ? "달"
+        : mode === "day"
+          ? "날"
+          : "주";
+  const counts = countByDay(data, loaded[0], loaded[loaded.length - 1]);
+  // 주간 목록은 일주일을 모두, 월 목록은 일정이 있는 날만
+  const listDays =
+    mode === "agenda" ? days.filter((d) => byDay.get(d)!.length > 0) : days;
   const canCreate = membership.role !== "MEMBER";
-  const isExecutive = membership.role === "EXECUTIVE";
   const [year, monthNo] = month.split("-").map(Number);
   const navLink = (href: string, label: string, ariaLabel?: string) => (
     <Link
@@ -116,47 +200,76 @@ async function ScheduleContent({
           canCreate &&
           view === "all" && (
             <DialogButton label="일정 만들기" icon="plus" variant="primary">
-              <NewScheduleForm key={selected} defaultDate={selected} />
+              <NewScheduleForm
+                key={`${selected}-${cat}`}
+                defaultDate={selected}
+                audiences={audiences}
+                audience={cat ?? "COUNCIL"}
+              />
             </DialogButton>
           )
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800">
-        <nav aria-label="일정 보기" className="flex gap-2">
-          <PillLink
-            href={`/schedule?mode=week&view=${view}&date=${selected}`}
-            current={mode === "week"}
-          >
-            주간 목록
-          </PillLink>
-          <PillLink
-            href={`/schedule?mode=month&view=${view}&month=${month}&date=${selected}`}
-            current={mode === "month"}
-          >
-            월 달력
-          </PillLink>
+        <nav
+          aria-label="일정 보기"
+          className="mb-2 flex overflow-hidden rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800"
+        >
+          {MODES.map(([m, label, icon]) => (
+            <Link
+              key={m}
+              href={href({
+                mode: m,
+                ...(BY_MONTH.includes(m)
+                  ? { month, date: selected }
+                  : { date: anchor }),
+              })}
+              aria-current={mode === m ? "page" : undefined}
+              aria-label={label}
+              title={label}
+              className={`grid size-11 place-items-center border-r border-zinc-200 last:border-r-0 dark:border-zinc-800 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "text-muted hover:text-foreground"}`}
+            >
+              <Icon name={icon} className="size-5" />
+            </Link>
+          ))}
         </nav>
-        <nav aria-label="일정 종류" className="flex gap-2 pb-2">
-          <PillLink
-            variant="chip"
-            href={`/schedule?mode=${mode}&month=${month}&date=${selected}`}
-            current={view === "all"}
-          >
-            전체 일정
-          </PillLink>
-          <PillLink
-            variant="chip"
-            href={`/schedule?mode=${mode}&view=tasks&month=${month}&date=${selected}`}
-            current={view === "tasks"}
-          >
-            업무 일정
-          </PillLink>
-        </nav>
+        <div className="flex flex-wrap items-center gap-2 pb-2">
+          <nav aria-label="일정 종류" className="flex gap-2">
+            <PillLink
+              variant="chip"
+              href={href({ view: "all", ...here })}
+              current={view === "all"}
+            >
+              전체 일정
+            </PillLink>
+            <PillLink
+              variant="chip"
+              href={href({ view: "tasks", ...here })}
+              current={view === "tasks"}
+            >
+              업무 일정
+            </PillLink>
+          </nav>
+          {view === "all" && (
+            <ViewSelect
+              label="분류"
+              icon="filter"
+              value={cat ?? "all"}
+              options={[
+                { value: "all", label: "전체 분류", href: href({ cat: null, ...here }) },
+                ...audiences.map((o) => ({
+                  ...o,
+                  href: href({ cat: o.value, ...here }),
+                })),
+              ]}
+            />
+          )}
+        </div>
       </div>
       {/* 월 제목 바로 밑에 달력을 붙인다. 불러오지 못해도 달력 틀은 보여 준다. */}
       <div
         className={
-          mode === "month"
+          mode === "month" || mode === "day"
             ? "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]"
             : "space-y-5"
         }
@@ -167,30 +280,18 @@ async function ScheduleContent({
               className="text-xl font-semibold tracking-tight"
               aria-live="polite"
             >
-              {mode === "month"
-                ? `${year}년 ${monthNo}월`
-                : `${formatDate(days[0], today)} – ${formatDate(days[6], today)}`}
+              {mode === "year"
+                ? `${year}년`
+                : byMonth
+                  ? `${year}년 ${monthNo}월`
+                  : mode === "day"
+                    ? formatDate(selected, today)
+                    : `${formatDate(days[0], today)} – ${formatDate(days[6], today)}`}
             </h2>
             <nav aria-label="기간 이동" className="flex gap-2">
-              {navLink(
-                q(
-                  mode === "month"
-                    ? `month=${addMonths(month, -1)}`
-                    : `date=${addDays(selected, -7)}`,
-                ),
-                "←",
-                mode === "month" ? "지난달" : "지난주",
-              )}
-              {navLink(q(`date=${today}`), "오늘")}
-              {navLink(
-                q(
-                  mode === "month"
-                    ? `month=${addMonths(month, 1)}`
-                    : `date=${addDays(selected, 7)}`,
-                ),
-                "→",
-                mode === "month" ? "다음 달" : "다음 주",
-              )}
+              {navLink(href(step(-1)), "←", `이전 ${unit}`)}
+              {navLink(href({ date: today }), "오늘")}
+              {navLink(href(step(1)), "→", `다음 ${unit}`)}
             </nav>
           </div>
 
@@ -240,7 +341,7 @@ async function ScheduleContent({
                         return (
                           <Link
                             key={day}
-                            href={q(`month=${month}&date=${day}`)}
+                            href={href({ month, date: day })}
                             scroll={false}
                             aria-current={isSelected ? "date" : undefined}
                             aria-label={`${formatDate(day, today)}${isToday ? " 오늘" : ""}, 일정 ${items.length}개`}
@@ -327,11 +428,62 @@ async function ScheduleContent({
               </ol>
             </div>
           )}
+          {(mode === "day" || mode === "timetable") && (
+            <TimeGrid
+              days={days}
+              items={data}
+              selected={selected}
+              today={today}
+              hrefFor={(day) => href({ date: day })}
+            />
+          )}
+          {mode === "year" && (
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {Array.from({ length: 12 }, (_, i) => {
+                const m = `${month.slice(0, 4)}-${String(i + 1).padStart(2, "0")}`;
+                return (
+                  <li
+                    key={m}
+                    className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-3 shadow-sm dark:border-zinc-800"
+                  >
+                    <h3 className="text-center text-sm font-semibold">
+                      <Link
+                        href={href({ mode: "month", month: m })}
+                        prefetch={false}
+                        className={`rounded px-2 py-1 ${FOCUS_RING}`}
+                      >
+                        {i + 1}월
+                      </Link>
+                    </h3>
+                    <MiniMonth
+                      month={m}
+                      counts={counts}
+                      selected={selected}
+                      today={today}
+                      hrefFor={dayHref}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
 
-        {mode === "week" && !error && (
+        {mode === "agenda" && !error && listDays.length === 0 && (
+          <EmptyState
+            title={
+              view === "tasks"
+                ? "이 달에 업무 일정이 없습니다"
+                : "이 달에 등록된 일정이 없습니다"
+            }
+            description={
+              cat ? "다른 분류나 다른 달을 골라 보세요." : "다른 달을 골라 보세요."
+            }
+          />
+        )}
+        {(mode === "week" || mode === "agenda") && !error && (
           <div className="space-y-5">
-            {days.map((day) => {
+            {listDays.map((day) => {
               const ids = new Set(
                 (byDay.get(day) ?? []).map((item) => item.id),
               );
@@ -346,12 +498,13 @@ async function ScheduleContent({
                     </p>
                   ) : (
                     <ul className="space-y-2">
-                      {(schedules?.data ?? [])
+                      {scheduleRows
                         .filter((item) => ids.has(item.id))
                         .map((schedule) => (
                           <ScheduleItem
                             key={schedule.id}
                             s={schedule}
+                            audiences={audiences}
                             canManage={
                               isExecutive ||
                               (membership.role === "DIRECTOR" &&
@@ -382,8 +535,34 @@ async function ScheduleContent({
             })}
           </div>
         )}
-        {mode === "month" && (
+        {(mode === "month" || mode === "day" || mode === "timetable") && (
           <aside className="workspace-panel min-w-0 space-y-4 p-4 xl:sticky xl:top-6">
+            {mode === "day" && (
+              <div className="space-y-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+                <div className="flex items-center justify-between">
+                  {navLink(
+                    href({ date: `${addMonths(month, -1)}-01` }),
+                    "←",
+                    "이전 달",
+                  )}
+                  <span className="text-sm font-semibold">
+                    {year}년 {monthNo}월
+                  </span>
+                  {navLink(
+                    href({ date: `${addMonths(month, 1)}-01` }),
+                    "→",
+                    "다음 달",
+                  )}
+                </div>
+                <MiniMonth
+                  month={month}
+                  counts={counts}
+                  selected={selected}
+                  today={today}
+                  hrefFor={dayHref}
+                />
+              </div>
+            )}
             <Section
               title={`${formatDate(selected, today)}${selected === today ? " · 오늘" : ""}`}
             >
@@ -397,6 +576,7 @@ async function ScheduleContent({
                     <ScheduleItem
                       key={s.id}
                       s={s}
+                      audiences={audiences}
                       canManage={
                         isExecutive ||
                         (membership.role === "DIRECTOR" && s.created_by === me)

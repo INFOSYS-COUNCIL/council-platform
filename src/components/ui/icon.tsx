@@ -93,6 +93,38 @@ const ICON_PATHS = {
       <path d="M6 2.5v11M8.5 6l2 2-2 2" />
     </>
   ),
+  // 일정 보기: 하루·주간 시간표·주간 목록·월·연·월 목록
+  list: <path d="M6 4h8M6 8h8M6 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />,
+  columns: (
+    <>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+      <path d="M8 2.5v11" />
+    </>
+  ),
+  rows: (
+    <>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+      <path d="M2.5 6.2h11M2.5 9.8h11" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+      <path d="M8 2.5v11M2.5 8h11" />
+    </>
+  ),
+  "grid-dense": (
+    <>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+      <path d="M6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11" />
+    </>
+  ),
+  agenda: (
+    <>
+      <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
+      <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M5 9h6M5 11.3h3.5" />
+    </>
+  ),
   search: (
     <>
       <circle cx="7" cy="7" r="4.5" />
