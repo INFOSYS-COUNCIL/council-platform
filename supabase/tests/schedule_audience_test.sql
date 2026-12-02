@@ -1,7 +1,7 @@
--- 일정 분류(학생회 전체·회장단·국별) 열람·생성 권한 테스트
+-- 일정 분류(학생회 전체·회장단·국장단·국별) 열람·생성 권한 테스트
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(14);
+select plan(15);
 
 insert into public.departments (term_id, name) values
   ('00000000-0000-0000-0000-000000000001', '일정시험A국'),
@@ -57,6 +57,10 @@ select throws_ok(
 set local request.jwt.claims = '{"sub":"d4300000-0000-0000-0000-000000000001","role":"authenticated"}';
 insert into ids select 'sch', (public.create_schedule('00000000-0000-0000-0000-000000000001', null, '분류시험-A국', true,
   null, null, '2026-12-03', '2026-12-03', p_audience => 'DEPARTMENT', p_department_id => (select id from ids where name = 'A'))).id;
+select lives_ok(
+  $$ select public.create_schedule('00000000-0000-0000-0000-000000000001', null, '분류시험-국장단', true,
+       null, null, '2026-12-03', '2026-12-03', p_audience => 'DIRECTOR') $$,
+  '국장은 / 국장단 일정을 / 만들 수 있다');
 select throws_ok(
   $$ select public.create_schedule('00000000-0000-0000-0000-000000000001', null, '분류시험-남의국', true,
        null, null, '2026-12-03', '2026-12-03', p_audience => 'DEPARTMENT', p_department_id => (select id from ids where name = 'B')) $$,
@@ -72,10 +76,10 @@ select throws_ok(
 select is(
   (public.update_schedule((select id from ids where name = 'sch'), '분류시험-A국', true, null, null, '2026-12-04', '2026-12-04')).audience,
   'DEPARTMENT', '분류를 안 보내고 고치면 / 분류가 / 그대로 남는다');
-select is(pg_temp.mine(), '분류시험-A국,분류시험-전체', '국장은 / 전체 일정과 자기 국 일정만 / 본다');
+select is(pg_temp.mine(), '분류시험-A국,분류시험-국장단,분류시험-전체', '국장은 / 전체·국장단·자기 국 일정만 / 본다');
 
 set local request.jwt.claims = '{"sub":"a4300000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is(pg_temp.mine(), '분류시험-A국,분류시험-전체', '국원은 / 전체 일정과 자기 국 일정만 / 본다');
+select is(pg_temp.mine(), '분류시험-A국,분류시험-전체', '국원은 / 국장단 일정 없이 전체와 자기 국 일정만 / 본다');
 
 set local request.jwt.claims = '{"sub":"a4300000-0000-0000-0000-000000000002","role":"authenticated"}';
 select is(pg_temp.mine(), '분류시험-B국,분류시험-전체', '다른 국 국원에게는 / A국 일정이 / 보이지 않는다');
@@ -84,7 +88,7 @@ select throws_ok(
   '42501', '일정을 찾을 수 없습니다.', '볼 수 없는 일정은 / 주소(id)를 알아도 / 지울 수 없다');
 
 set local request.jwt.claims = '{"sub":"e4300000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is(pg_temp.mine(), '분류시험-A국,분류시험-B국,분류시험-전체,분류시험-회장단', '회장단은 / 모든 분류의 일정을 / 본다');
+select is(pg_temp.mine(), '분류시험-A국,분류시험-B국,분류시험-국장단,분류시험-전체,분류시험-회장단', '회장단은 / 모든 분류의 일정을 / 본다');
 select is(
   (public.update_schedule((select id from ids where name = 'sch'), '분류시험-A국', true, null, null,
      '2026-12-04', '2026-12-04', p_audience => 'COUNCIL')).department_id,

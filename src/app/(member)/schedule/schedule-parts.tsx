@@ -28,14 +28,16 @@ export type ScheduleRow = ScheduleTime & {
   department?: { name: string } | null;
 };
 
-// 분류를 고르고 거르는 값: COUNCIL·EXECUTIVE 또는 국 id
+// 분류를 고르고 거르는 값: COUNCIL·EXECUTIVE·DIRECTOR 또는 국 id
 export const audienceValue = (s: Pick<ScheduleRow, "audience" | "department_id">) =>
   s.department_id ?? s.audience;
 
 const audienceLabel = (s: ScheduleRow) =>
   s.audience === "EXECUTIVE"
     ? "회장단"
-    : (s.department?.name ?? "학생회 전체");
+    : s.audience === "DIRECTOR"
+      ? "국장단"
+      : (s.department?.name ?? "학생회 전체");
 
 function initialOf(s: ScheduleRow): ScheduleInitial {
   return {

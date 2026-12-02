@@ -1,13 +1,14 @@
--- 일정 분류(사용 피드백): 학생회 전체·회장단·국별. 화면에서 분류별로 골라 보고, 볼 권한이 있는 것만 보인다.
+-- 일정 분류(사용 피드백): 학생회 전체·회장단·국장단·국별. 화면에서 분류별로 골라 보고, 볼 권한이 있는 것만 보인다.
 --   COUNCIL: 그 기수 구성원 모두(지금까지의 일정은 모두 이것). 만들기는 국장 이상
 --   EXECUTIVE: 회장단만. 만들기도 회장단만
+--   DIRECTOR: 국장들과 회장단(국장단). 만들기도 같다
 --   DEPARTMENT: 그 국 구성원과 회장단. 만들기는 그 국 국장과 회장단
 -- 행사 일정(event_id)은 지금처럼 행사 열람 범위를 따르고 분류는 COUNCIL로 둔다.
 
 alter table public.schedules
   add column audience text not null default 'COUNCIL',
   add column department_id uuid,
-  add constraint schedules_audience_check check (audience in ('COUNCIL', 'EXECUTIVE', 'DEPARTMENT')),
+  add constraint schedules_audience_check check (audience in ('COUNCIL', 'EXECUTIVE', 'DIRECTOR', 'DEPARTMENT')),
   add constraint schedules_audience_department check ((audience = 'DEPARTMENT') = (department_id is not null)),
   add constraint schedules_event_audience check (event_id is null or audience = 'COUNCIL'),
   -- 국을 지울 때 일정이 함께 사라지지 않게 막는다(다른 기록과 같다)
@@ -29,6 +30,7 @@ as $$
       select 1 from private.current_membership(p_term_id) cm
       where p_audience = 'COUNCIL'
          or cm.role = 'EXECUTIVE'
+         or (p_audience = 'DIRECTOR' and cm.role = 'DIRECTOR')
          or (p_audience = 'DEPARTMENT' and cm.department_id = p_department_id)
     )
   end

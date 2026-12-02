@@ -50,7 +50,7 @@ const BY_MONTH: readonly Mode[] = ["month", "year", "agenda"];
 // 한 주에 보여 줄 여러 날 일정 막대 줄 수. 넘치는 것은 날짜 칸의 +N으로 센다
 const MAX_LANES = 3;
 
-// 일정. 하루·주간 시간표·주간 목록·월 달력·연 달력·월 목록으로 보고, 분류(학생회 전체·회장단·국별)로 거른다.
+// 일정. 하루·주간 시간표·주간 목록·월 달력·연 달력·월 목록으로 보고, 분류(학생회 전체·회장단·국장단·국별)로 거른다.
 // 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일) 두 가지로 본다.
 // 날짜를 누르면 그 날 일정이 아래에 나온다. 새 일정 추가는 버튼을 눌러야 폼이 열린다.
 // 주소: /schedule?mode=month&view=tasks&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
@@ -111,6 +111,9 @@ async function ScheduleContent({
   const audiences = [
     { value: "COUNCIL", label: "학생회 전체" },
     ...(isExecutive ? [{ value: "EXECUTIVE", label: "회장단" }] : []),
+    ...(membership.role !== "MEMBER"
+      ? [{ value: "DIRECTOR", label: "국장단" }]
+      : []),
     ...org.departments
       .filter((d) => isExecutive || d.id === membership.departmentId)
       .map((d) => ({ value: d.id, label: d.name })),
