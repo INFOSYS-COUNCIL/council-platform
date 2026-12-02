@@ -12,6 +12,7 @@ import {
   TaskPriorityBadge,
   TaskStatusBadge,
 } from "@/components/ui/badge";
+import { StatusMenu } from "@/components/tasks/status-menu";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { Info, Section, Skeleton } from "@/components/ui/detail";
 import {
@@ -383,8 +384,27 @@ async function TaskDetail({
         }
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-zinc-200 pb-6 text-sm dark:border-zinc-800">
-        <TaskStatusBadge status={task.status} />
-        <TaskPriorityBadge priority={task.priority} />
+        {canStatus ? (
+          <StatusMenu
+            taskId={task.id}
+            options={statusOptions.filter((st) => st !== task.status).map((st) => ({ value: st, label: TASK_STATUS_LABELS[st] }))}
+          >
+            <TaskStatusBadge status={task.status} />
+          </StatusMenu>
+        ) : (
+          <TaskStatusBadge status={task.status} />
+        )}
+        {canEditInfo ? (
+          <StatusMenu
+            taskId={task.id}
+            field="priority"
+            options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }))}
+          >
+            <TaskPriorityBadge priority={task.priority} />
+          </StatusMenu>
+        ) : (
+          <TaskPriorityBadge priority={task.priority} />
+        )}
         <span>
           <span className="text-muted">담당자 </span>
           {task.assignees

@@ -515,14 +515,14 @@ isOneToOne: false
                   ]
                 },"meeting_minutes": {
                   Row: {
-                    "author_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"crdt_seq": number,"created_at": string,"created_by": string,"event_id": string | null,"guide_department_id": string | null,"id": string,"kind": string,"meeting_at": string,"status": Database["public"]['Enums']["meeting_status"],"tags": (string)[],"template_id": string | null,"term_id": string,"title": string,"updated_at": string
+                    "author_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"crdt_seq": number,"created_at": string,"created_by": string,"event_id": string | null,"guide_department_id": string | null,"id": string,"is_council_guide": boolean,"kind": string,"meeting_at": string,"status": Database["public"]['Enums']["meeting_status"],"tags": (string)[],"template_id": string | null,"term_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by": string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"kind"?: string,"meeting_at": string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id": string,"title": string,"updated_at"?: string
+                    "author_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by": string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at": string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "author_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"kind"?: string,"meeting_at"?: string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
+                    "author_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at"?: string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1232,6 +1232,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -1308,6 +1309,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -1327,6 +1329,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "department_name": string,"department_sort": number,"name": string,"position_name": string,"position_sort": number,"role": Database["public"]['Enums']["member_role"]
             }[]
+                           },
+"create_council_guide":
+{ Args: { "p_state": string,"p_state_vector": string,"p_tags": (string)[],"p_term_id": string,"p_title": string }; Returns: string
                            },
 "create_dashboard_link":
 { Args: { "p_description"?: string,"p_name": string,"p_sort_order"?: number,"p_url": string }; Returns: {
@@ -1403,6 +1408,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -1446,6 +1452,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -1847,6 +1854,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -2124,6 +2132,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],
@@ -2167,6 +2176,7 @@ isOneToOne: false
 "event_id": string | null,
 "guide_department_id": string | null,
 "id": string,
+"is_council_guide": boolean,
 "kind": string,
 "meeting_at": string,
 "status": Database["public"]['Enums']["meeting_status"],

@@ -80,7 +80,8 @@ async function PagesContent({
     .select("id, title, tags, meeting_at, created_by")
     .eq("term_id", membership.termId)
     .eq("kind", "PAGE")
-    .is("guide_department_id", null);
+    .is("guide_department_id", null)
+    .eq("is_council_guide", false);
   // 검색어의 %·_는 글자 그대로 찾는다
   if (q)
     query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);

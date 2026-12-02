@@ -14,7 +14,7 @@ import { getTermOrgOptions } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { deletePage } from "../pages/actions";
-import { createGuide } from "./actions";
+import { createCouncilGuide, createGuide } from "./actions";
 
 export const metadata: Metadata = {
   title: "가이드라인",
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 
 // 업무 공간 > 가이드라인(4차 사용 피드백. 처음 이름은 "국별 업무 자료 및 가이드라인").
 // 노션의 국별 가이드 페이지처럼, 국마다 "이 업무는 이렇게 한다" 페이지를 모아 둔다. 신입 부원이 자기 국 가이드를 읽고 업무를 처리한다.
+// 맨 위 "학생회 전체"는 국과 상관없는 가이드(회장단이 쓴다).
 // 가이드는 기록 > 페이지와 같은 편집기를 쓴다. 학생회 전체가 읽고, 회장단·그 국 국장·만든 사람이 쓴다(DB가 검사).
 export default function GuidesPage() {
   return (
@@ -40,15 +41,13 @@ async function GuidesContent() {
   const [{ data, error }, org] = await Promise.all([
     supabase
       .from("meeting_minutes")
-      .select("id, title, tags, guide_department_id")
+      .select("id, title, tags, guide_department_id, is_council_guide")
       .eq("term_id", membership.termId)
-      .not("guide_department_id", "is", null)
+      .or("guide_department_id.not.is.null,is_council_guide.eq.true")
       .order("title"),
     getTermOrgOptions(membership.termId),
   ]);
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  if (org.departments.length === 0)
-    return <p className="text-sm">아직 등록된 국이 없습니다.</p>;
 
   // 내 국을 맨 위에
   const departments = [...org.departments].sort(
@@ -60,21 +59,38 @@ async function GuidesContent() {
     membership.role === "EXECUTIVE" ||
     (membership.role === "DIRECTOR" && membership.departmentId === deptId);
 
+  // 맨 위에 학생회 전체 가이드(회장단이 쓴다), 그 아래 국별
+  const sections = [
+    {
+      key: "council",
+      title: "학생회 전체",
+      guides: data.filter((g) => g.is_council_guide),
+      writable: membership.role === "EXECUTIVE",
+      action: createCouncilGuide,
+      departmentId: null as string | null,
+    },
+    ...departments.map((d) => ({
+      key: d.id,
+      title: d.id === membership.departmentId ? `${d.name} (내 국)` : d.name,
+      guides: data.filter((g) => g.guide_department_id === d.id),
+      writable: canWrite(d.id),
+      action: createGuide,
+      departmentId: d.id as string | null,
+    })),
+  ];
+
   return (
     <div className="space-y-8">
-      {departments.map((d) => {
-        const guides = data.filter((g) => g.guide_department_id === d.id);
+      {sections.map(({ key, title, guides, writable, action, departmentId }) => {
         return (
           <Section
-            key={d.id}
-            title={
-              d.id === membership.departmentId ? `${d.name} (내 국)` : d.name
-            }
+            key={key}
+            title={title}
             action={
-              canWrite(d.id) && (
+              writable && (
                 <DialogButton label="+ 가이드라인 추가">
-                  <ActionForm action={createGuide} submitLabel="만들고 쓰기">
-                    <input type="hidden" name="department_id" value={d.id} />
+                  <ActionForm action={action} submitLabel="만들고 쓰기">
+                    {departmentId && <input type="hidden" name="department_id" value={departmentId} />}
                     <TextField
                       label="제목"
                       name="title"
@@ -114,7 +130,7 @@ async function GuidesContent() {
                         </span>
                       )}
                     </Link>
-                    {canWrite(d.id) && (
+                    {writable && (
                       <ManageMenu
                         title="가이드라인 관리"
                         subtitle={g.title}

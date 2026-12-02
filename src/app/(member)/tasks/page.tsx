@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { ActionForm } from "@/components/ui/action-form";
+import { StatusMenu } from "@/components/tasks/status-menu";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { SelectField } from "@/components/ui/form-field";
 import { TaskControls } from "./task-controls";
@@ -28,6 +29,8 @@ import { getTermOrgOptions } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import {
   TASK_CREATE_ROLES,
+  TASK_PRIORITY_LABELS,
+  TASK_PRIORITY_ORDER,
   TASK_STATUS_LABELS,
   TASK_STATUS_ORDER,
 } from "@/lib/tasks/labels";
@@ -187,8 +190,29 @@ async function TasksContent({
             </span>
           </span>
           <span className="flex flex-wrap gap-1">
-            <TaskStatusBadge status={task.status} />
-            <TaskPriorityBadge priority={task.priority} />
+            {canStatus ? (
+              <StatusMenu
+                taskId={task.id}
+                options={(canManage ? TASK_STATUS_ORDER : TASK_STATUS_ORDER.filter((s) => s !== "DONE"))
+                  .filter((s) => s !== task.status)
+                  .map((s) => ({ value: s, label: TASK_STATUS_LABELS[s] }))}
+              >
+                <TaskStatusBadge status={task.status} />
+              </StatusMenu>
+            ) : (
+              <TaskStatusBadge status={task.status} />
+            )}
+            {canManage && !archived ? (
+              <StatusMenu
+                taskId={task.id}
+                field="priority"
+                options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }))}
+              >
+                <TaskPriorityBadge priority={task.priority} />
+              </StatusMenu>
+            ) : (
+              <TaskPriorityBadge priority={task.priority} />
+            )}
             {isOverdue(task.due_date, task.status === "DONE", today) && (
               <OverdueBadge />
             )}
