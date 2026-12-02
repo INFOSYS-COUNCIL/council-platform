@@ -161,6 +161,28 @@ export async function editTask(_prev: ActionState, formData: FormData): Promise<
   return done(null, "저장했습니다.");
 }
 
+// 배지를 눌러 우선순위만 바꾼다. 제목·담당자·날짜는 지금 값 그대로 보낸다(update_task_with_assignees가 권한을 검사)
+export async function changeTaskPriority(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { taskId, supabase } = await taskContext(formData);
+  const priority = text(formData, "priority") as TaskPriority;
+  if (!TASK_PRIORITY_ORDER.includes(priority)) return actionFailure("우선순위를 선택해 주세요.");
+  const { data: task, error: readError } = await supabase
+    .from("tasks")
+    .select("title, start_date, due_date, assignees:task_assignees(user_id)")
+    .eq("id", taskId)
+    .maybeSingle();
+  if (readError || !task) return actionFailure("업무를 찾을 수 없습니다.");
+  const { error } = await supabase.rpc("update_task_with_assignees", {
+    p_task_id: taskId,
+    p_title: task.title,
+    p_assignee_ids: task.assignees.map((a) => a.user_id),
+    p_priority: priority,
+    p_start_date: task.start_date as string,
+    p_due_date: task.due_date as string,
+  });
+  return done(error, "우선순위를 바꿨습니다.");
+}
+
 export async function updateTaskDescription(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { taskId, supabase } = await taskContext(formData);
   const { error } = await supabase.rpc("update_task_description", {

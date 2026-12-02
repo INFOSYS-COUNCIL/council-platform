@@ -116,6 +116,10 @@ button:disabled {
 .text-action:is([role="menuitem"], [role="option"], [role="tab"], .text-tab) {
   background: transparent;
 }
+/* 만들기·등록·저장 같은 버튼은 알약 모양(필터 칩처럼 둥글게). 메뉴 항목·탭은 그대로 둔다 */
+.text-action:not([role="menuitem"], [role="option"], [role="tab"], .text-tab) {
+  border-radius: 9999px;
+}
 .text-action-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -552,4 +556,9 @@ textarea:focus-visible {
   .home-hero > header {
     flex-shrink: 0;
   }
+}
+
+/* 콜아웃: 빈 줄 안내 문구("텍스트를 입력하거나 /를…")가 상자 오른쪽 밖으로 밀려 보여서 콜아웃에서는 숨긴다 */
+.bn-block-content[data-content-type="callout"]::after {
+  content: none !important;
 }

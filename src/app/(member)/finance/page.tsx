@@ -7,6 +7,7 @@ import {
   ImportDocButton,
   RegisterFormButton,
 } from "@/components/finance/finance-dialogs";
+import { StatusMenu } from "@/components/tasks/status-menu";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
   memberSelectOptions,
 } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
+import type { TaskStatus } from "@/lib/tasks/labels";
 import { assignFinanceDoc, setFinanceDepartment } from "./actions";
 import { ReferenceList, WorkFilters } from "./finance-list-controls";
 
@@ -52,6 +54,13 @@ export default function FinancePage(props: PageProps<"/finance">) {
 const WORK_STATUSES = FINANCE_STATUS_ORDER.filter(
   (status) => status !== "IMPORTED",
 );
+
+// 재무 문서 상태 → 바꿀 업무 상태(작성 중은 진행 중으로)
+const FINANCE_TASK_STATUSES = [
+  { status: "DRAFT", value: "IN_PROGRESS", label: "작성 중" },
+  { status: "REVIEW", value: "REVIEW", label: "검토 중" },
+  { status: "DONE", value: "DONE", label: "완료" },
+] as const satisfies readonly { status: FinanceStatus; value: TaskStatus; label: string }[];
 
 const BADGE: Record<FinanceStatus, string> = {
   DRAFT: "bg-coral-50 text-coral-800 dark:bg-coral-900/30 dark:text-coral-300",
@@ -392,11 +401,24 @@ async function FinanceContent({
                       )}
                     </span>
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[d.status]}`}
-                      >
-                        {FINANCE_STATUS_LABELS[d.status]}
-                      </span>
+                      {(() => {
+                        const badge = (
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[d.status]}`}>
+                            {FINANCE_STATUS_LABELS[d.status]}
+                          </span>
+                        );
+                        // 연결된 업무의 상태를 바꾼다: 재무국장·회장단은 모두, 담당자는 완료 전까지(완료는 승인 필요). DB가 다시 검사한다
+                        const canChange = !!d.task && (canManage || (mine && d.status !== "DONE"));
+                        if (!canChange) return badge;
+                        const options = FINANCE_TASK_STATUSES.filter(
+                          (o) => o.status !== d.status && (canManage || o.value !== "DONE"),
+                        );
+                        return (
+                          <StatusMenu taskId={d.task!.id} options={options}>
+                            {badge}
+                          </StatusMenu>
+                        );
+                      })()}
                       <span>{d.form}</span>
                       {d.event_category && <span>{d.event_category}</span>}
                       {d.author && <span>작성 {d.author}</span>}
