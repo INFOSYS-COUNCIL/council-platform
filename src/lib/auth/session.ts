@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "./roles";
+import { isStudentView } from "./student-view";
 
 // 페이지와 Server Action에서 로그인·소속을 확인하는 공용 함수.
 // 화면 접근을 정리하는 용도이며, 실제 데이터 권한은 DB의 RLS가 검사한다.
@@ -58,11 +59,21 @@ export async function findActiveMembership(
   };
 }
 
-export const getActiveMembership = cache(
+// 실제 소속. 학생 화면 미리보기 중에도 회장단으로 돌려준다(미리보기 띠·전환에만 쓴다)
+export const getRealMembership = cache(
   async (): Promise<ActiveMembership | null> => {
     const userId = await getCurrentUserId();
     if (!userId) return null;
     return findActiveMembership(await createClient(), userId);
+  },
+);
+
+// 화면에서 쓰는 소속. 회장단이 "학생 화면 보기"를 켜면 일반 학생처럼 null을 돌려줘
+// 학생회 전용 화면은 학생과 똑같이 막히고, 메뉴·버튼도 학생에게 보이는 대로 나온다(DB 권한은 그대로)
+export const getActiveMembership = cache(
+  async (): Promise<ActiveMembership | null> => {
+    const m = await getRealMembership();
+    return m && (await isStudentView(m.role)) ? null : m;
   },
 );
 
