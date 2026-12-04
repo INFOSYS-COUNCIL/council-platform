@@ -48,7 +48,7 @@ async function MembersContent({
   const director = isExecutive
     ? null
     : { departmentId: membership.departmentId };
-  const [members, organisation, studentNos] = await Promise.all([
+  const [members, organisation, studentNos, privateInfo] = await Promise.all([
     readMembers(supabase, membership.termId, director),
     readOrganisation(supabase, membership.termId),
     // 회장단은 구성원 모두의 학번·연락처(이메일)를 본다. 학번은 승인 명단에 있고 RLS가 회장단에게만 기수 전체를 돌려준다
@@ -59,12 +59,15 @@ async function MembersContent({
           .eq("term_id", membership.termId)
           .not("activated_user_id", "is", null)
       : null,
+    // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
+    isExecutive ? supabase.from("profile_private").select("user_id, phone") : null,
   ]);
+  const phoneOf = new Map((privateInfo?.data ?? []).map((p) => [p.user_id, p.phone]));
   const studentNoOf = new Map(
     (studentNos?.data ?? []).map((a) => [a.activated_user_id, a.student_no]),
   );
   const columns = isExecutive
-    ? ["이름", "학번", "연락처", "부서", "역할", "직책", "관리"]
+    ? ["이름", "학번", "전화번호", "이메일", "부서", "역할", "직책", "관리"]
     : ["이름", "부서", "역할", "직책", "관리"];
 
   if (members.error || !organisation) {
@@ -179,6 +182,14 @@ async function MembersContent({
                       {isExecutive &&
                         ` · ${studentNoOf.get(m.user_id) ?? "학번 미등록"}`}
                     </span>
+                    {isExecutive && phoneOf.get(m.user_id) && (
+                      <a
+                        href={`tel:${phoneOf.get(m.user_id)}`}
+                        className="mt-1 block text-xs font-normal text-muted tabular-nums md:hidden"
+                      >
+                        {phoneOf.get(m.user_id)}
+                      </a>
+                    )}
                     {isExecutive && m.profile?.email && (
                       <a
                         href={`mailto:${m.profile.email}`}
@@ -192,6 +203,15 @@ async function MembersContent({
                     <>
                       <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell tabular-nums">
                         {studentNoOf.get(m.user_id) ?? "—"}
+                      </td>
+                      <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell tabular-nums">
+                        {phoneOf.get(m.user_id) ? (
+                          <a href={`tel:${phoneOf.get(m.user_id)}`} className="underline">
+                            {phoneOf.get(m.user_id)}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell">
                         {m.profile?.email ? (
