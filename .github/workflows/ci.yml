@@ -1,11 +1,11 @@
-# PR과 main push마다 앱 검사와 DB 권한 테스트를 돌린다.
+# PR과 main·dev push마다 앱 검사와 DB 권한 테스트를 돌린다.
 # 브랜치 보호에서 "app"과 "db" 두 검사를 필수로 지정한다.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -24,6 +24,12 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
     steps:
+      # main에는 dev에서 올린 배포 PR만 받는다.
+      - name: main PR은 dev에서만
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref != 'dev'
+        run: |
+          echo "::error::main에는 dev에서만 PR을 올립니다. base를 dev로 바꿔 주세요."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

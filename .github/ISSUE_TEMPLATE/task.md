@@ -1,7 +1,7 @@
 ---
 name: TF 작업
 about: 리드가 목표·범위·기반·완료 기준을 정해 배정하는 작업
-title: ''
+title: '[INF-] '
 labels: ''
 assignees: ''
 ---

@@ -107,7 +107,7 @@
 모든 PR을 한꺼번에 합치지 않는다. 한꺼번에 합치면 합쳐진 상태로는 검사(CI)가 한 번도 돌지 않아, 무엇이 깨뜨렸는지 찾기 어렵다.
 
 1. 다른 PR에 영향이 적은 것부터 하나 Merge한다.
-2. 나머지 PR은 **Update branch** 버튼으로 최신 `main`을 반영한다. 검사가 다시 돈다.
+2. 나머지 PR은 **Update branch** 버튼으로 최신 `dev`를 반영한다. 검사가 다시 돈다.
 3. 초록색이면 다음 PR을 Merge한다.
 4. 충돌이 나면 그 PR 작성자가 해결한다 (6.10절). 어려우면 리드와 같이 한다.
 
@@ -121,63 +121,75 @@
 
 | 규칙 | 내용 |
 |---|---|
-| 오래 유지하는 브랜치 | **`main` 하나뿐.** `dev` 브랜치는 두지 않는다. (PR마다 생기는 Preview 배포가 개발 서버 역할을 한다) |
-| 작업 브랜치 | **Issue 하나에 브랜치 하나.** 항상 최신 `main`에서 만든다. |
-| 이름 | `<종류>/<이슈번호>-<짧은-영어-설명>` |
-| 예시 | `feat/12-task-list` · `fix/18-login-error` · `test/7-positions-deny` |
+| 오래 유지하는 브랜치 | **`main`과 `dev` 두 개.** `main`은 Vercel 운영 배포, `dev`는 개발한 기능이 모이는 곳이다. |
+| 작업 브랜치 | **Issue 하나에 브랜치 하나.** 항상 최신 `dev`에서 만들고, PR base도 `dev`다. |
+| Issue 키 | Issue 제목 앞에 `[INF-101]`처럼 붙인다. **101부터 하나씩** 늘린다. 새 Issue는 가장 큰 번호 + 1 |
+| 이름 | `<종류>/INF-<번호>` (설명은 붙이지 않는다) |
+| 예시 | `feat/INF-101` · `fix/INF-102` · `test/INF-103` |
 | 만드는 법 | Issue 화면 → **Development → Create a branch** (Issue와 자동 연결) |
 | 수명 | 최대 1주. Merge되면 삭제된다. |
-| 금지 | `main`에 직접 push (브랜치 보호로 막혀 있다) |
+| 금지 | `main`·`dev`에 직접 push (브랜치 보호로 막혀 있다). `dev`가 아닌 브랜치에서 `main`으로 PR (CI가 막는다) |
+
+**흐름:**
+
+```text
+feat/INF-101 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, 담당자 승인)──▶ main ──▶ Vercel 운영 배포
+```
+
+- 기능 PR은 담당자가 승인하면 `dev`에 Squash merge된다.
+- 배포할 때 담당자가 `dev` → `main` PR을 만들어 승인하고 **Create a merge commit**으로 합친다. (Squash하면 `dev`와 `main` 기록이 어긋난다)
+- DB Migration은 `dev`에 Merge하기 전 council-dev에, `dev` → `main` Merge 전 council-prod에 적용한다.
 
 ### 2.2 커밋 메시지
 
 ```
-<종류>(<영역>): <무엇을 했는지, 한국어> (#이슈번호)
+<종류>(<영역>): <무엇을 했는지, 한국어> (INF-번호)
 ```
 
 | 종류 | 언제 | 예시 |
 |---|---|---|
-| `feat` | 새 기능 | `feat(tasks): 업무 목록 화면 추가 (#12)` |
-| `fix` | 버그 수정 | `fix(auth): 로그인 오류 문구 수정 (#18)` |
-| `test` | 테스트 | `test(db): 직책 중복 거부 테스트 추가 (#7)` |
-| `docs` | 문서 | `docs: README 설치 안내 보강 (#20)` |
-| `refactor` | 동작은 같고 코드 정리 | `refactor(tasks): 목록 필터 함수 분리 (#12)` |
+| `feat` | 새 기능 | `feat(tasks): 업무 목록 화면 추가 (INF-101)` |
+| `fix` | 버그 수정 | `fix(auth): 로그인 오류 문구 수정 (INF-102)` |
+| `test` | 테스트 | `test(db): 직책 중복 거부 테스트 추가 (INF-103)` |
+| `docs` | 문서 | `docs: README 설치 안내 보강 (INF-104)` |
+| `refactor` | 동작은 같고 코드 정리 | `refactor(tasks): 목록 필터 함수 분리 (INF-101)` |
 | `chore` | 설정·패키지 | `chore: Vitest 설정 추가` |
 
 **영역**은 기능 이름이다: `tasks`, `events`, `meetings`, `suggestions`, `auth`, `db`, `ui`, `ci`.
 
-브랜치 안의 커밋은 조금 지저분해도 괜찮다. Merge할 때 **Squash merge**로 PR 하나가 커밋 하나로 합쳐지기 때문이다. 대신 **PR 제목은 반드시 위 형식**으로 쓴다. PR 제목이 그대로 `main`의 커밋 메시지가 된다.
+브랜치 안의 커밋은 조금 지저분해도 괜찮다. Merge할 때 **Squash merge**로 PR 하나가 커밋 하나로 합쳐지기 때문이다. 대신 **PR 제목은 반드시 위 형식**으로 쓴다. PR 제목이 그대로 `dev`의 커밋 메시지가 된다.
 
 ### 2.3 Pull Request
 
 | 규칙 | 내용 |
 |---|---|
-| 제목 | 커밋 메시지 형식과 같다. 예: `feat(tasks): 업무 목록 화면 추가 (#12)` |
-| 본문 첫 줄 | `Closes #12` → Merge되면 Issue가 자동으로 닫힌다 |
+| 제목 | 커밋 메시지 형식과 같다. 예: `feat(tasks): 업무 목록 화면 추가 (INF-101)` |
+| 본문 첫 줄 | `Closes #12`(GitHub Issue 번호) → Merge되면 Issue가 자동으로 닫힌다 |
 | 본문 | PR 템플릿(7.2절)을 채운다 |
 | 올리기 전 | `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` 통과 |
 | 작업 중 공유 | 끝나기 전이라도 **Draft PR**로 올려 두면 진행 상황을 보여 줄 수 있다 |
 | 리뷰어 | 다른 팀의 같은 역할 1명 (3.2절) |
 | 크기 | 리뷰어가 15분 안에 볼 수 있는 크기. 너무 크면 Issue를 나눠 달라고 리드에게 요청한다 |
-| Merge | 리드만 한다. **Squash and merge**를 쓴다 |
+| base | `dev` (`main`은 `dev`에서만 받는다) |
+| Merge | 담당자가 승인 후 한다. **Squash and merge**를 쓴다 |
 
 ### 2.4 하루 작업 흐름 (명령어)
 
 ```bash
-# 1. 시작: 최신 main 받기
-git switch main
+# 1. 시작: 최신 dev 받기
+git switch dev
 git pull
 
 # 2. 브랜치로 이동 (Issue 화면에서 만들었다면)
 git fetch origin
-git switch feat/12-task-list
+git switch feat/INF-101
 
 # 3. 작업 후 저장
 git add <바꾼 파일>
-git commit -m "feat(tasks): 업무 목록 화면 추가 (#12)"
+git commit -m "feat(tasks): 업무 목록 화면 추가 (INF-101)"
 
 # 4. GitHub에 올리기
-git push -u origin feat/12-task-list   # 처음 한 번, 이후엔 git push
+git push -u origin feat/INF-101   # 처음 한 번, 이후엔 git push
 ```
 
 Fork 앱을 쓰면 같은 일을 버튼으로 한다. Fork에서는 왼쪽 브랜치 목록 → 더블클릭으로 이동 → 아래 커밋 창에 메시지 입력 → **Commit** → 위 **Push** 순서다.
@@ -432,7 +444,7 @@ npm run typecheck에서 아래 오류가 나. 원인을 먼저 설명하고 고�
 | Maintain | + 저장소 일부 설정 | 쓰지 않음 |
 | Admin | + 모든 설정, 저장소 삭제 | Owner (리드·공용 계정) |
 
-**팀원이 알아야 할 것:** Write 권한이 있어도 **`main`에는 직접 push할 수 없다.** 브랜치 보호(6.11절)가 막는다. 반드시 PR을 거친다.
+**팀원이 알아야 할 것:** Write 권한이 있어도 **`main`·`dev`에는 직접 push할 수 없다.** 브랜치 보호(6.11절)가 막는다. 반드시 PR을 거친다.
 
 ### 6.5 Issues (이슈)
 
@@ -464,7 +476,7 @@ npm run typecheck에서 아래 오류가 나. 원인을 먼저 설명하고 고�
 | `blocked` | 막혀서 도움 필요 | 30분 넘게 막히면. 풀리면 뗀다 |
 | `needs decision` | 회장단·리드 결정 필요 | 결정이 나면 뗀다 |
 
-**Issue를 닫는 법:** PR 본문에 `Closes #12`라고 쓰면, PR이 `main`에 Merge될 때 Issue #12가 자동으로 닫힌다. `Fixes`, `Resolves`도 같다. 그냥 `#12`만 쓰면 연결만 되고 닫히지는 않는다.
+**Issue를 닫는 법:** PR 본문에 `Closes #12`라고 쓰면, PR이 Merge될 때 Issue #12가 자동으로 닫힌다. (기본 브랜치가 `main`이라 `dev`로 합친 PR은 자동으로 안 닫힐 수 있다. 그때는 담당자가 Issue를 닫는다) `Fixes`, `Resolves`도 같다. 그냥 `#12`만 쓰면 연결만 되고 닫히지는 않는다.
 
 **팀원이 알아야 할 것**
 - 내 Issue 찾기: Issues 탭 → **Assigned to me**
@@ -474,26 +486,28 @@ npm run typecheck에서 아래 오류가 나. 원인을 먼저 설명하고 고�
 
 ### 6.6 Branch (브랜치)
 
-**무엇인가:** `main`에서 갈라져 나온 **내 작업 공간**이다. 내 브랜치에서 무엇을 해도 `main`과 다른 사람의 작업에 영향이 없다.
+**무엇인가:** `dev`에서 갈라져 나온 **내 작업 공간**이다. 내 브랜치에서 무엇을 해도 `dev`·`main`과 다른 사람의 작업에 영향이 없다.
 
 ```text
-main ──●────────●────────●──────────  (항상 동작하는 상태)
+main ──●──────────────────────────●──  (운영 배포, dev에서만 받는다)
+                                  ↑ 배포 PR
+dev  ──●────────●────────●────────●──  (개발 통합)
         \                 ↑ Merge
          ●──●──●──────────┘
-         feat/12-task-list  (내 작업)
+         feat/INF-101  (내 작업)
 ```
 
-**만드는 법 (추천):** Issue → 오른쪽 **Development** → **Create a branch** → Branch source가 `main`인지 확인 → **Create branch** → 화면에 나오는 명령 실행
+**만드는 법 (추천):** Issue → 오른쪽 **Development** → **Create a branch** → Branch source를 `dev`로 바꾸고, 이름을 `feat/INF-101`처럼 `<종류>/INF-<번호>`로 고친다 → **Create branch** → 화면에 나오는 명령 실행
 
 ```bash
 git fetch origin
-git switch feat/12-task-list
+git switch feat/INF-101
 ```
 
 **지금 어느 브랜치인지 확인:** `git status`의 첫 줄, Fork 앱 왼쪽 위, 또는 Starship 프롬프트에 표시된다.
 
 **팀원이 알아야 할 것**
-- 작업 전에 **내가 내 브랜치에 있는지** 꼭 확인한다. `main`에서 작업하는 실수가 가장 흔하다.
+- 작업 전에 **내가 내 브랜치에 있는지** 꼭 확인한다. `dev`·`main`에서 작업하는 실수가 가장 흔하다.
 - 브랜치 하나에는 Issue 하나만. 다른 일이 생기면 새 Issue · 새 브랜치.
 - 다른 사람 브랜치에는 push하지 않는다.
 
@@ -504,7 +518,7 @@ git switch feat/12-task-list
 ```bash
 git status                 # 무엇이 바뀌었는지 보기
 git add src/app/tasks/     # 저장할 파일 고르기
-git commit -m "feat(tasks): 업무 목록 화면 추가 (#12)"
+git commit -m "feat(tasks): 업무 목록 화면 추가 (INF-101)"
 git push                   # 첫 push는 git push -u origin <브랜치>
 ```
 
@@ -516,12 +530,12 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 
 ### 6.8 Pull Request (PR)
 
-**무엇인가:** "내 브랜치의 변경을 `main`에 합쳐 주세요"라는 요청이다. 리뷰 · 자동 검사 · 미리보기가 모두 PR에서 일어난다.
+**무엇인가:** "내 브랜치의 변경을 `dev`에 합쳐 주세요"라는 요청이다. 리뷰 · 자동 검사 · 미리보기가 모두 PR에서 일어난다.
 
 **만드는 법**
 1. push하면 저장소 화면에 노란 띠 **Compare & pull request**가 뜬다 → 클릭
-2. base: `main` ← compare: `내 브랜치` 확인
-3. 제목: `feat(tasks): 업무 목록 화면 추가 (#12)`
+2. base: `dev` ← compare: `내 브랜치` 확인 (`main`이 기본값이면 `dev`로 바꾼다)
+3. 제목: `feat(tasks): 업무 목록 화면 추가 (INF-101)`
 4. 본문: 템플릿 채우기, 첫 줄 `Closes #12`
 5. 오른쪽 Reviewers에 1단계 리뷰어 지정, Labels 지정
 6. 아직 작업 중이면 **Create draft pull request**, 다 됐으면 **Create pull request**
@@ -551,19 +565,19 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 
 **Merge (리드)**
 - 조건: 검사 초록색 + 1단계 리뷰 체크 + 리드 승인
-- **Squash and merge** → PR 제목이 `main`의 커밋 메시지가 된다
-- Merge 후 브랜치는 자동 삭제된다. 팀원은 `git switch main` → `git pull`로 최신 상태를 받고 다음 Issue를 시작한다.
+- **Squash and merge** → PR 제목이 `dev`의 커밋 메시지가 된다
+- Merge 후 브랜치는 자동 삭제된다. 팀원은 `git switch dev` → `git pull`로 최신 상태를 받고 다음 Issue를 시작한다.
 
 **팀원이 알아야 할 것**
 - PR은 **작업 단위**다. 하나에 여러 기능을 섞지 않는다.
 - PR을 올렸으면 리뷰어에게 단톡으로 링크를 보낸다.
 - Merge는 리드만 한다.
 
-### 6.9 Update branch: 최신 main 반영하기
+### 6.9 Update branch: 최신 dev 반영하기
 
-내가 작업하는 동안 다른 PR이 `main`에 먼저 합쳐질 수 있다. 그러면 내 PR 화면에 **"This branch is out-of-date with the base branch"**가 뜬다.
+내가 작업하는 동안 다른 PR이 `dev`에 먼저 합쳐질 수 있다. 그러면 내 PR 화면에 **"This branch is out-of-date with the base branch"**가 뜬다.
 
-- PR 화면의 **Update branch** 버튼을 누르면 최신 `main`이 내 브랜치에 합쳐지고 검사가 다시 돈다.
+- PR 화면의 **Update branch** 버튼을 누르면 최신 `dev`가 내 브랜치에 합쳐지고 검사가 다시 돈다.
 - 그다음 내 컴퓨터에서도 `git pull`을 해서 맞춰 둔다.
 
 ### 6.10 충돌 (Conflict)
@@ -573,18 +587,18 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 **충돌 표시의 모양**
 
 ```text
-<<<<<<< feat/12-task-list   ← 내 변경
+<<<<<<< feat/INF-101   ← 내 변경
 <h1>업무 목록</h1>
 =======
 <h1>내 업무</h1>
->>>>>>> main                ← main에 먼저 들어간 변경
+>>>>>>> dev                 ← dev에 먼저 들어간 변경
 ```
 
 **해결하는 법**
 1. 내 컴퓨터에서:
    ```bash
-   git switch feat/12-task-list
-   git pull origin main
+   git switch feat/INF-101
+   git pull origin dev
    ```
 2. 충돌 난 파일을 VS Code로 연다. 위에 **Accept Current / Accept Incoming / Accept Both** 버튼이 보인다.
 3. 두 변경의 목적을 생각해서 남길 내용을 고른다. 모르겠으면 AI에게 충돌 부분을 보여 주고 "두 변경의 의도를 살려 합쳐 줘"라고 요청한다.
@@ -602,12 +616,12 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 | `app` | lint → typecheck → 단위 테스트 → build | Checks 탭에서 실패한 단계의 오류 메시지를 확인 → 내 컴퓨터에서 같은 명령으로 재현 |
 | `db` | 새 DB에 Migration 적용 → pgTAP 권한 테스트 | 보통 리드 영역. 테스트를 추가했다면 내 테스트 확인 |
 
-**브랜치 보호 (Branch protection):** `main`을 지키는 규칙이다.
-- `main`에 직접 push 금지 → 반드시 PR
+**브랜치 보호 (Branch protection):** `main`과 `dev`를 지키는 규칙이다. 두 브랜치에 같은 규칙을 건다.
+- `main`·`dev`에 직접 push 금지 → 반드시 PR
 - 검사(`app`, `db`)가 초록색이어야 Merge 가능
 - 리뷰 승인이 있어야 Merge 가능
 - 해결되지 않은 리뷰 댓글이 있으면 Merge 불가
-- 최신 `main`을 반영한 상태로 검사가 다시 통과해야 Merge 가능 (Update branch 버튼)
+- 최신 base 브랜치를 반영한 상태로 검사가 다시 통과해야 Merge 가능 (Update branch 버튼)
 - force push · 브랜치 삭제 금지
 - 관리자(리드)는 우회할 수 있지만 리드 본인 PR에만 쓴다 (3.1절)
 
@@ -629,9 +643,9 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 
 | 상황 | 해결 |
 |---|---|
-| `main`에서 작업하고 커밋까지 했다 | push하기 전이면 `git switch -c feat/12-task-list` → 지금 변경이 새 브랜치로 옮겨진다. 리드에게 알린다 |
+| `dev`·`main`에서 작업하고 커밋까지 했다 | push하기 전이면 `git switch -c feat/INF-101` → 지금 변경이 새 브랜치로 옮겨진다. 리드에게 알린다 |
 | push가 거절됐다 (`rejected`) | `git pull` 후 다시 `git push` |
-| `main`에 push하려다 막혔다 | 정상이다. 브랜치를 만들어 PR로 올린다 |
+| `main`·`dev`에 push하려다 막혔다 | 정상이다. 브랜치를 만들어 PR로 올린다 |
 | 커밋 메시지를 잘못 썼다 | 괜찮다. Squash merge할 때 PR 제목이 쓰인다. PR 제목만 맞게 고친다 |
 | 엉뚱한 파일을 커밋했다 | 다음 커밋에서 되돌리고 PR에 적는다. 키·개인정보라면 **즉시 리드에게 알린다** (키 폐기·재발급) |
 | 브랜치가 너무 오래돼 충돌이 많다 | 리드와 상의. 새 브랜치에서 다시 하는 게 빠를 때가 많다 |
@@ -716,13 +730,13 @@ Closes #
 |---|---|
 | 처음 받기 | `git clone https://github.com/INFOSYS-COUNCIL/council-platform.git` |
 | 지금 상태 보기 | `git status` |
-| 최신 main 받기 | `git switch main` → `git pull` |
+| 최신 dev 받기 | `git switch dev` → `git pull` |
 | Issue에서 만든 브랜치로 이동 | `git fetch origin` → `git switch <브랜치>` |
-| 새 브랜치 만들기 | `git switch -c feat/12-task-list` |
+| 새 브랜치 만들기 | `git switch -c feat/INF-101` |
 | 바뀐 내용 보기 | `git diff` |
 | 저장 | `git add <파일>` → `git commit -m "..."` |
 | 올리기 | `git push` (처음: `git push -u origin <브랜치>`) |
-| 내 브랜치에 최신 main 반영 | `git pull origin main` |
+| 내 브랜치에 최신 dev 반영 | `git pull origin dev` |
 | 앱 실행 | `npx supabase start` → `npm run dev` |
 | 검사 | `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` |
 
@@ -737,6 +751,7 @@ Closes #
 | `developers` 팀 Write 권한 | 저장소 Settings → Collaborators and teams | 완료 |
 | 라벨 9개 | Issues → Labels | 완료 |
 | Squash merge만 허용, Update branch 버튼 표시, Merge 후 브랜치 자동 삭제 | Settings → General → Pull Requests | 완료 (10/29) |
+| `dev` 브랜치 생성 + `main`과 같은 보호, CI에서 `dev` 외 브랜치의 `main` PR 차단 | Settings → Branches, `ci.yml` | 완료 (12/04) |
 | `main` 브랜치 보호 (PR 필수, 승인 1명, Code Owner 승인, `app`·`db` 검사 필수, 최신 main 반영, 대화 해결, force push·삭제 금지, 관리자 우회 허용) | Settings → Branches | 완료 (10/29). 리드 PR 처리는 3.1절 |
 | CODEOWNERS에 `* @hkg109` 추가 | `.github/CODEOWNERS` | 완료 (PR #6) |
 | Issue · PR 템플릿 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | 완료 (PR #6) |
