@@ -60,7 +60,7 @@ const NAV_GROUPS = [
   {
     label: "기록",
     items: [
-      { href: "/meetings", label: "회의록", icon: "doc", memberOnly: true },
+      { href: "/meetings", label: "회의록", icon: "doc", memberOnly: true, also: ["/admin/templates"] },
       { href: "/pages", label: "페이지", icon: "pages", memberOnly: true },
       { href: "/cards", label: "카드뉴스", icon: "image", memberOnly: true },
       { href: "/photos", label: "과 활동", icon: "image", memberOnly: false },
@@ -96,8 +96,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/recruitment", label: "학생회 모집", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
       { href: "/admin/members", label: "학생회 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("학생회 관리") },
-      { href: "/admin/settings", label: "조직 설정", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직 설정") },
-      { href: "/admin/templates", label: "회의록 양식", icon: "doc", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/settings", label: "사이트 설정", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("사이트 설정") },
     ],
   },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];

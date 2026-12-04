@@ -46,7 +46,7 @@ async function SettingsForm() {
       <Fold title="학생회 정보" summary={generation ? `${name} · 제 ${generation}대` : name}>
         <ActionForm
           action={saveCouncilName}
-          submitLabel="이름·기수 저장"
+          submitLabel="이름 저장"
           className="max-w-md space-y-3"
         >
           <TextField
@@ -57,15 +57,11 @@ async function SettingsForm() {
             defaultValue={name}
             hint="예: 가온"
           />
-          <TextField
-            label="기수"
-            name="council_generation"
-            type="number"
-            min={1}
-            max={999}
-            defaultValue={generation ?? ""}
-            hint="숫자만 입력합니다. 예: 17 → 제 17대 정보시스템학과 학생회. 비우면 기수를 표시하지 않습니다."
-          />
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">기수</p>
+            <p className="text-base">{generation ? `제 ${generation}대` : "표시 안 함"}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">기수는 기수 관리에서 다음 기수로 넘길 때 함께 바뀝니다.</p>
+          </div>
         </ActionForm>
       </Fold>
       <Fold title="업무 기준" summary={`마감 ${dueSoonDays}일 전부터 임박`}>

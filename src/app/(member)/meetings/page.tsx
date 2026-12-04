@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
-import { FOCUS_RING, LinkButton } from "@/components/ui/link-button";
+import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
 import { pageNumber, Pagination, PillLink } from "@/components/ui/pagination";
@@ -90,7 +90,14 @@ async function MeetingsContent({
         icon="doc"
         title="회의록"
         actions={
-          canCreate && <LinkButton href={newHref}>회의록 만들기</LinkButton>
+          <>
+            {membership.role === "EXECUTIVE" && (
+              <SecondaryLinkButton href="/admin/templates" icon="doc">
+                회의록 양식
+              </SecondaryLinkButton>
+            )}
+            {canCreate && <LinkButton href={newHref}>회의록 만들기</LinkButton>}
+          </>
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -32,31 +32,31 @@ export const ADMIN_ROUTES = {
   settings: {
     href: "/admin/settings",
     label: "학생회 설정",
-    group: "조직 설정",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   departments: {
     href: "/admin/departments",
     label: "부서",
-    group: "조직 설정",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   positions: {
     href: "/admin/positions",
     label: "직책",
-    group: "조직 설정",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   links: {
     href: "/admin/links",
     label: "바로가기 설정",
-    group: "조직 설정",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   templates: {
     href: "/admin/templates",
-    label: "회의록 템플릿",
-    group: "회의록 템플릿",
+    label: "회의록 양식",
+    group: "회의록 양식",
     roles: ["EXECUTIVE"],
   },
 } as const satisfies Record<

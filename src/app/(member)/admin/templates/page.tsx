@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Section, Skeleton } from "@/components/ui/detail";
 import { FOCUS_RING, LinkButton } from "@/components/ui/link-button";
 import { ManageMenu } from "@/components/ui/manage-menu";
+import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { requireMember } from "@/lib/auth/session";
@@ -28,6 +29,11 @@ export default function TemplatesPage(props: PageProps<"/admin/templates">) {
         icon="settings"
         title="회의록 양식"
         description="새 회의록을 만들 때 처음 들어가는 본문입니다. 이번 기수에만 쓰입니다."
+        actions={
+          <SecondaryLinkButton href="/meetings" icon="arrow-left">
+            회의록
+          </SecondaryLinkButton>
+        }
       />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <TemplatesContent searchParams={props.searchParams} />
