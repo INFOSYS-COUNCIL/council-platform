@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"departments": {
                   Row: {
-                    "created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"name": string,"sort_order": number,"term_id": string
+                    "created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"lineage_id": string,"name": string,"sort_order": number,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"name": string,"sort_order"?: number,"term_id": string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name": string,"sort_order"?: number,"term_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"name"?: string,"sort_order"?: number,"term_id"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name"?: string,"sort_order"?: number,"term_id"?: string
                   }
                   Relationships: [
                     {
@@ -877,14 +877,14 @@ isOneToOne: false
                   ]
                 },"recruitment_departments": {
                   Row: {
-                    "description": string,"id": string,"name": string,"recruitment_id": string,"sort_order": number
+                    "department_lineage_id": string | null,"description": string,"id": string,"name": string,"recruitment_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "description"?: string,"id"?: string,"name": string,"recruitment_id": string,"sort_order"?: number
+                    "department_lineage_id"?: string | null,"description"?: string,"id"?: string,"name": string,"recruitment_id": string,"sort_order"?: number
                   }
                   Update: {
-                    "description"?: string,"id"?: string,"name"?: string,"recruitment_id"?: string,"sort_order"?: number
+                    "department_lineage_id"?: string | null,"description"?: string,"id"?: string,"name"?: string,"recruitment_id"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     {
@@ -1808,6 +1808,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
@@ -2365,6 +2366,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
@@ -2670,6 +2672,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
