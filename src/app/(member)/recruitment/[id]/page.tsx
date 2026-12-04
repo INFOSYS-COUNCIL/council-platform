@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
+import { DialogButton } from "@/components/ui/dialog-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
 import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
@@ -104,23 +105,6 @@ async function Content({
               },
             ]
           : []),
-        ...(phase === "RESULTS"
-          ? [
-              {
-                key: "register",
-                label: "합격자 명단 등록",
-                content: (
-                  <ActionForm action={registerPassed} submitLabel="명단에 등록">
-                    <input type="hidden" name="id" value={r.id} />
-                    <p className="text-sm">
-                      합격자를 {r.term?.name}의 학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서로 들어가며,
-                      이미 명단에 있는 사람은 건너뜁니다. 합격자가 로그인하면 학생회 구성원이 됩니다.
-                    </p>
-                  </ActionForm>
-                ),
-              },
-            ]
-          : []),
         statusForm("cancel", "모집 취소", "모집을 취소할까요? 되돌릴 수 없습니다."),
       ]
     : [];
@@ -145,6 +129,17 @@ async function Content({
               </SecondaryLinkButton>
             )}
             {phase !== "DRAFT" && <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">면접 관리</LinkButton>}
+            {isExecutive && phase === "RESULTS" && (
+              <DialogButton label="합격자 학생회 등록" title="합격자 학생회 등록" icon="user">
+                <ActionForm action={registerPassed} submitLabel="학생회에 등록">
+                  <input type="hidden" name="id" value={r.id} />
+                  <p className="text-sm">
+                    합격자가 지원한 계정(학교 이메일·학번) 그대로 {r.term?.name} 학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서로
+                    들어가며, 이미 등록된 사람은 건너뜁니다. 합격자가 다음에 로그인하면 바로 학생회 구성원이 됩니다.
+                  </p>
+                </ActionForm>
+              </DialogButton>
+            )}
             {actions.length > 0 && <ManageMenu title="공고 관리" subtitle={r.title} label="진행" items={actions} />}
           </>
         }
