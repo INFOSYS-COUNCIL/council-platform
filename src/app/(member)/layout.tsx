@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { ADMIN_ROLES } from "@/lib/admin/routes";
+import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
 import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { isStudentView } from "@/lib/auth/student-view";
@@ -11,6 +11,7 @@ import { StudentNav } from "./student-nav";
 
 // roles: 이 Role에게만 보인다(없으면 memberOnly만 본다)
 // finance: 재무 담당 부서 구성원과 회장단에게만 보인다
+// reviewer: 회장단이 아닌 지원서 검토자(국장, 모집 열람자)에게만 보인다
 type NavItem = {
   href: string;
   label: string;
@@ -18,7 +19,13 @@ type NavItem = {
   memberOnly: boolean;
   roles?: readonly MemberRole[];
   finance?: boolean;
+  reviewer?: boolean;
+  also?: readonly string[];
 };
+
+// 관리 화면 묶음(사용자 관리·조직 관리)의 모든 주소. 그 묶음 메뉴가 현재로 표시되게 한다
+const adminGroup = (group: string) =>
+  Object.values(ADMIN_ROUTES).filter((r) => r.group === group).map((r) => r.href);
 
 // 학생회 구성원 화면의 공통 틀(왼쪽 사이드바). 공용 파일이므로 리드가 관리한다.
 // 로그인·권한 확인은 여기서 하지 않는다. 레이아웃은 같은 그룹 안에서 이동할 때
@@ -47,6 +54,7 @@ const NAV_GROUPS = [
         finance: true,
       },
       { href: "/guides", label: "가이드라인", icon: "book", memberOnly: true },
+      { href: "/recruitment", label: "지원서 검토", icon: "user", memberOnly: true, reviewer: true },
     ],
   },
   {
@@ -80,6 +88,17 @@ const NAV_GROUPS = [
         icon: "globe",
         memberOnly: false,
       },
+    ],
+  },
+  {
+    // 회장단만 쓰는 기능
+    label: "회장단",
+    items: [
+      { href: "/recruitment", label: "학생회 모집", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/members", label: "사용자 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("사용자 관리") },
+      { href: "/admin/settings", label: "조직 관리", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직 관리") },
+      { href: "/admin/links", label: "대시보드 바로가기", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/templates", label: "회의록 템플릿", icon: "doc", memberOnly: true, roles: ["EXECUTIVE"] },
     ],
   },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -162,6 +181,10 @@ async function MemberSidebar({
     !!membership &&
     (membership.role === "EXECUTIVE" ||
       (!!financeDept && membership.departmentId === financeDept));
+  // 국장은 자기 국 지망자를, 열람자는 지정된 공고를 검토한다(회장단은 회장단 메뉴의 모집 관리로 간다)
+  const isReviewer =
+    membership.role === "DIRECTOR" ||
+    (membership.role === "MEMBER" && (await isRecruitmentViewer()));
   const groups = NAV_GROUPS.map((group) => ({
     label: group.label,
     items: group.items
@@ -173,11 +196,13 @@ async function MemberSidebar({
               (item.roles as readonly MemberRole[]).includes(membership.role))),
       )
       .filter((item) => !("finance" in item) || isFinance)
-      .map(({ href, label, icon }) => ({ href, label, icon })),
+      .filter((item) => !("reviewer" in item) || isReviewer)
+      .map((item) => ({ href: item.href, label: item.label, icon: item.icon, also: "also" in item ? item.also : undefined })),
   })).filter((group) => group.items.length > 0);
 
   const footer: NavGroup["items"][number][] = [];
-  if (membership && ADMIN_ROLES.includes(membership.role)) {
+  // 회장단은 회장단 메뉴에서 들어간다. 국장도 관리 화면 일부를 쓴다
+  if (membership.role !== "EXECUTIVE" && ADMIN_ROLES.includes(membership.role)) {
     footer.push({ href: "/admin", label: "관리", icon: "settings" });
   }
   // 학생 페이지와 학생회 페이지는 입구가 다르다. 학생회 구성원은 여기서 학생 페이지로 건너간다
@@ -193,6 +218,15 @@ async function MemberSidebar({
       logoUrl={logoUrl}
     />
   );
+}
+
+// 모집 열람자로 지정됐는지. 자기 지정만 RLS로 보인다
+async function isRecruitmentViewer(): Promise<boolean> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("recruitment_viewers")
+    .select("recruitment_id", { count: "exact", head: true });
+  return !!count;
 }
 
 // 이 기수의 재무 담당 부서(없으면 null). 메뉴 표시용이며 화면·DB가 다시 검사한다

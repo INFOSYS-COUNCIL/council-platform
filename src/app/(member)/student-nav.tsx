@@ -11,6 +11,7 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/suggestions", label: "내 건의", icon: "chat" },
   { href: "/suggestions/public", label: "모두의 건의", icon: "globe" },
   { href: "/photos", label: "과 활동", icon: "image" },
+  { href: "/recruit", label: "학생회 모집", icon: "user" },
 ];
 
 // 학생 화면 위쪽 메뉴: 한 줄. 왼쪽에 메뉴, 오른쪽 끝에 내 계정.
