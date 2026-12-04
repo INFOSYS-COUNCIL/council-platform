@@ -138,7 +138,7 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
                   id="departmentId"
                   label="합격 국"
                   name="departmentId"
-                  placeholder="고르세요"
+                  placeholder="미정"
                   options={(depts ?? []).map((d) => ({ value: d.id, label: d.name }))}
                   defaultValue={res?.department_id ?? ""}
                   hint="합격일 때만 씁니다. 지망하지 않은 국도 고를 수 있습니다."
