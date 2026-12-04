@@ -2,18 +2,23 @@
 --   면접 질문: 공고마다 공통 질문과 모집 국별 질문을 회장단이 만든다.
 --   면접 일정: 지원서마다 시각·장소를 회장단이 정한다. 지원자는 자기 일정을 본다.
 --   면접 기록: 지원서를 볼 수 있는 사람(회장단·열람자·그 국 국장)이 질문마다 자기 기록을 남기고, 서로의 기록을 본다.
+--   기타 질문: 면접관이 지원자 한 명에게만 묻는 질문을 그 자리에서 더한다.
 --   면접 완료 표시는 면접관 누구나 한다. 합격·불합격은 기존 결과(recruitment_results)를 그대로 쓴다.
 
 create table public.recruitment_interview_questions (
   id uuid primary key default gen_random_uuid(),
   recruitment_id uuid not null references public.recruitments (id) on delete restrict,
-  -- 비어 있으면 공통 질문
+  -- 둘 다 비어 있으면 공통 질문. department_id: 국별 질문, application_id: 그 지원자에게만 묻는 기타 질문
   department_id uuid,
+  application_id uuid,
   label text not null,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   constraint recruitment_interview_questions_label check (length(trim(label)) between 1 and 300),
   constraint recruitment_interview_questions_rid_id_key unique (recruitment_id, id),
+  constraint recruitment_interview_questions_scope check (department_id is null or application_id is null),
+  constraint recruitment_interview_questions_application foreign key (recruitment_id, application_id)
+    references public.recruitment_applications (recruitment_id, id) on delete restrict,
   constraint recruitment_interview_questions_department foreign key (recruitment_id, department_id)
     references public.recruitment_departments (recruitment_id, id) on delete restrict
 );
@@ -74,7 +79,10 @@ grant all on public.recruitment_interview_questions, public.recruitment_intervie
   public.recruitment_interview_notes to service_role;
 
 create policy "recruitment interview questions: interviewers" on public.recruitment_interview_questions
-  for select to authenticated using (private.can_interview(recruitment_id));
+  for select to authenticated using (
+    case when application_id is null then private.can_interview(recruitment_id)
+    else private.can_view_application(application_id) end
+  );
 create policy "recruitment interviews: viewers or own" on public.recruitment_interviews
   for select to authenticated using (
     private.can_view_application(application_id)
@@ -87,33 +95,62 @@ create policy "recruitment interview notes: viewers" on public.recruitment_inter
 -- 회장단: 면접 질문
 -- ---------------------------------------------------------------------
 
--- p_id가 없으면 새로 만든다(그 묶음의 맨 뒤). p_department_id가 비어 있으면 공통 질문
-create function public.save_recruitment_interview_question(p_recruitment_id uuid, p_id uuid, p_department_id uuid, p_label text)
+-- p_id가 없으면 새로 만든다(그 묶음의 맨 뒤). 국·지원서가 모두 비어 있으면 공통 질문.
+-- 공통·국별 질문은 회장단이, 기타 질문(p_application_id)은 그 지원서를 볼 수 있는 면접관이 만든다
+create function private.require_interview_question_editor(p_recruitment_id uuid, p_application_id uuid)
+returns void language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_app public.recruitment_applications%rowtype;
+begin
+  if p_application_id is null then
+    perform private.lock_open_recruitment(p_recruitment_id);
+    return;
+  end if;
+  if not private.can_view_application(p_application_id) then
+    raise exception '이 지원서에 질문을 더할 권한이 없습니다.' using errcode = '42501';
+  end if;
+  v_app := private.lock_interview_application(p_application_id);
+  if v_app.recruitment_id <> p_recruitment_id then
+    raise exception '이 공고의 지원서가 아닙니다.' using errcode = '22023';
+  end if;
+end;
+$$;
+revoke all on function private.require_interview_question_editor(uuid, uuid) from public;
+
+create function public.save_recruitment_interview_question(
+  p_recruitment_id uuid, p_id uuid, p_department_id uuid, p_application_id uuid, p_label text
+)
 returns uuid language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_id uuid;
+  v_old public.recruitment_interview_questions%rowtype;
 begin
-  perform private.lock_open_recruitment(p_recruitment_id);
-  if p_department_id is not null and not exists (
-    select 1 from public.recruitment_departments where id = p_department_id and recruitment_id = p_recruitment_id
-  ) then
-    raise exception '이 공고의 모집 국을 골라 주세요.' using errcode = '22023';
+  if p_id is not null then
+    select * into v_old from public.recruitment_interview_questions where id = p_id and recruitment_id = p_recruitment_id;
+    if not found then
+      raise exception '면접 질문을 찾지 못했습니다.' using errcode = '22023';
+    end if;
+    perform private.require_interview_question_editor(p_recruitment_id, v_old.application_id);
+  else
+    perform private.require_interview_question_editor(p_recruitment_id, p_application_id);
+    if p_department_id is not null and (p_application_id is not null or not exists (
+      select 1 from public.recruitment_departments where id = p_department_id and recruitment_id = p_recruitment_id
+    )) then
+      raise exception '이 공고의 모집 국을 골라 주세요.' using errcode = '22023';
+    end if;
   end if;
   begin
     if p_id is null then
-      insert into public.recruitment_interview_questions (recruitment_id, department_id, label, sort_order)
-      values (p_recruitment_id, p_department_id, trim(p_label), coalesce((
+      insert into public.recruitment_interview_questions (recruitment_id, department_id, application_id, label, sort_order)
+      values (p_recruitment_id, p_department_id, p_application_id, trim(p_label), coalesce((
         select max(sort_order) + 1 from public.recruitment_interview_questions
         where recruitment_id = p_recruitment_id and department_id is not distinct from p_department_id
+          and application_id is not distinct from p_application_id
       ), 0))
       returning id into v_id;
     else
-      update public.recruitment_interview_questions set label = trim(p_label)
-      where id = p_id and recruitment_id = p_recruitment_id
+      update public.recruitment_interview_questions set label = trim(p_label) where id = p_id
       returning id into v_id;
-      if v_id is null then
-        raise exception '면접 질문을 찾지 못했습니다.' using errcode = '22023';
-      end if;
     end if;
   exception when check_violation then
     raise exception '질문은 1~300자로 입력해 주세요.' using errcode = '23514';
@@ -131,18 +168,19 @@ declare
   v_other uuid;
 begin
   select * into v_q from public.recruitment_interview_questions where id = p_id;
-  perform private.lock_open_recruitment(v_q.recruitment_id);
+  perform private.require_interview_question_editor(v_q.recruitment_id, v_q.application_id);
   update public.recruitment_interview_questions q set sort_order = o.n
   from (
     select id, row_number() over (order by sort_order, created_at, id) as n
     from public.recruitment_interview_questions
     where recruitment_id = v_q.recruitment_id and department_id is not distinct from v_q.department_id
+      and application_id is not distinct from v_q.application_id
   ) o
   where q.id = o.id;
   select sort_order into v_pos from public.recruitment_interview_questions where id = p_id;
   select id into v_other from public.recruitment_interview_questions
   where recruitment_id = v_q.recruitment_id and department_id is not distinct from v_q.department_id
-    and sort_order = v_pos + case when p_up then -1 else 1 end;
+    and application_id is not distinct from v_q.application_id and sort_order = v_pos + case when p_up then -1 else 1 end;
   if v_other is null then
     return;
   end if;
@@ -154,10 +192,10 @@ $$;
 create function public.delete_recruitment_interview_question(p_id uuid)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
-  v_rid uuid;
+  v_q public.recruitment_interview_questions%rowtype;
 begin
-  select recruitment_id into v_rid from public.recruitment_interview_questions where id = p_id;
-  perform private.lock_open_recruitment(v_rid);
+  select * into v_q from public.recruitment_interview_questions where id = p_id;
+  perform private.require_interview_question_editor(v_q.recruitment_id, v_q.application_id);
   begin
     delete from public.recruitment_interview_questions where id = p_id;
   exception when foreign_key_violation then
@@ -179,18 +217,20 @@ begin
     from public.recruitment_interview_questions q
     left join public.recruitment_departments sd on sd.id = q.department_id
     left join public.recruitment_departments nd on nd.recruitment_id = p_recruitment_id and nd.name = sd.name
-    where q.recruitment_id = p_source_id and p_source_id <> p_recruitment_id
+    where q.recruitment_id = p_source_id and p_source_id <> p_recruitment_id and q.application_id is null
       and (q.department_id is null or nd.id is not null)
       and not exists (
         select 1 from public.recruitment_interview_questions e
-        where e.recruitment_id = p_recruitment_id and e.department_id is not distinct from nd.id and e.label = q.label
+        where e.recruitment_id = p_recruitment_id and e.application_id is null
+          and e.department_id is not distinct from nd.id and e.label = q.label
       )
   )
   insert into public.recruitment_interview_questions (recruitment_id, department_id, label, sort_order)
   select p_recruitment_id, department_id, label,
     coalesce((
       select max(e.sort_order) from public.recruitment_interview_questions e
-      where e.recruitment_id = p_recruitment_id and e.department_id is not distinct from src.department_id
+      where e.recruitment_id = p_recruitment_id and e.application_id is null
+        and e.department_id is not distinct from src.department_id
     ), -1) + row_number() over (partition by department_id order by sort_order, created_at)
   from src;
   get diagnostics v_count = row_count;
@@ -313,7 +353,7 @@ end;
 $$;
 
 revoke all on function
-  public.save_recruitment_interview_question(uuid, uuid, uuid, text),
+  public.save_recruitment_interview_question(uuid, uuid, uuid, uuid, text),
   public.move_recruitment_interview_question(uuid, boolean),
   public.delete_recruitment_interview_question(uuid),
   public.import_recruitment_interview_questions(uuid, uuid),
@@ -323,7 +363,7 @@ revoke all on function
   public.move_recruitment_interview_stage(uuid, text, uuid)
 from public, anon;
 grant execute on function
-  public.save_recruitment_interview_question(uuid, uuid, uuid, text),
+  public.save_recruitment_interview_question(uuid, uuid, uuid, uuid, text),
   public.move_recruitment_interview_question(uuid, boolean),
   public.delete_recruitment_interview_question(uuid),
   public.import_recruitment_interview_questions(uuid, uuid),

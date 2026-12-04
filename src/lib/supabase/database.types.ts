@@ -929,17 +929,23 @@ isOneToOne: false
                   ]
                 },"recruitment_interview_questions": {
                   Row: {
-                    "created_at": string,"department_id": string | null,"id": string,"label": string,"recruitment_id": string,"sort_order": number
+                    "application_id": string | null,"created_at": string,"department_id": string | null,"id": string,"label": string,"recruitment_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"department_id"?: string | null,"id"?: string,"label": string,"recruitment_id": string,"sort_order"?: number
+                    "application_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"label": string,"recruitment_id": string,"sort_order"?: number
                   }
                   Update: {
-                    "created_at"?: string,"department_id"?: string | null,"id"?: string,"label"?: string,"recruitment_id"?: string,"sort_order"?: number
+                    "application_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"label"?: string,"recruitment_id"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "recruitment_interview_questions_application"
+      columns: ["recruitment_id","application_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_applications"
+      referencedColumns: ["recruitment_id","id"]
+    },{
       foreignKeyName: "recruitment_interview_questions_department"
       columns: ["recruitment_id","department_id"]
 isOneToOne: false
@@ -2272,7 +2278,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_body": string,"p_question_id": string }; Returns: undefined
                            },
 "save_recruitment_interview_question":
-{ Args: { "p_department_id": string,"p_id": string,"p_label": string,"p_recruitment_id": string }; Returns: string
+{ Args: { "p_application_id": string,"p_department_id": string,"p_id": string,"p_label": string,"p_recruitment_id": string }; Returns: string
                            },
 "save_recruitment_question":
 { Args: { "p_description": string,"p_id": string,"p_kind": Database["public"]['Enums']["recruitment_question_kind"],"p_label": string,"p_max_length": number,"p_options": (string)[],"p_recruitment_id": string,"p_required": boolean }; Returns: string

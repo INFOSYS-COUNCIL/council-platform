@@ -40,9 +40,26 @@ export async function saveRecruitment(_previous: ActionState, data: FormData): P
     }),
   );
   if (error) return actionFailure(rpcErrorMessage(error));
-  if (!id) redirect(`/recruitment/${newId}`);
-  refresh();
-  return actionSuccess("공고를 저장했습니다.");
+  if (id) {
+    refresh();
+    return actionSuccess("공고를 저장했습니다.");
+  }
+  // 새 공고: 고른 모집 국과 열람자를 바로 넣는다. 못 넣은 것은 설정 화면에서 개수로 알린다
+  const supabase = await createClient();
+  const depts = data.getAll("departments").map(String).filter(Boolean);
+  const emails = text(data, "viewers").split(/[\s,]+/).filter(Boolean);
+  let failed = 0;
+  for (const [i, name] of depts.entries()) {
+    const { error: e } = await supabase.rpc("save_recruitment_department", {
+      p_recruitment_id: newId as string, p_id: null as unknown as string, p_name: name, p_description: "", p_sort_order: i + 1,
+    });
+    if (e) failed++;
+  }
+  for (const email of emails) {
+    const { error: e } = await supabase.rpc("add_recruitment_viewer", { p_recruitment_id: newId as string, p_email: email });
+    if (e) failed++;
+  }
+  redirect(failed ? `/recruitment/${newId}/settings?failed=${failed}` : `/recruitment/${newId}`);
 }
 
 export async function saveDepartment(_previous: ActionState, data: FormData): Promise<ActionState> {
@@ -193,6 +210,7 @@ export async function saveInterviewQuestion(_previous: ActionState, data: FormDa
       p_recruitment_id: text(data, "recruitmentId"),
       p_id: optionalId(data, "id"),
       p_department_id: optionalId(data, "departmentId"),
+      p_application_id: optionalId(data, "applicationId"),
       p_label: text(data, "label"),
     }),
   );

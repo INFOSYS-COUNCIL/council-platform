@@ -16,7 +16,7 @@ export type BoardCard = {
   href: string;
 };
 
-// 칸 사이를 드래그로 옮긴다. 키보드·터치로는 카드를 열어 옆 패널의 "진행"에서 옮긴다
+// 칸 사이를 드래그로 옮긴다. 면접 완료 카드에는 합격·불합격 버튼이 있고, 키보드로는 기록지 아래 버튼으로 옮긴다
 export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[]; openId: string; canDecide: boolean }) {
   const [shown, move] = useOptimistic(cards, (list, { id, stage }: { id: string; stage: InterviewStage }) =>
     list.map((c) => (c.id === id ? { ...c, stage } : c)),
@@ -32,7 +32,11 @@ export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[
     const id = dragging;
     setDragging(null);
     setOver(null);
-    if (!id || !canDrop(stage) || shown.find((c) => c.id === id)?.stage === stage) return;
+    if (id) moveTo(id, stage);
+  }
+
+  function moveTo(id: string, stage: InterviewStage) {
+    if (!canDrop(stage) || shown.find((c) => c.id === id)?.stage === stage) return;
     setError("");
     startTransition(async () => {
       move({ id, stage });
@@ -80,7 +84,12 @@ export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[
                 ) : (
                   <ul className="space-y-3">
                     {list.map((c) => (
-                      <li key={c.id}>
+                      <li
+                        key={c.id}
+                        className={`rounded-lg border border-zinc-200 bg-white shadow-sm hover:border-accent has-[a[aria-current]]:border-accent dark:border-zinc-800 dark:bg-zinc-950 ${
+                          dragging === c.id ? "opacity-40" : ""
+                        }`}
+                      >
                         <Link
                           href={c.href}
                           scroll={false}
@@ -95,9 +104,7 @@ export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[
                             setOver(null);
                           }}
                           aria-current={c.id === openId ? "true" : undefined}
-                          className={`block cursor-grab rounded-lg border border-zinc-200 bg-white p-4 shadow-sm hover:border-accent focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing aria-[current]:border-accent dark:border-zinc-800 dark:bg-zinc-950 ${
-                            dragging === c.id ? "opacity-40" : ""
-                          }`}
+                          className="block cursor-grab rounded-lg p-4 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
                         >
                           <span className="block text-base font-semibold">{c.name}</span>
                           <span className="mt-1 block text-xs text-muted">{c.time || "일정 미정"}</span>
@@ -118,6 +125,16 @@ export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[
                             <span className="tabular-nums">{c.noteCount}</span>
                           </span>
                         </Link>
+                        {c.stage === "DONE" && canDecide && (
+                          <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+                            <button type="button" onClick={() => moveTo(c.id, "PASSED")} className="text-action text-action-primary min-h-10 text-sm font-semibold">
+                              합격
+                            </button>
+                            <button type="button" onClick={() => moveTo(c.id, "FAILED")} className="text-action text-action-secondary min-h-10 text-sm font-semibold">
+                              불합격
+                            </button>
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>

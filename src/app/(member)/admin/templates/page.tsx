@@ -15,7 +15,7 @@ import { deleteTemplate, toggleTemplate } from "./actions";
 import { TemplateForm } from "./template-form";
 
 export const metadata: Metadata = {
-  title: "회의록 템플릿",
+  title: "회의록 양식",
 };
 
 const ROUTE = ADMIN_ROUTES.templates;
@@ -26,7 +26,7 @@ export default function TemplatesPage(props: PageProps<"/admin/templates">) {
     <div className="space-y-6">
       <PageHeader
         icon="settings"
-        title="회의록 템플릿"
+        title="회의록 양식"
         description="새 회의록을 만들 때 처음 들어가는 본문입니다. 이번 기수에만 쓰입니다."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>

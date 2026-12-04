@@ -94,11 +94,11 @@ const NAV_GROUPS = [
     // 회장단만 쓰는 기능
     label: "회장단",
     items: [
-      { href: "/recruitment", label: "학생회 모집", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
-      { href: "/admin/members", label: "사용자 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("사용자 관리") },
-      { href: "/admin/settings", label: "조직 관리", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직 관리") },
-      { href: "/admin/links", label: "대시보드 바로가기", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"] },
-      { href: "/admin/templates", label: "회의록 템플릿", icon: "doc", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/recruitment", label: "모집·면접", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/members", label: "구성원 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("구성원 관리") },
+      { href: "/admin/settings", label: "조직·기수 설정", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직·기수 설정") },
+      { href: "/admin/links", label: "바로가기 링크", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/templates", label: "회의록 양식", icon: "doc", memberOnly: true, roles: ["EXECUTIVE"] },
     ],
   },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];

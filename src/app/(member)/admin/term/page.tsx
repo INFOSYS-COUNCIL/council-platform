@@ -30,7 +30,7 @@ type Summary = Record<"departments" | "positions" | "meeting_templates" | "card_
 
 const IMPORT_CHOICES = [
   { value: "org", label: "부서·직책", count: (s: Summary) => `부서 ${s.departments}개, 직책 ${s.positions}개 · 재무 담당 표시 포함` },
-  { value: "meeting_templates", label: "회의록 템플릿", count: (s: Summary) => `${s.meeting_templates}개` },
+  { value: "meeting_templates", label: "회의록 양식", count: (s: Summary) => `${s.meeting_templates}개` },
   { value: "card_templates", label: "카드뉴스 틀", count: (s: Summary) => `${s.card_templates}개 · 배경·글꼴 파일 포함` },
   { value: "finance_forms", label: "재무 양식", count: (s: Summary) => `${s.finance_forms}개 · 최신 판만` },
   { value: "guides", label: "가이드라인", count: (s: Summary) => `${s.guides}개 · 국별 가이드는 같은 이름 국이 있어야 합니다` },

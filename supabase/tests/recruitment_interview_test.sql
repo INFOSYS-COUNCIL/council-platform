@@ -1,7 +1,7 @@
 -- 학생회 모집 면접: 질문(공통·국별)·일정·완료 표시·면접관 기록과 열람 권한
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(20);
+select plan(25);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -30,10 +30,10 @@ insert into ids values ('r', public.save_recruitment(null, '00000000-0000-0000-0
   '가짜 면접 모집', '', now() - interval '1 day', now() + interval '1 day'));
 insert into ids select '사무국', public.save_recruitment_department((select id from ids where k = 'r'), null, '사무국', '', 1);
 insert into ids select '재무국', public.save_recruitment_department((select id from ids where k = 'r'), null, '재무국', '', 2);
-insert into ids select 'c1', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, '자기소개');
-insert into ids select 'c2', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, '학생회에서 하고 싶은 일');
+insert into ids select 'c1', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '자기소개');
+insert into ids select 'c2', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '학생회에서 하고 싶은 일');
 insert into ids select 'd1', public.save_recruitment_interview_question((select id from ids where k = 'r'), null,
-  (select id from ids where k = '사무국'), '회의록을 써 본 경험');
+  (select id from ids where k = '사무국'), null, '회의록을 써 본 경험');
 select public.move_recruitment_interview_question((select id from ids where k = 'c2'), true);
 select is(array(select label from public.recruitment_interview_questions
   where recruitment_id = (select id from ids where k = 'r') and department_id is null order by sort_order),
@@ -41,6 +41,8 @@ select is(array(select label from public.recruitment_interview_questions
 select is((select sort_order from public.recruitment_interview_questions where id = (select id from ids where k = 'd1')),
   0, '국별 질문은 / 따로 / 순서를 센다');
 select set_recruitment_status((select id from ids where k = 'r'), 'publish');
+select throws_ok($$ select public.save_recruitment_question((select id from ids where k = 'r'), null, '게시 뒤 질문', '', 'LONG', true, 100, null) $$,
+  '55000', '게시한 공고의 지원서 질문은 바꿀 수 없습니다.', '게시한 공고의 / 지원서 질문은 / 바꿀 수 없다');
 
 -- 불러오기: 다음 공고에 사무국만 있으면 공통 2개 + 사무국 1개
 insert into ids values ('r2', public.save_recruitment(null, '00000000-0000-0000-0000-000000000001',
@@ -59,7 +61,7 @@ select is((select count(*)::int from public.recruitment_interview_questions), 0,
 
 -- 국장: 질문·일정은 회장단만
 set local request.jwt.claims = '{"sub":"d9910000-0000-0000-0000-000000000001","role":"authenticated"}';
-select throws_ok($$ select public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, '국장 질문') $$,
+select throws_ok($$ select public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '국장 질문') $$,
   '42501', '회장단만 모집을 관리할 수 있습니다.', '국장은 / 면접 질문을 / 만들 수 없다');
 select throws_ok($$ select public.save_recruitment_interview((select id from ids where k = 'a'), now(), '학생회실') $$,
   '42501', '회장단만 모집을 관리할 수 있습니다.', '국장은 / 면접 일정을 / 정할 수 없다');
@@ -112,6 +114,21 @@ select is((select department_id from public.recruitment_results where applicatio
 select public.move_recruitment_interview_stage((select id from ids where k = 'a'), 'DONE', null);
 select is((select count(*)::int from public.recruitment_results where application_id = (select id from ids where k = 'a')),
   0, '면접 완료 칸으로 / 되돌리면 / 결과를 비운다');
+
+-- 기타 질문: 지원서를 보는 면접관(국장)이 그 지원자에게만 더한다
+set local request.jwt.claims = '{"sub":"d9910000-0000-0000-0000-000000000001","role":"authenticated"}';
+insert into ids select 'x', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null,
+  (select id from ids where k = 'a'), '동아리 활동과 겹치는지');
+select is((select sort_order from public.recruitment_interview_questions where id = (select id from ids where k = 'x')),
+  0, '기타 질문은 / 공통 질문과 따로 / 순서를 센다');
+set local request.jwt.claims = '{"sub":"d9910000-0000-0000-0000-000000000002","role":"authenticated"}';
+select is((select count(*)::int from public.recruitment_interview_questions where id = (select id from ids where k = 'x')),
+  0, '다른 국 국장은 / 그 지원자의 기타 질문을 / 보지 못한다');
+select throws_ok($$ select public.delete_recruitment_interview_question((select id from ids where k = 'x')) $$,
+  '42501', '이 지원서에 질문을 더할 권한이 없습니다.', '다른 국 국장은 / 기타 질문을 / 지울 수 없다');
+set local request.jwt.claims = '{"sub":"d9910000-0000-0000-0000-000000000001","role":"authenticated"}';
+select lives_ok($$ select public.delete_recruitment_interview_question((select id from ids where k = 'x')) $$,
+  '면접관은 / 기타 질문을 / 지운다');
 
 select * from finish();
 rollback;

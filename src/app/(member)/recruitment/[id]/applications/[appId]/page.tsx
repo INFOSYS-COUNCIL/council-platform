@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Info, InfoList, Section } from "@/components/ui/detail";
 import { SelectField, TextareaField } from "@/components/ui/form-field";
+import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMember } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
@@ -62,11 +62,14 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
         description={a.recruitment?.title}
         actions={a.status === "WITHDRAWN" ? <Badge>지원 취소</Badge> : undefined}
       />
-      <p>
-        <Link href={`/recruitment/${id}`} className="text-sm text-muted underline">
-          ← 지원자 목록
-        </Link>
-      </p>
+      <div className="flex flex-wrap gap-2">
+        <SecondaryLinkButton href={`/recruitment/${id}`} icon="arrow-left">
+          지원서 목록
+        </SecondaryLinkButton>
+        <SecondaryLinkButton href={`/recruitment/${id}/interview?app=${a.id}`} icon="user">
+          면접 기록지
+        </SecondaryLinkButton>
+      </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-6">
           <Section title="지원자">
@@ -81,24 +84,32 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
               <Info label="제출">{formatDateTime(a.submitted_at)}{a.updated_at !== a.submitted_at && ` (수정 ${formatDateTime(a.updated_at)})`}</Info>
             </InfoList>
           </Section>
-          <Section title="답변">
+          <Section title="지원서 내용">
             {answers.length === 0 ? (
               <p className="text-sm text-muted">질문이 없는 모집입니다.</p>
             ) : (
-              <dl className="space-y-4">
-                {answers.map((x) => (
-                  <div key={x.question_id}>
-                    <dt className="text-sm font-semibold">{x.question_label}</dt>
-                    <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">
-                      {/^https?:\/\//.test(x.answer) ? (
-                        <a href={x.answer} target="_blank" rel="noopener noreferrer" className="underline">{x.answer}</a>
-                      ) : (
-                        x.answer || <span className="text-muted">(답 없음)</span>
-                      )}
-                    </dd>
-                  </div>
+              <ol className="space-y-6">
+                {answers.map((x, i) => (
+                  <li key={x.question_id}>
+                    <p className="font-semibold leading-relaxed">
+                      {i + 1}. {x.question_label}
+                    </p>
+                    <div className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-zinc-100 p-4 text-sm leading-relaxed dark:bg-zinc-900">
+                      {x.answer
+                        ? x.answer.split("\n").map((line, j) => (
+                            <span key={j} className="block">
+                              {/^https?:\/\//.test(line) ? (
+                                <a href={line} target="_blank" rel="noopener noreferrer" className="underline">{line}</a>
+                              ) : (
+                                line || " "
+                              )}
+                            </span>
+                          ))
+                        : <span className="text-muted">(답 없음)</span>}
+                    </div>
+                  </li>
                 ))}
-              </dl>
+              </ol>
             )}
           </Section>
         </div>
