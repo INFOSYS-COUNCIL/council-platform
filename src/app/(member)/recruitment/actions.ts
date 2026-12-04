@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import { requireMember } from "@/lib/auth/session";
+import { requireRecruitmentAccess } from "./access";
+import { readAnswers } from "@/lib/recruitment-answers";
 import { seoulLocalToIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -21,14 +22,12 @@ const optionalId = (data: FormData, key: string) =>
   (text(data, key) || null) as string;
 
 async function rpc<T>(
-  call: (
-    s: Awaited<ReturnType<typeof createClient>>,
-  ) => PromiseLike<{
+  call: (s: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{
     data: T;
     error: { code?: string; message?: string } | null;
   }>,
 ) {
-  await requireMember("/recruitment");
+  await requireRecruitmentAccess("/recruitment");
   return call(await createClient());
 }
 
@@ -319,25 +318,46 @@ export async function addApplication(
       p_student_no: text(data, "studentNo").replace(/[^0-9]/g, ""),
       p_phone: `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`,
       p_choices: choices,
+      p_answers: readAnswers(data),
     }),
   );
-  return done(
-    error,
-    "지원서를 추가했습니다. 답은 비어 있으니 면접에서 채워 주세요.",
-  );
+  return done(error, "지원서를 추가했습니다.");
 }
 
 export async function addViewer(
   _previous: ActionState,
   data: FormData,
 ): Promise<ActionState> {
-  const { error } = await rpc((s) =>
-    s.rpc("add_recruitment_viewer", {
-      p_recruitment_id: text(data, "recruitmentId"),
-      p_email: text(data, "email"),
-    }),
-  );
-  return done(error, "열람자를 지정했습니다.");
+  // 구성원 목록에서 여러 명을 고르거나, 이메일 하나를 직접 적는다
+  const emails = [
+    ...new Set(
+      data
+        .getAll("email")
+        .map((e) => String(e).trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (emails.length === 0) return actionFailure("열람자를 골라 주세요.");
+  let firstError: { code?: string; message?: string } | null = null;
+  let added = 0;
+  for (const email of emails) {
+    const { error } = await rpc((s) =>
+      s.rpc("add_recruitment_viewer", {
+        p_recruitment_id: text(data, "recruitmentId"),
+        p_email: email,
+      }),
+    );
+    if (error) firstError ??= error;
+    else added++;
+  }
+  if (added) refresh();
+  if (firstError)
+    return actionFailure(
+      (added
+        ? `${added}명은 지정했지만 ${emails.length - added}명은 못 넣었습니다. `
+        : "") + rpcErrorMessage(firstError),
+    );
+  return actionSuccess(`열람자 ${added}명을 지정했습니다.`);
 }
 
 export async function removeViewer(

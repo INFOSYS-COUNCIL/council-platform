@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { SelectField, TextField } from "@/components/ui/form-field";
+import { QuestionFields } from "../../recruit/question-fields";
 import { Badge } from "@/components/ui/badge";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,7 +11,7 @@ import { LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
 import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
-import { requireMember } from "@/lib/auth/session";
+import { requireRecruitmentAccess } from "../access";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
@@ -44,13 +45,13 @@ async function Content({
   const sp = await searchParams;
   const filter = typeof sp.dept === "string" ? sp.dept : "";
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const membership = await requireMember(`/recruitment/${id}`);
+  const membership = await requireRecruitmentAccess(`/recruitment/${id}`);
   const isExecutive = membership.role === "EXECUTIVE";
   const supabase = await createClient();
   const { data: r } = await supabase
     .from("recruitments")
     .select(
-      "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_departments(id, name, sort_order)",
+      "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_departments(id, name, sort_order), recruitment_questions(id, label, description, kind, required, max_length, options, sort_order)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -185,6 +186,7 @@ async function Content({
                 label="지원서 추가"
                 title="지원서 추가"
                 icon="plus"
+                placement="side"
                 variant="secondary"
               >
                 <ActionForm action={addApplication} submitLabel="지원서 추가">
@@ -192,8 +194,7 @@ async function Content({
                   <p className="text-sm text-muted">
                     접수를 놓친 사람의 지원서를 직접 넣습니다. 지원자가 학교
                     계정으로 사이트에 한 번 로그인해 있어야 합니다(합격하면 그
-                    계정으로 학생회에 등록됩니다). 질문 답은 비어 있으니
-                    면접에서 채워 주세요.
+                    계정으로 학생회에 등록됩니다).
                   </p>
                   <TextField
                     id="add-app-email"
@@ -250,6 +251,22 @@ async function Content({
                       }))}
                     />
                   </div>
+                  {r.recruitment_questions.length > 0 && (
+                    <>
+                      <p className="pt-2 font-semibold">지원서 질문</p>
+                      <p className="text-sm text-muted">
+                        받은 답이 있으면 적어 주세요. 비워 둔 답은 면접에서 채울
+                        수 있습니다.
+                      </p>
+                      <QuestionFields
+                        questions={[...r.recruitment_questions].sort(
+                          (a, b) => a.sort_order - b.sort_order,
+                        )}
+                        enforceRequired={false}
+                        idPrefix="add-app-"
+                      />
+                    </>
+                  )}
                 </ActionForm>
               </DialogButton>
             )}

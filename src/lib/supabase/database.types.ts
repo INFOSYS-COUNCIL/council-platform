@@ -1531,7 +1531,7 @@ isOneToOne: false
 { Args: { "p_generation": number,"p_name": string }; Returns: string
                            },
 "add_recruitment_application":
-{ Args: { "p_choices": (string)[],"p_email": string,"p_name": string,"p_phone": string,"p_recruitment_id": string,"p_student_no": string }; Returns: string
+{ Args: { "p_answers"?: Json,"p_choices": (string)[],"p_email": string,"p_name": string,"p_phone": string,"p_recruitment_id": string,"p_student_no": string }; Returns: string
                            },
 "add_recruitment_review":
 { Args: { "p_application_id": string,"p_body": string }; Returns: string

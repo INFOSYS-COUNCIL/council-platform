@@ -1,7 +1,9 @@
 import type { createClient } from "@/lib/supabase/server";
 
 // 모집 대상으로 고를 수 있는 기수: 진행 중·준비 중
-export async function termOptions(supabase: Awaited<ReturnType<typeof createClient>>) {
+export async function termOptions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+) {
   const { data } = await supabase
     .from("terms")
     .select("id, name, status, generation")

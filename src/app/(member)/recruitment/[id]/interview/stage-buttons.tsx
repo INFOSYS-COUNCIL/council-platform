@@ -5,7 +5,15 @@ import type { InterviewStage } from "@/lib/recruitment";
 import { moveInterviewStage } from "../../actions";
 
 // 기록지 맨 아래: 면접 전 → 면접 완료, 면접 완료 → 합격·불합격(회장단), 결과가 있으면 되돌리기(회장단)
-export function StageButtons({ applicationId, stage, canDecide }: { applicationId: string; stage: InterviewStage; canDecide: boolean }) {
+export function StageButtons({
+  applicationId,
+  stage,
+  canDecide,
+}: {
+  applicationId: string;
+  stage: InterviewStage;
+  canDecide: boolean;
+}) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const move = (next: InterviewStage) =>
@@ -27,7 +35,11 @@ export function StageButtons({ applicationId, stage, canDecide }: { applicationI
 
   return (
     <>
-      {error && <p role="alert" className="mr-auto self-center text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mr-auto self-center text-sm text-danger">
+          {error}
+        </p>
+      )}
       {stage === "BEFORE" && button("DONE", "면접 완료", true)}
       {stage === "DONE" && canDecide && (
         <>
@@ -36,7 +48,9 @@ export function StageButtons({ applicationId, stage, canDecide }: { applicationI
           {button("PASSED", "합격", true)}
         </>
       )}
-      {(stage === "PASSED" || stage === "FAILED") && canDecide && button("DONE", "결과 취소")}
+      {(stage === "PASSED" || stage === "FAILED") &&
+        canDecide &&
+        button("DONE", "결과 취소")}
     </>
   );
 }

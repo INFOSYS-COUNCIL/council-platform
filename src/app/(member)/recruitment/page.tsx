@@ -10,7 +10,7 @@ import { TextareaField } from "@/components/ui/form-field";
 import { Icon } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireMember } from "@/lib/auth/session";
+import { requireRecruitmentAccess } from "./access";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
@@ -31,18 +31,25 @@ export default function Page() {
 }
 
 async function Content() {
-  const membership = await requireMember("/recruitment");
+  const membership = await requireRecruitmentAccess("/recruitment");
   const isExecutive = membership.role === "EXECUTIVE";
   const supabase = await createClient();
   // 작성 중 공고는 회장단·열람자에게만 온다(RLS)
   const { data: list, error } = await supabase
     .from("recruitments")
-    .select("id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_applications(count)")
+    .select(
+      "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_applications(count)",
+    )
     .order("created_at", { ascending: false });
   const [terms, { data: depts }] = await Promise.all([
     isExecutive ? termOptions(supabase) : Promise.resolve([]),
     isExecutive
-      ? supabase.from("departments").select("id, name").eq("term_id", membership.termId).eq("is_active", true).order("sort_order")
+      ? supabase
+          .from("departments")
+          .select("id, name")
+          .eq("term_id", membership.termId!)
+          .eq("is_active", true)
+          .order("sort_order")
       : Promise.resolve({ data: [] }),
   ]);
 
@@ -59,11 +66,23 @@ async function Content() {
                 <RecruitmentFields terms={terms} />
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold">모집 국</legend>
-                  <p className="text-xs text-muted">지금 기수 부서 중 뽑을 국을 고릅니다. 나중에 설정에서 더하거나 뺄 수 있습니다.</p>
+                  <p className="text-xs text-muted">
+                    지금 기수 부서 중 뽑을 국을 고릅니다. 나중에 설정에서
+                    더하거나 뺄 수 있습니다.
+                  </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {(depts ?? []).map((d) => (
-                      <label key={d.id} className="flex min-h-11 items-center gap-2 text-sm">
-                        <input type="checkbox" name="departments" value={d.name} defaultChecked className="size-4 accent-accent" />
+                      <label
+                        key={d.id}
+                        className="flex min-h-11 items-center gap-2 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          name="departments"
+                          value={d.name}
+                          defaultChecked
+                          className="size-4 accent-accent"
+                        />
                         {d.name}
                       </label>
                     ))}
@@ -84,7 +103,14 @@ async function Content() {
       {error ? (
         <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>
       ) : !list || list.length === 0 ? (
-        <EmptyState title="모집 공고가 없습니다" description={isExecutive ? "새 모집 버튼으로 공고를 만듭니다." : "회장단이 공고를 만들면 여기에 보입니다."} />
+        <EmptyState
+          title="모집 공고가 없습니다"
+          description={
+            isExecutive
+              ? "새 모집 버튼으로 공고를 만듭니다."
+              : "회장단이 공고를 만들면 여기에 보입니다."
+          }
+        />
       ) : (
         <ul className="space-y-3">
           {list.map((r) => {
@@ -97,7 +123,9 @@ async function Content() {
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+                      <Badge tone={PHASE_TONES[phase]}>
+                        {PHASE_LABELS[phase]}
+                      </Badge>
                       <span className="text-xs text-muted">{r.term?.name}</span>
                     </div>
                     <p className="font-semibold">{r.title}</p>
@@ -105,7 +133,11 @@ async function Content() {
                   <p className="text-sm text-muted tabular-nums">
                     {formatDateTime(r.starts_at)} ~ {formatDateTime(r.ends_at)}
                   </p>
-                  {isExecutive && <p className="w-20 text-right text-sm font-semibold tabular-nums">지원 {r.recruitment_applications[0]?.count ?? 0}건</p>}
+                  {isExecutive && (
+                    <p className="w-20 text-right text-sm font-semibold tabular-nums">
+                      지원 {r.recruitment_applications[0]?.count ?? 0}건
+                    </p>
+                  )}
                   <Icon name="arrow-right" />
                 </Link>
               </li>

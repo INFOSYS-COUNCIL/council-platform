@@ -23,18 +23,27 @@ export function StudentNav({
   loggedIn,
   studentView = false,
   autoHide = false,
+  reviewer = false,
   end,
 }: {
   loggedIn: boolean;
   studentView?: boolean;
   autoHide?: boolean;
+  // 학생회가 아니지만 모집 열람자로 지정된 사람에게 지원서 검토 메뉴를 보인다
+  reviewer?: boolean;
   end?: ReactNode;
 }) {
   const path = usePathname();
   const account = loggedIn
     ? { href: "/me", label: "내 계정", icon: "user" as IconName }
     : { href: "/login", label: "로그인", icon: "user" as IconName };
-  const items = autoHide ? NAV : [...NAV, account];
+  const nav = reviewer
+    ? [
+        ...NAV,
+        { href: "/recruitment", label: "지원서 검토", icon: "doc" as IconName },
+      ]
+    : NAV;
+  const items = autoHide ? nav : [...nav, account];
   const current = items
     .filter(
       (item) =>

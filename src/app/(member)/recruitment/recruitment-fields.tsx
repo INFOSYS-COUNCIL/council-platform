@@ -1,5 +1,10 @@
 import { DateTimeRange } from "@/components/ui/date-time-picker";
-import { SelectField, TextareaField, TextField, type SelectOption } from "@/components/ui/form-field";
+import {
+  SelectField,
+  TextareaField,
+  TextField,
+  type SelectOption,
+} from "@/components/ui/form-field";
 import { isoToSeoulLocal } from "@/lib/dates";
 
 // 공고 만들기·고치기 폼의 칸
@@ -8,12 +13,27 @@ export function RecruitmentFields({
   value,
 }: {
   terms: SelectOption[];
-  value?: { id: string; term_id: string; title: string; description: string; starts_at: string; ends_at: string };
+  value?: {
+    id: string;
+    term_id: string;
+    title: string;
+    description: string;
+    starts_at: string;
+    ends_at: string;
+  };
 }) {
   return (
     <div className="space-y-3">
       {value && <input type="hidden" name="id" value={value.id} />}
-      <TextField id={`title-${value?.id ?? "new"}`} label="제목" name="title" required maxLength={100} defaultValue={value?.title} placeholder="예: 2027 학생회 국원 모집" />
+      <TextField
+        id={`title-${value?.id ?? "new"}`}
+        label="제목"
+        name="title"
+        required
+        maxLength={100}
+        defaultValue={value?.title}
+        placeholder="예: 2027 학생회 국원 모집"
+      />
       <SelectField
         id={`term-${value?.id ?? "new"}`}
         label="대상 기수"

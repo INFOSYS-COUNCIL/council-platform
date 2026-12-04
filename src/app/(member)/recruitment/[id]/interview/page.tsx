@@ -12,9 +12,15 @@ import { Icon } from "@/components/ui/icon";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
-import { getCurrentUserId, requireMember } from "@/lib/auth/session";
+import { getCurrentUserId } from "@/lib/auth/session";
+import { requireRecruitmentAccess } from "../../access";
 import { formatDateTime, isoToSeoulLocal } from "@/lib/dates";
-import { interviewStage, PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
+import {
+  interviewStage,
+  PHASE_LABELS,
+  PHASE_TONES,
+  recruitmentPhase,
+} from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
 import { importInterviewQuestions, saveInterview } from "../../actions";
 import { InterviewBoard } from "./interview-board";
@@ -34,7 +40,13 @@ export default function Page(props: PageProps<"/recruitment/[id]/interview">) {
   );
 }
 
-type Question = { id: string; label: string; department_id: string | null; application_id: string | null; sort_order: number };
+type Question = {
+  id: string;
+  label: string;
+  department_id: string | null;
+  application_id: string | null;
+  sort_order: number;
+};
 
 const byOrder = (a: Question, b: Question) => a.sort_order - b.sort_order;
 
@@ -47,24 +59,37 @@ async function Content({
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const one = (k: string) =>
+    typeof sp[k] === "string" ? (sp[k] as string) : "";
   const filter = one("dept");
   const openId = one("app");
   const tab = one("tab") === "compare" ? "compare" : "mine";
-  const membership = await requireMember(`/recruitment/${id}/interview`);
+  const membership = await requireRecruitmentAccess(
+    `/recruitment/${id}/interview`,
+  );
   const isExecutive = membership.role === "EXECUTIVE";
   const me = await getCurrentUserId();
   const supabase = await createClient();
 
   const { data: r } = await supabase
     .from("recruitments")
-    .select("id, title, status, starts_at, ends_at, results_published_at, recruitment_departments(id, name, sort_order)")
+    .select(
+      "id, title, status, starts_at, ends_at, results_published_at, recruitment_departments(id, name, sort_order)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!r) notFound();
   // RLS: 면접 질문은 면접관만(기타 질문은 그 지원서를 보는 사람만), 지원서·기록은 볼 수 있는 지원서만
-  const [{ data: questions }, { data: apps }, { data: notes }, { data: sources }] = await Promise.all([
-    supabase.from("recruitment_interview_questions").select("id, label, department_id, application_id, sort_order").eq("recruitment_id", id),
+  const [
+    { data: questions },
+    { data: apps },
+    { data: notes },
+    { data: sources },
+  ] = await Promise.all([
+    supabase
+      .from("recruitment_interview_questions")
+      .select("id, label, department_id, application_id, sort_order")
+      .eq("recruitment_id", id),
     supabase
       .from("recruitment_applications")
       .select(
@@ -75,52 +100,101 @@ async function Content({
       .order("submitted_at"),
     supabase
       .from("recruitment_interview_notes")
-      .select("application_id, question_id, interviewer_id, body, updated_at, interviewer:profiles(display_name)")
+      .select(
+        "application_id, question_id, interviewer_id, body, updated_at, interviewer:profiles(display_name)",
+      )
       .eq("recruitment_id", id),
     isExecutive
-      ? supabase.from("recruitments").select("id, title, recruitment_interview_questions(count)").neq("id", id).order("created_at", { ascending: false })
+      ? supabase
+          .from("recruitments")
+          .select("id, title, recruitment_interview_questions(count)")
+          .neq("id", id)
+          .order("created_at", { ascending: false })
       : Promise.resolve({ data: [] }),
   ]);
 
   const phase = recruitmentPhase(r);
   const editable = isExecutive && phase !== "CANCELED";
   const canDecide = editable && r.status === "PUBLISHED";
-  const depts = [...r.recruitment_departments].sort((a, b) => a.sort_order - b.sort_order);
+  const depts = [...r.recruitment_departments].sort(
+    (a, b) => a.sort_order - b.sort_order,
+  );
   const deptName = new Map(depts.map((d) => [d.id, d.name]));
   const qs: Question[] = questions ?? [];
   const shared = qs.filter((q) => !q.application_id);
   const allNotes = notes ?? [];
   const base = `/recruitment/${r.id}/interview`;
   const href = (extra: Record<string, string>) => {
-    const q = new URLSearchParams({ ...(filter ? { dept: filter } : {}), ...extra }).toString();
+    const q = new URLSearchParams({
+      ...(filter ? { dept: filter } : {}),
+      ...extra,
+    }).toString();
     return q ? `${base}?${q}` : base;
   };
 
   const cards = (apps ?? [])
-    .filter((a) => !filter || a.recruitment_choices.some((c) => c.department_id === filter) || a.recruitment_results[0]?.department_id === filter)
+    .filter(
+      (a) =>
+        !filter ||
+        a.recruitment_choices.some((c) => c.department_id === filter) ||
+        a.recruitment_results[0]?.department_id === filter,
+    )
     .map((a) => {
       const iv = a.recruitment_interviews[0];
       const res = a.recruitment_results[0];
-      const choices = [...a.recruitment_choices].sort((x, y) => x.priority - y.priority).map((c) => c.department_id);
-      return { ...a, iv, res, choices, stage: interviewStage(res?.result, iv?.done_at), noteCount: allNotes.filter((n) => n.application_id === a.id).length };
+      const choices = [...a.recruitment_choices]
+        .sort((x, y) => x.priority - y.priority)
+        .map((c) => c.department_id);
+      return {
+        ...a,
+        iv,
+        res,
+        choices,
+        stage: interviewStage(res?.result, iv?.done_at),
+        noteCount: allNotes.filter((n) => n.application_id === a.id).length,
+      };
     });
   const open = cards.find((c) => c.id === openId);
   const [{ data: answers }, { data: formQuestions }] = open
     ? await Promise.all([
-        supabase.from("recruitment_answers").select("question_id, question_label, answer").eq("application_id", open.id),
-        supabase.from("recruitment_questions").select("id, sort_order").eq("recruitment_id", id),
+        supabase
+          .from("recruitment_answers")
+          .select("question_id, question_label, answer")
+          .eq("application_id", open.id),
+        supabase
+          .from("recruitment_questions")
+          .select("id, sort_order")
+          .eq("recruitment_id", id),
       ])
     : [{ data: [] }, { data: [] }];
-  const formOrder = new Map((formQuestions ?? []).map((q) => [q.id, q.sort_order]));
-  const openAnswers = [...(answers ?? [])].sort((x, y) => (formOrder.get(x.question_id) ?? 0) - (formOrder.get(y.question_id) ?? 0));
-  const importable = (sources ?? []).filter((x) => (x.recruitment_interview_questions[0]?.count ?? 0) > 0);
+  const formOrder = new Map(
+    (formQuestions ?? []).map((q) => [q.id, q.sort_order]),
+  );
+  const openAnswers = [...(answers ?? [])].sort(
+    (x, y) =>
+      (formOrder.get(x.question_id) ?? 0) - (formOrder.get(y.question_id) ?? 0),
+  );
+  const importable = (sources ?? []).filter(
+    (x) => (x.recruitment_interview_questions[0]?.count ?? 0) > 0,
+  );
 
   // 기록지의 질문 한 칸: 내 기록(자동 저장) 또는 면접관별 비교
   const noteBlock = (appId: string, q: Question) => {
-    const qNotes = allNotes.filter((n) => n.application_id === appId && n.question_id === q.id);
+    const qNotes = allNotes.filter(
+      (n) => n.application_id === appId && n.question_id === q.id,
+    );
     const mine = qNotes.find((n) => n.interviewer_id === me);
     if (tab === "mine") {
-      return <NoteField key={q.id} applicationId={appId} questionId={q.id} label={q.label} initial={mine?.body ?? ""} savedAt={mine?.updated_at ?? null} />;
+      return (
+        <NoteField
+          key={q.id}
+          applicationId={appId}
+          questionId={q.id}
+          label={q.label}
+          initial={mine?.body ?? ""}
+          savedAt={mine?.updated_at ?? null}
+        />
+      );
     }
     return (
       <div key={q.id}>
@@ -130,7 +204,10 @@ async function Content({
         ) : (
           <ul className="mt-2 space-y-2">
             {qNotes.map((n) => (
-              <li key={n.interviewer_id} className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
+              <li
+                key={n.interviewer_id}
+                className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
+              >
                 <p className="text-xs font-semibold">
                   {n.interviewer?.display_name ?? "면접관"}
                   {n.interviewer_id === me && " (나)"}
@@ -153,58 +230,96 @@ async function Content({
         actions={
           <>
             <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
-            <SecondaryLinkButton href={`/recruitment/${r.id}`} icon="arrow-left">
+            <SecondaryLinkButton
+              href={`/recruitment/${r.id}`}
+              icon="arrow-left"
+            >
               지원서 목록
             </SecondaryLinkButton>
           </>
         }
       />
 
-      <details open={shared.length === 0 && editable} className="group rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
+      <details
+        open={shared.length === 0 && editable}
+        className="group rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800"
+      >
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3">
           <span>
             <span className="text-lg font-semibold">면접 질문</span>
             <span className="ml-2 text-sm text-muted">
-              공통 {shared.filter((q) => !q.department_id).length}개 · 부서별 {shared.filter((q) => q.department_id).length}개
+              공통 {shared.filter((q) => !q.department_id).length}개 · 부서별{" "}
+              {shared.filter((q) => q.department_id).length}개
             </span>
           </span>
           <span className="text-action text-action-secondary inline-flex min-h-10 items-center px-4 text-sm font-semibold">
-            <span className="group-open:hidden">{editable ? "펼쳐서 관리" : "펼쳐 보기"}</span>
+            <span className="group-open:hidden">
+              {editable ? "펼쳐서 관리" : "펼쳐 보기"}
+            </span>
             <span className="hidden group-open:inline">접기</span>
           </span>
         </summary>
         <div className="space-y-4 border-t border-zinc-200 p-5 dark:border-zinc-800">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <p className="text-sm text-muted">공통 질문은 모든 지원자에게, 부서별 질문은 그 부서를 1지망·2지망으로 고른 지원자에게 나옵니다.</p>
-          {editable && importable.length > 0 && (
-            <DialogButton label="불러오기" title="지난 공고 면접 질문 불러오기" icon="download">
-              <ActionForm action={importInterviewQuestions} submitLabel="불러오기">
-                <input type="hidden" name="recruitmentId" value={r.id} />
-                <SelectField
-                  id="iv-import"
-                  label="공고"
-                  name="sourceId"
-                  required
-                  options={importable.map((x) => ({ value: x.id, label: `${x.title} (질문 ${x.recruitment_interview_questions[0]?.count}개)` }))}
-                  hint="부서별 질문은 같은 이름의 모집 국이 있을 때만 가져옵니다. 같은 질문은 건너뜁니다."
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <p className="text-sm text-muted">
+              공통 질문은 모든 지원자에게, 부서별 질문은 그 부서를
+              1지망·2지망으로 고른 지원자에게 나옵니다.
+            </p>
+            {editable && importable.length > 0 && (
+              <DialogButton
+                label="불러오기"
+                title="지난 공고 면접 질문 불러오기"
+                icon="download"
+              >
+                <ActionForm
+                  action={importInterviewQuestions}
+                  submitLabel="불러오기"
+                >
+                  <input type="hidden" name="recruitmentId" value={r.id} />
+                  <SelectField
+                    id="iv-import"
+                    label="공고"
+                    name="sourceId"
+                    required
+                    options={importable.map((x) => ({
+                      value: x.id,
+                      label: `${x.title} (질문 ${x.recruitment_interview_questions[0]?.count}개)`,
+                    }))}
+                    hint="부서별 질문은 같은 이름의 모집 국이 있을 때만 가져옵니다. 같은 질문은 건너뜁니다."
+                  />
+                </ActionForm>
+              </DialogButton>
+            )}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {[
+              {
+                key: "common",
+                title: "공통 질문",
+                deptId: null as string | null,
+              },
+              ...depts.map((d) => ({
+                key: d.id,
+                title: `${d.name} 질문`,
+                deptId: d.id as string | null,
+              })),
+            ].map((g) => (
+              <section
+                key={g.key}
+                className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800"
+              >
+                <h3 className="mb-3 font-semibold">{g.title}</h3>
+                <QuestionList
+                  recruitmentId={r.id}
+                  departmentId={g.deptId}
+                  editable={editable}
+                  items={shared
+                    .filter((q) => q.department_id === g.deptId)
+                    .sort(byOrder)}
                 />
-              </ActionForm>
-            </DialogButton>
-          )}
-        </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {[{ key: "common", title: "공통 질문", deptId: null as string | null }, ...depts.map((d) => ({ key: d.id, title: `${d.name} 질문`, deptId: d.id as string | null }))].map((g) => (
-            <section key={g.key} className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-              <h3 className="mb-3 font-semibold">{g.title}</h3>
-              <QuestionList
-                recruitmentId={r.id}
-                departmentId={g.deptId}
-                editable={editable}
-                items={shared.filter((q) => q.department_id === g.deptId).sort(byOrder)}
-              />
-            </section>
-          ))}
-        </div>
+              </section>
+            ))}
+          </div>
         </div>
       </details>
 
@@ -212,17 +327,30 @@ async function Content({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">면접자 {cards.length}명</h2>
-            <p className="text-sm text-muted">카드를 눌러 면접 기록을 적고, 칸 사이로 끌어 옮기거나 면접 완료 카드의 버튼으로 결과를 정합니다.</p>
+            <p className="text-sm text-muted">
+              카드를 눌러 면접 기록을 적고, 칸 사이로 끌어 옮기거나 면접 완료
+              카드의 버튼으로 결과를 정합니다.
+            </p>
           </div>
           <ViewSelect
             label="부서"
             icon="filter"
             value={filter}
-            options={[{ value: "", label: "전체 부서", href: base }, ...depts.map((d) => ({ value: d.id, label: d.name, href: `${base}?dept=${d.id}` }))]}
+            options={[
+              { value: "", label: "전체 부서", href: base },
+              ...depts.map((d) => ({
+                value: d.id,
+                label: d.name,
+                href: `${base}?dept=${d.id}`,
+              })),
+            ]}
           />
         </div>
         {cards.length === 0 ? (
-          <EmptyState title="면접할 지원자가 없습니다" description="제출된 지원서가 여기에 칸별로 모입니다." />
+          <EmptyState
+            title="면접할 지원자가 없습니다"
+            description="제출된 지원서가 여기에 칸별로 모입니다."
+          />
         ) : (
           <InterviewBoard
             openId={openId}
@@ -232,7 +360,10 @@ async function Content({
               name: c.name,
               time: c.iv?.scheduled_at ? formatDateTime(c.iv.scheduled_at) : "",
               choices: c.choices.map((d) => deptName.get(d) ?? ""),
-              passedDept: c.res?.result === "PASSED" ? (deptName.get(c.res.department_id ?? "") ?? null) : null,
+              passedDept:
+                c.res?.result === "PASSED"
+                  ? (deptName.get(c.res.department_id ?? "") ?? null)
+                  : null,
               stage: c.stage,
               noteCount: c.noteCount,
               href: href({ app: c.id, ...(tab === "compare" ? { tab } : {}) }),
@@ -244,7 +375,13 @@ async function Content({
       {open && (
         <>
           {/* 뒤 화면을 어둡게 덮고, 누르면 기록지를 닫는다 */}
-          <Link href={href({})} scroll={false} aria-label="면접 기록지 닫기" tabIndex={-1} className="fixed inset-0 z-30 bg-black/40" />
+          <Link
+            href={href({})}
+            scroll={false}
+            aria-label="면접 기록지 닫기"
+            tabIndex={-1}
+            className="fixed inset-0 z-30 bg-black/40"
+          />
           <aside
             aria-label={`${open.name} 면접 기록지`}
             className="fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-white shadow-xl sm:w-[40rem] dark:bg-zinc-950"
@@ -253,13 +390,34 @@ async function Content({
               <div className="min-w-0">
                 <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold">
                   면접 기록지
-                  <Badge tone={open.stage === "PASSED" ? "success" : open.stage === "FAILED" ? "danger" : "neutral"}>
-                    {open.stage === "PASSED" ? `${deptName.get(open.res?.department_id ?? "")} 합격` : open.stage === "FAILED" ? "불합격" : open.stage === "DONE" ? "면접 완료" : "면접 전"}
+                  <Badge
+                    tone={
+                      open.stage === "PASSED"
+                        ? "success"
+                        : open.stage === "FAILED"
+                          ? "danger"
+                          : "neutral"
+                    }
+                  >
+                    {open.stage === "PASSED"
+                      ? `${deptName.get(open.res?.department_id ?? "")} 합격`
+                      : open.stage === "FAILED"
+                        ? "불합격"
+                        : open.stage === "DONE"
+                          ? "면접 완료"
+                          : "면접 전"}
                   </Badge>
                 </h2>
-                <p className="mt-1 text-sm text-muted">지원자 정보와 면접 기록을 확인합니다.</p>
+                <p className="mt-1 text-sm text-muted">
+                  지원자 정보와 면접 기록을 확인합니다.
+                </p>
               </div>
-              <Link href={href({})} scroll={false} aria-label="닫기" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              <Link
+                href={href({})}
+                scroll={false}
+                aria-label="닫기"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
                 <Icon name="close" />
               </Link>
             </header>
@@ -269,19 +427,56 @@ async function Content({
                 <dl className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
                   {[
                     { label: "이름", value: open.name },
-                    { label: "학번", value: <span className="tabular-nums">{open.student_no}</span> },
-                    { label: "연락처", value: <a href={`tel:${open.phone}`} className="tabular-nums hover:underline">{open.phone}</a> },
-                    ...open.choices.map((d, i) => ({ label: `${i + 1}지망 부서`, value: deptName.get(d) })),
+                    {
+                      label: "학번",
+                      value: (
+                        <span className="tabular-nums">{open.student_no}</span>
+                      ),
+                    },
+                    {
+                      label: "연락처",
+                      value: (
+                        <a
+                          href={`tel:${open.phone}`}
+                          className="tabular-nums hover:underline"
+                        >
+                          {open.phone}
+                        </a>
+                      ),
+                    },
+                    ...open.choices.map((d, i) => ({
+                      label: `${i + 1}지망 부서`,
+                      value: deptName.get(d),
+                    })),
                     {
                       label: "면접 일시",
                       value: (
                         <span className="flex flex-wrap items-center justify-between gap-2">
-                          {open.iv?.scheduled_at ? formatDateTime(open.iv.scheduled_at) : "미정"}
+                          {open.iv?.scheduled_at
+                            ? formatDateTime(open.iv.scheduled_at)
+                            : "미정"}
                           {editable && (
-                            <DialogButton label="일정 정하기" title={`${open.name} 면접 일정`}>
-                              <ActionForm action={saveInterview} submitLabel="일정 저장">
-                                <input type="hidden" name="applicationId" value={open.id} />
-                                <DateTimePicker label="면접 시각" name="scheduledAt" defaultValue={isoToSeoulLocal(open.iv?.scheduled_at)} hint="비우면 시각 미정으로 둡니다." />
+                            <DialogButton
+                              label="일정 정하기"
+                              title={`${open.name} 면접 일정`}
+                            >
+                              <ActionForm
+                                action={saveInterview}
+                                submitLabel="일정 저장"
+                              >
+                                <input
+                                  type="hidden"
+                                  name="applicationId"
+                                  value={open.id}
+                                />
+                                <DateTimePicker
+                                  label="면접 시각"
+                                  name="scheduledAt"
+                                  defaultValue={isoToSeoulLocal(
+                                    open.iv?.scheduled_at,
+                                  )}
+                                  hint="비우면 시각 미정으로 둡니다."
+                                />
                               </ActionForm>
                             </DialogButton>
                           )}
@@ -289,7 +484,10 @@ async function Content({
                       ),
                     },
                   ].map((row) => (
-                    <div key={row.label} className="grid grid-cols-[7rem_1fr] items-center gap-3 py-3">
+                    <div
+                      key={row.label}
+                      className="grid grid-cols-[7rem_1fr] items-center gap-3 py-3"
+                    >
                       <dt className="text-muted">{row.label}</dt>
                       <dd className="min-w-0 break-words">{row.value}</dd>
                     </div>
@@ -299,55 +497,73 @@ async function Content({
 
               <details className="group">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-                  <span className="text-lg font-bold">
-                    지원서 내용
-                  </span>
+                  <span className="text-lg font-bold">지원서 내용</span>
                   <span className="text-action text-action-secondary inline-flex min-h-10 items-center px-4 text-sm font-semibold">
                     <span className="group-open:hidden">펼치기</span>
                     <span className="hidden group-open:inline">접기</span>
                   </span>
                 </summary>
                 <div className="mt-4">
-                {openAnswers.length === 0 ? (
-                  <p className="text-sm text-muted">질문이 없는 모집입니다.</p>
-                ) : (
-                  <ol className="space-y-6">
-                    {openAnswers.map((x, i) => (
-                      <li key={x.question_id}>
-                        <p className="font-semibold leading-relaxed">
-                          {i + 1}. {x.question_label}
-                        </p>
-                        <div className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-zinc-100 p-4 text-sm leading-relaxed dark:bg-zinc-900">
-                          {x.answer
-                            ? x.answer.split("\n").map((line, j) => (
+                  {openAnswers.length === 0 ? (
+                    <p className="text-sm text-muted">
+                      질문이 없는 모집입니다.
+                    </p>
+                  ) : (
+                    <ol className="space-y-6">
+                      {openAnswers.map((x, i) => (
+                        <li key={x.question_id}>
+                          <p className="font-semibold leading-relaxed">
+                            {i + 1}. {x.question_label}
+                          </p>
+                          <div className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-zinc-100 p-4 text-sm leading-relaxed dark:bg-zinc-900">
+                            {x.answer ? (
+                              x.answer.split("\n").map((line, j) => (
                                 <span key={j} className="block">
                                   {/^https?:\/\//.test(line) ? (
-                                    <a href={line} target="_blank" rel="noopener noreferrer" className="underline">{line}</a>
+                                    <a
+                                      href={line}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="underline"
+                                    >
+                                      {line}
+                                    </a>
                                   ) : (
                                     line || " "
                                   )}
                                 </span>
                               ))
-                            : <span className="text-muted">(답 없음)</span>}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                  <Link href={`/recruitment/${r.id}/applications/${open.id}`} className="text-action text-action-secondary mt-4 inline-flex min-h-10 items-center px-4 text-sm">
+                            ) : (
+                              <span className="text-muted">(답 없음)</span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <Link
+                    href={`/recruitment/${r.id}/applications/${open.id}`}
+                    className="text-action text-action-secondary mt-4 inline-flex min-h-10 items-center px-4 text-sm"
+                  >
                     지원서 메모 보기
                   </Link>
                 </div>
               </details>
 
-              <nav aria-label="면접 기록 보기" className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950">
+              <nav
+                aria-label="면접 기록 보기"
+                className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950"
+              >
                 {[
                   { key: "mine", label: "내 기록" },
                   { key: "compare", label: "면접관별 비교" },
                 ].map((t) => (
                   <Link
                     key={t.key}
-                    href={href({ app: open.id, ...(t.key === "compare" ? { tab: "compare" } : {}) })}
+                    href={href({
+                      app: open.id,
+                      ...(t.key === "compare" ? { tab: "compare" } : {}),
+                    })}
                     scroll={false}
                     aria-current={tab === t.key ? "page" : undefined}
                     className="-mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm aria-[current]:border-accent aria-[current]:font-semibold"
@@ -358,26 +574,41 @@ async function Content({
               </nav>
 
               <Block title="공통 질문">
-                <QuestionNotes items={shared.filter((q) => !q.department_id).sort(byOrder)} render={(q) => noteBlock(open.id, q)} />
+                <QuestionNotes
+                  items={shared.filter((q) => !q.department_id).sort(byOrder)}
+                  render={(q) => noteBlock(open.id, q)}
+                />
               </Block>
               {open.choices.map((d) => (
                 <Block key={d} title={`${deptName.get(d)} 질문`}>
-                  <QuestionNotes items={shared.filter((q) => q.department_id === d).sort(byOrder)} render={(q) => noteBlock(open.id, q)} />
+                  <QuestionNotes
+                    items={shared
+                      .filter((q) => q.department_id === d)
+                      .sort(byOrder)}
+                    render={(q) => noteBlock(open.id, q)}
+                  />
                 </Block>
               ))}
               <Block title="기타 질문">
                 <div className="space-y-5">
-                  {qs.filter((q) => q.application_id === open.id).sort(byOrder).map((q) => noteBlock(open.id, q))}
+                  {qs
+                    .filter((q) => q.application_id === open.id)
+                    .sort(byOrder)
+                    .map((q) => noteBlock(open.id, q))}
                   {phase !== "CANCELED" && (
                     <details className="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
-                      <summary className="cursor-pointer text-sm font-semibold">이 지원자에게만 묻는 질문 관리</summary>
+                      <summary className="cursor-pointer text-sm font-semibold">
+                        이 지원자에게만 묻는 질문 관리
+                      </summary>
                       <div className="mt-3">
                         <QuestionList
                           recruitmentId={r.id}
                           applicationId={open.id}
                           editable
                           placeholder="이 지원자에게 더 묻는 질문"
-                          items={qs.filter((q) => q.application_id === open.id).sort(byOrder)}
+                          items={qs
+                            .filter((q) => q.application_id === open.id)
+                            .sort(byOrder)}
                         />
                       </div>
                     </details>
@@ -388,7 +619,11 @@ async function Content({
 
             {phase !== "CANCELED" && (open.stage === "BEFORE" || canDecide) && (
               <footer className="flex flex-wrap justify-end gap-2 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
-                <StageButtons applicationId={open.id} stage={open.stage} canDecide={canDecide} />
+                <StageButtons
+                  applicationId={open.id}
+                  stage={open.stage}
+                  canDecide={canDecide}
+                />
               </footer>
             )}
           </aside>
@@ -398,7 +633,15 @@ async function Content({
   );
 }
 
-function Block({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Block({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -410,7 +653,14 @@ function Block({ title, action, children }: { title: string; action?: ReactNode;
   );
 }
 
-function QuestionNotes({ items, render }: { items: Question[]; render: (q: Question) => ReactNode }) {
-  if (items.length === 0) return <p className="text-sm text-muted">질문이 없습니다.</p>;
+function QuestionNotes({
+  items,
+  render,
+}: {
+  items: Question[];
+  render: (q: Question) => ReactNode;
+}) {
+  if (items.length === 0)
+    return <p className="text-sm text-muted">질문이 없습니다.</p>;
   return <div className="space-y-5">{items.map(render)}</div>;
 }

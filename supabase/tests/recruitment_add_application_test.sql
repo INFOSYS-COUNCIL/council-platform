@@ -1,12 +1,13 @@
--- 회장단이 지원서를 직접 추가한다. 모든 계정과 값은 가짜이며 rollback한다.
+-- 회장단이 지원서를 직접 추가하고, 구성원이 아닌 사람도 열람자로 지정한다. 모든 계정과 값은 가짜이며 rollback한다.
 begin;
-select plan(7);
+select plan(12);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
   ('e9920000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.ra.e@hanyang.ac.kr', now(), '{"provider":"google"}', '{}'),
   ('c9920000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.ra.m@hanyang.ac.kr', now(), '{"provider":"google"}', '{}'),
-  ('b9920000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.ra.s@hanyang.ac.kr', now(), '{"provider":"google"}', '{}');
+  ('b9920000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.ra.s@hanyang.ac.kr', now(), '{"provider":"google"}', '{}'),
+  ('a9920000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.ra.out@hanyang.ac.kr', now(), '{"provider":"google"}', '{}');
 insert into public.memberships (term_id, user_id, role, department_id)
 values
   ('00000000-0000-0000-0000-000000000001', 'e9920000-0000-0000-0000-000000000001', 'EXECUTIVE', null),
@@ -30,7 +31,13 @@ select lives_ok($$ insert into ids select 'a', public.add_recruitment_applicatio
 select is((select user_id from public.recruitment_applications where id = (select id from ids where k = 'a')),
   'b9920000-0000-0000-0000-000000000001'::uuid, '지원서는 / 그 이메일 계정에 / 붙는다');
 select is((select answer from public.recruitment_answers where application_id = (select id from ids where k = 'a')),
-  '', '답은 / 빈칸으로 / 남는다');
+  '', '답을 안 적으면 / 빈칸으로 / 남는다');
+select lives_ok($$ insert into ids select 'a2', public.add_recruitment_application((select id from ids where k = 'r'),
+  'test.ra.e@hanyang.ac.kr', '가짜 지원자2', '2026000012', '010-0000-0012', array[(select id from ids where k = 'd')],
+  jsonb_build_object((select id from public.recruitment_questions where recruitment_id = (select id from ids where k = 'r'))::text, '종이로 받은 답')) $$,
+  '회장단은 / 지원서 답도 / 함께 넣는다');
+select is((select answer from public.recruitment_answers where application_id = (select id from ids where k = 'a2')),
+  '종이로 받은 답', '넣은 답이 / 그대로 / 남는다');
 select throws_ok($$ select public.add_recruitment_application((select id from ids where k = 'r'),
   'test.ra.s@hanyang.ac.kr', '가짜 지원자', '2026000009', '010-0000-0009', array[(select id from ids where k = 'd')]) $$,
   '23505', '이 계정의 지원서가 이미 있습니다.', '같은 계정은 / 두 번 / 추가하지 않는다');
@@ -40,6 +47,15 @@ select throws_ok($$ select public.add_recruitment_application((select id from id
 select throws_ok($$ select public.add_recruitment_application((select id from ids where k = 'r'),
   'test.ra.e@hanyang.ac.kr', '가짜', '20a', '010-0000-0010', array[(select id from ids where k = 'd')]) $$,
   '22023', null, '학번은 / 숫자만 / 받는다');
+
+-- 구성원이 아닌 계정도 열람자가 되어 그 공고 지원서를 본다
+select lives_ok($$ select public.add_recruitment_viewer((select id from ids where k = 'r'), 'test.ra.out@hanyang.ac.kr') $$,
+  '학생회가 아닌 계정도 / 열람자로 / 지정한다');
+select throws_ok($$ select public.add_recruitment_viewer((select id from ids where k = 'r'), 'test.ra.nobody@hanyang.ac.kr') $$,
+  '22023', null, '로그인한 적 없는 이메일은 / 열람자로 / 못 넣는다');
+set local request.jwt.claims = '{"sub":"a9920000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is((select count(*)::int from public.recruitment_applications where recruitment_id = (select id from ids where k = 'r')),
+  2, '외부 열람자는 / 그 공고 지원서를 / 본다');
 
 set local request.jwt.claims = '{"sub":"c9920000-0000-0000-0000-000000000001","role":"authenticated"}';
 select throws_ok($$ select public.add_recruitment_application((select id from ids where k = 'r'),
