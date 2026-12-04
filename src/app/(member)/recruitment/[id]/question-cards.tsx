@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/form-field";
@@ -163,6 +163,16 @@ function QuestionCard({
   useEffect(() => {
     if (open) document.getElementById(`ql-${q.id}`)?.focus();
   }, [open, q.id]);
+  // 카드 바깥을 누르면 접는다(저장 안 한 입력은 숨겨진 칸에 그대로 남는다)
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open, onClose]);
   return (
     <>
       {/* 접힌 카드: 누르면 편집. 편집 칸은 접혀도 그대로 두어 저장 안 한 입력이 사라지지 않는다 */}
@@ -177,8 +187,18 @@ function QuestionCard({
         </button>
       )}
       <section
+        ref={box}
         aria-label={`${index + 1}번 질문 편집`}
         hidden={!open}
+        // 입력칸·버튼이 아닌 빈 곳을 한 번 더 누르면 접는다
+        onClick={(e) => {
+          if (
+            !(e.target as HTMLElement).closest(
+              "input, select, textarea, button, label, a, fieldset, [role=alert]",
+            )
+          )
+            onClose();
+        }}
         className="space-y-3 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 shadow-sm dark:border-zinc-800 dark:border-l-accent"
       >
         <ActionForm
