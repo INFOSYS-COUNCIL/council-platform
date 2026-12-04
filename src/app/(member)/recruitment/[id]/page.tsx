@@ -31,7 +31,7 @@ import { RecruitmentFields } from "../recruitment-fields";
 import { termOptions } from "../terms";
 import { QuestionCards } from "./question-cards";
 
-export const metadata: Metadata = { title: "모집 관리" };
+export const metadata: Metadata = { title: "학생회 모집" };
 
 export default function Page(props: PageProps<"/recruitment/[id]">) {
   return (
@@ -183,7 +183,7 @@ async function Content({
         actions={
           <>
             <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
-            {actions.length > 0 && <ManageMenu title="모집 관리" subtitle={r.title} label="관리" items={actions} />}
+            {actions.length > 0 && <ManageMenu title="공고 관리" subtitle={r.title} label="관리" items={actions} />}
           </>
         }
       />

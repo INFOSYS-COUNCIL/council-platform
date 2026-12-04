@@ -16,7 +16,7 @@ import { saveRecruitment } from "./actions";
 import { RecruitmentFields } from "./recruitment-fields";
 import { termOptions } from "./terms";
 
-export const metadata: Metadata = { title: "모집 관리" };
+export const metadata: Metadata = { title: "학생회 모집" };
 
 export default function Page() {
   return (
@@ -43,7 +43,7 @@ async function Content() {
     <>
       <PageHeader
         icon="user"
-        title="모집 관리"
+        title="학생회 모집"
         description="국원 모집 공고를 만들고 지원서를 검토합니다. 국장은 자기 국을 지망한 지원서를, 열람자는 지정된 공고의 지원서를 봅니다."
         actions={
           isExecutive && (
