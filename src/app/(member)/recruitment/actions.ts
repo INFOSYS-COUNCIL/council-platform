@@ -169,7 +169,7 @@ export async function registerPassed(_previous: ActionState, data: FormData): Pr
   const c = counts as { registered: number; existing: number; no_department: number };
   refresh();
   return actionSuccess(
-    `${c.registered}명을 가입 승인 명단에 넣었습니다.` +
+    `${c.registered}명을 학생회 등록 명단에 넣었습니다.` +
       (c.existing ? ` 이미 명단에 있는 ${c.existing}명은 건너뛰었습니다.` : "") +
       (c.no_department ? ` 대상 기수에 같은 이름의 국이 없어 ${c.no_department}명을 건너뛰었습니다(기수 관리에서 부서를 만든 뒤 다시 누르세요).` : ""),
   );

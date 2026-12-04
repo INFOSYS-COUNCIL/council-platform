@@ -141,7 +141,7 @@ function NextTerm({ p, userId }: { p: Preview & { next: NonNullable<Preview["nex
           <li>{p.active.name}은(는) 닫혀 읽기 전용이 되고, {p.next.name}이(가) 진행 중인 기수가 됩니다.</li>
           <li>처리 중인 건의 {p.open_suggestions}건이 새 기수로 옮겨집니다. 담당 국은 같은 이름의 국으로 다시 잇고(없으면 비움), 담당자는 비웁니다.</li>
           <li>끝나지 않은 업무 {p.open_tasks}건과 남은 일정 {p.upcoming_schedules}건은 이전 기수 기록으로 남습니다.</li>
-          <li>지금 구성원은 새 기수 소속이 아닙니다. 국장·국원은 새 회장단이 가입 승인 명단에 다시 등록합니다.</li>
+          <li>지금 구성원은 새 기수 소속이 아닙니다. 국장·국원은 새 회장단이 학생회 등록 명단에 다시 등록합니다.</li>
           <li>차기 회장단 중 이미 가입한 사람은 바로, 가입 전인 사람은 처음 로그인할 때 새 기수 회장단이 됩니다.</li>
           <li>화면의 기수 번호가 {generationLabel(p.next.generation)}로 바뀝니다. 되돌릴 수 없습니다.</li>
         </ul>

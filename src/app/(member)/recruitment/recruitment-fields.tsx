@@ -21,7 +21,7 @@ export function RecruitmentFields({
         required
         options={terms}
         defaultValue={value?.term_id ?? terms[0]?.value}
-        hint="합격자를 이 기수의 가입 승인 명단에 넣습니다. 다음 기수는 기수 관리에서 준비하면 고를 수 있습니다."
+        hint="합격자를 이 기수의 학생회 등록 명단에 넣습니다. 다음 기수는 기수 관리에서 준비하면 고를 수 있습니다."
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <DateTimeRange

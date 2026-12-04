@@ -113,7 +113,7 @@ async function Content({
                   <ActionForm action={registerPassed} submitLabel="명단에 등록">
                     <input type="hidden" name="id" value={r.id} />
                     <p className="text-sm">
-                      합격자를 {r.term?.name}의 가입 승인 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서로 들어가며,
+                      합격자를 {r.term?.name}의 학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서로 들어가며,
                       이미 명단에 있는 사람은 건너뜁니다. 합격자가 로그인하면 학생회 구성원이 됩니다.
                     </p>
                   </ActionForm>
