@@ -737,6 +737,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profile_private": {
+                  Row: {
+                    "consent_version": string,"consented_at": string,"phone": string,"student_no": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_version": string,"consented_at"?: string,"phone": string,"student_no": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "consent_version"?: string,"consented_at"?: string,"phone"?: string,"student_no"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_private_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string | null,"email": string,"id": string,"updated_at": string
@@ -1751,6 +1771,21 @@ isOneToOne: false
 "save_meeting_update":
 { Args: { "p_client_update_id": string,"p_meeting_id": string,"p_update": string }; Returns: number
                            },
+"save_my_private_info":
+{ Args: { "p_consent_version": string,"p_full_name": string,"p_phone": string,"p_student_no": string }; Returns: {
+              "consent_version": string,
+"consented_at": string,
+"phone": string,
+"student_no": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profile_private"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "save_photo_post":
 { Args: { "p_body": Json,"p_cover_url"?: string,"p_description": string,"p_expected_revision"?: number,"p_post_id": string,"p_tags"?: (string)[],"p_title": string }; Returns: string
                            },

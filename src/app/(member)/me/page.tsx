@@ -4,6 +4,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ThemePicker } from "@/components/ui/theme-picker";
+import { PrivateInfoForm } from "@/components/account/private-info-form";
+import { getMyPrivateInfo } from "@/lib/auth/private-info";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +34,7 @@ async function AccountDetails() {
   const userId = await requireUser("/me");
   const supabase = await createClient();
 
-  const [profileResult, membershipResult] = await Promise.all([
+  const [profileResult, membershipResult, privateInfo] = await Promise.all([
     supabase
       .from("profiles")
       .select("email, display_name")
@@ -41,11 +43,13 @@ async function AccountDetails() {
     supabase
       .from("memberships")
       .select(
-        "id, role, term:terms(name), department:departments(name), position:positions(name), approved:approved_council_accounts(student_no)",
+        "id, role, term:terms(name), department:departments(name), position:positions(name)",
       )
       .eq("user_id", userId)
       .eq("is_active", true),
+    getMyPrivateInfo(),
   ]);
+  const info = privateInfo && privateInfo !== "missing" ? privateInfo : null;
 
   if (profileResult.error || membershipResult.error) {
     return <Alert>계정 정보를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
@@ -64,23 +68,21 @@ async function AccountDetails() {
           </dt>
           <dd className="break-all">{profile.email}</dd>
         </div>
-        <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            학번
-          </dt>
-          {/* 학번은 승인 명단에만 있다. 일반 학생은 등록된 학번이 없다 */}
-          <dd>
-            {memberships.find((m) => m.approved?.student_no)?.approved
-              ?.student_no ?? "등록되지 않음"}
-          </dd>
-        </div>
-        <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            이름
-          </dt>
-          <dd>{profile.display_name ?? "(이름 없음)"}</dd>
-        </div>
       </dl>
+
+      {/* 이름·학번·전화번호: 처음 로그인 때 넣은 값을 고친다. 학번·전화번호는 본인과 회장단만 본다 */}
+      <section className="space-y-3 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+        <h2 className="text-lg font-semibold">내 정보</h2>
+        <PrivateInfoForm
+          welcome={false}
+          initial={{
+            name: profile.display_name ?? "",
+            studentNo: info?.studentNo ?? "",
+            phone: info?.phone ?? "",
+            consented: !!info,
+          }}
+        />
+      </section>
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">학생회 소속</h2>
