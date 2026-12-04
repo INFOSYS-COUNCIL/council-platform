@@ -79,9 +79,9 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
               <Info label="전화번호">
                 <a href={`tel:${a.phone}`} className="underline">{a.phone}</a>
               </Info>
+
               <Info label="1지망">{pick(1)}</Info>
               <Info label="2지망">{pick(2)}</Info>
-              <Info label="제출">{formatDateTime(a.submitted_at)}{a.updated_at !== a.submitted_at && ` (수정 ${formatDateTime(a.updated_at)})`}</Info>
             </InfoList>
           </Section>
           <Section title="지원서 내용">
