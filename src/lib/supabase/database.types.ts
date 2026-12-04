@@ -2316,6 +2316,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_member_private_info":
+{ Args: { "p_phone": string,"p_student_no": string,"p_user_id": string }; Returns: undefined
+                           },
 "set_position_active":
 { Args: { "p_active": boolean,"p_position_id": string }; Returns: {
               "created_at": string,

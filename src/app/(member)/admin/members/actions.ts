@@ -44,3 +44,17 @@ export async function endMembership(_previous: ActionState, form: FormData): Pro
   refresh();
   return actionSuccess("소속을 종료했습니다.");
 }
+
+// 학번·전화번호 수정. 본인은 처음 입력한 뒤 바꿀 수 없어 지금 기수 회장단만 고친다(RPC가 다시 검사한다).
+export async function updatePrivateInfo(_previous: ActionState, form: FormData): Promise<ActionState> {
+  await requireMember(ROUTE.href, ROUTE.roles);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_member_private_info", {
+    p_user_id: String(form.get("userId") ?? ""),
+    p_student_no: String(form.get("studentNo") ?? "").trim(),
+    p_phone: String(form.get("phone") ?? ""),
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("학번·전화번호를 고쳤습니다.");
+}
