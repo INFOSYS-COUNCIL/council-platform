@@ -1,7 +1,7 @@
 -- 학생회 모집 면접: 질문(공통·국별)·일정·완료 표시·면접관 기록과 열람 권한
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(25);
+select plan(24);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -41,8 +41,6 @@ select is(array(select label from public.recruitment_interview_questions
 select is((select sort_order from public.recruitment_interview_questions where id = (select id from ids where k = 'd1')),
   0, '국별 질문은 / 따로 / 순서를 센다');
 select set_recruitment_status((select id from ids where k = 'r'), 'publish');
-select throws_ok($$ select public.save_recruitment_question((select id from ids where k = 'r'), null, '게시 뒤 질문', '', 'LONG', true, 100, null) $$,
-  '55000', '게시한 공고의 지원서 질문은 바꿀 수 없습니다.', '게시한 공고의 / 지원서 질문은 / 바꿀 수 없다');
 
 -- 불러오기: 다음 공고에 사무국만 있으면 공통 2개 + 사무국 1개
 insert into ids values ('r2', public.save_recruitment(null, '00000000-0000-0000-0000-000000000001',

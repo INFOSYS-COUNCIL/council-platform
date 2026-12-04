@@ -34,8 +34,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     .eq("id", id)
     .maybeSingle();
   if (!r) notFound();
-  // 게시(확정) 전에만 고친다. DB 트리거도 게시 뒤 변경을 막는다
-  const editable = membership.role === "EXECUTIVE" && r.status === "DRAFT";
+  // 이미 낸 지원서는 낼 때의 질문 문구를 따로 저장하므로, 회장단은 언제든 고친다(취소된 공고 제외)
+  const editable = membership.role === "EXECUTIVE" && r.status !== "CANCELED";
   const { data: sources } = editable
     ? await supabase.from("recruitments").select("id, title, recruitment_questions(count)").neq("id", id).order("created_at", { ascending: false })
     : { data: [] };
@@ -71,7 +71,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       />
-      {r.status !== "DRAFT" && <Alert tone="info">공고를 게시해 질문이 확정됐습니다. 읽기 전용입니다.</Alert>}
+      {editable && r.status !== "DRAFT" && <Alert tone="info">이미 낸 지원서는 낼 때의 질문 그대로 남습니다. 답이 있는 질문은 지울 수 없습니다.</Alert>}
       <div className="max-w-3xl">
         <QuestionCards rid={r.id} questions={questions} editable={editable} />
       </div>

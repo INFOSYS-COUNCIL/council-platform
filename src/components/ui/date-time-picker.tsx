@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { formatDate, todayInSeoul } from "@/lib/dates";
 import { addMonths, monthGrid } from "@/lib/schedules/week";
 
-// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시간이 필요하면 30분 단위 시각을 누른다.
+// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시간이 필요하면 30분 단위 시각을 누르거나 직접 적는다.
 // 폼에는 기본 입력칸과 같은 값을 보낸다:
 //   withTime(기본) → "YYYY-MM-DDTHH:mm"(한국 시간, datetime-local과 같음)
 //   withTime={false} → "YYYY-MM-DD"(date와 같음)
@@ -222,6 +222,18 @@ export function DateTimePicker({
                   </span>
                 )}
               </p>
+              {/* 30분 단위 밖의 시각(예: 오후 4:45)은 직접 적는다 */}
+              <label className="mb-2 flex items-center gap-2 text-sm">
+                <span className="shrink-0 text-zinc-600 dark:text-zinc-400">직접 입력</span>
+                <input
+                  type="time"
+                  value={time}
+                  min={minTime || undefined}
+                  disabled={!date}
+                  onChange={(e) => e.target.value && setValue(`${date}T${e.target.value}`)}
+                  className="min-h-10 rounded-md border border-zinc-300 bg-surface px-2 tabular-nums disabled:opacity-50 dark:border-zinc-700"
+                />
+              </label>
               <div
                 role="group"
                 aria-label="시각"

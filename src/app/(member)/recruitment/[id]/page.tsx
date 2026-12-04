@@ -136,7 +136,7 @@ async function Content({
             <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
             {isExecutive && (
               <SecondaryLinkButton href={`/recruitment/${r.id}/questions`} icon="doc">
-                {r.status === "DRAFT" ? "질문 작성하기" : "지원서 질문"}
+                지원서 질문
               </SecondaryLinkButton>
             )}
             {isExecutive && (
