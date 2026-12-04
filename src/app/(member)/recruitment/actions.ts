@@ -158,19 +158,6 @@ export async function addReview(_previous: ActionState, data: FormData): Promise
   return done(error, "메모를 남겼습니다.");
 }
 
-export async function setResult(_previous: ActionState, data: FormData): Promise<ActionState> {
-  const result = text(data, "result");
-  const { error } = await rpc((s) =>
-    s.rpc("set_recruitment_result", {
-      p_application_id: text(data, "applicationId"),
-      // 미정이면 결과를 비운다
-      p_result: (result || null) as unknown as Database["public"]["Enums"]["recruitment_result"],
-      p_department_id: optionalId(data, "departmentId"),
-    }),
-  );
-  return done(error, "결과를 저장했습니다.");
-}
-
 export async function publishResults(_previous: ActionState, data: FormData): Promise<ActionState> {
   const { error } = await rpc((s) => s.rpc("publish_recruitment_results", { p_id: text(data, "id") }));
   return done(error, "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.");

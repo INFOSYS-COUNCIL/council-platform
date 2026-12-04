@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { formatDate, todayInSeoul } from "@/lib/dates";
 import { addMonths, monthGrid } from "@/lib/schedules/week";
 
-// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시각은 키보드로 적고(16:45, 오후 4:45), 원하면 목록에서 고른다.
+// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시각은 시·분 칸에 숫자로 적는다(24시간제).
 // 폼에는 기본 입력칸과 같은 값을 보낸다:
 //   withTime(기본) → "YYYY-MM-DDTHH:mm"(한국 시간, datetime-local과 같음)
 //   withTime={false} → "YYYY-MM-DD"(date와 같음)
@@ -12,29 +12,12 @@ import { addMonths, monthGrid } from "@/lib/schedules/week";
 // value·onChange를 주면 부모가 값을 쥔다(시작·종료를 함께 맞출 때). 안 주면 스스로 값을 쥔다.
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const MINUTES = Array.from({ length: 60 }, (_, i) => i);
 const hhmm = (h: number, m: number) =>
   `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 const CELL =
   "grid h-9 place-items-center rounded-md text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30";
 const SELECTED =
   "bg-coral-700 font-semibold text-white dark:bg-coral-400 dark:text-zinc-950";
-
-// 키보드로 적은 시각 → "HH:mm". "16:45", "1645", "4:45 pm", "오후 4시 45분", "오후 4" 등. 못 읽으면 null
-export function parseTime(text: string): string | null {
-  const nums = text.match(/\d+/g);
-  if (!nums || nums.length > 2) return null;
-  const [raw, m] =
-    nums.length === 1 && nums[0].length >= 3
-      ? [Number(nums[0].slice(0, -2)), Number(nums[0].slice(-2))]
-      : [Number(nums[0]), Number(nums[1] ?? 0)];
-  const pm = /오후|pm/i.test(text);
-  const am = /오전|am/i.test(text);
-  if ((pm || am) && (raw < 1 || raw > 12)) return null;
-  const h = pm ? (raw % 12) + 12 : am ? raw % 12 : raw;
-  return h <= 23 && m <= 59 ? hhmm(h, m) : null;
-}
 
 // "13:30" → "오후 1:30"
 export function timeLabelKo(time: string): string {
@@ -82,29 +65,6 @@ export function DateTimePicker({
   const [year, monthNo] = month.split("-").map(Number);
   const minDate = min?.slice(0, 10) ?? "";
   const minTime = date && date === minDate ? (min?.slice(11, 16) ?? "") : "";
-  const [hour, minute] = (time || "10:00").split(":").map(Number);
-  const timeRef = useRef<HTMLDivElement>(null);
-  // 열 때 고른 시·분이 보이도록 각 열을 굴린다
-  const [showList, setShowList] = useState(false);
-  const [timeError, setTimeError] = useState("");
-  const commitTime = (text: string) => {
-    if (!text.trim()) return setTimeError("");
-    const t = parseTime(text);
-    if (!t)
-      return setTimeError("시각을 알아볼 수 없습니다. 예: 16:45, 오후 4:45");
-    if (minTime && t < minTime)
-      return setTimeError(`${timeLabelKo(minTime)} 이후로 적어 주세요.`);
-    setTimeError("");
-    setValue(`${date}T${t}`);
-  };
-  useEffect(() => {
-    if (!open || !showList) return;
-    timeRef.current
-      ?.querySelectorAll<HTMLElement>('[aria-pressed="true"]')
-      .forEach((el) => {
-        el.parentElement!.scrollTop = el.offsetTop - 64;
-      });
-  }, [open, showList]);
   const today = todayInSeoul();
 
   const pickDate = (day: string) => {
@@ -258,111 +218,13 @@ export function DateTimePicker({
                   </span>
                 )}
               </p>
-              <input
-                key={time}
-                aria-label="시각 입력"
-                aria-invalid={Boolean(timeError)}
-                aria-describedby={timeError ? `${id}-time-error` : undefined}
-                defaultValue={time ? timeLabelKo(time) : ""}
-                placeholder="예: 16:45, 오후 4:45"
+              <TimeFields
+                id={id}
+                time={time}
+                minTime={minTime}
                 disabled={!date}
-                onBlur={(e) => commitTime(e.currentTarget.value)}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
-                  e.preventDefault(); // 폼 제출 대신 시각만 반영
-                  commitTime(e.currentTarget.value);
-                }}
-                className={`min-h-11 w-full rounded-lg border bg-surface px-3 text-base tabular-nums sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${timeError ? "border-danger" : "border-border-input"}`}
+                onChange={(t) => setValue(`${date}T${t}`)}
               />
-              {timeError && (
-                <p
-                  id={`${id}-time-error`}
-                  role="alert"
-                  className="mt-1 text-sm text-red-700 dark:text-red-400"
-                >
-                  {timeError}
-                </p>
-              )}
-              <button
-                type="button"
-                aria-expanded={showList}
-                disabled={!date}
-                onClick={() => setShowList(!showList)}
-                className="mt-2 text-sm text-zinc-600 underline underline-offset-2 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:text-zinc-100"
-              >
-                {showList ? "목록 닫기" : "목록에서 고르기"}
-              </button>
-              {showList && (
-                <div
-                  ref={timeRef}
-                  className="mt-2 grid grid-cols-[4.5rem_1fr_1fr] gap-2"
-                >
-                  {[
-                    {
-                      label: "오전·오후",
-                      items: [0, 12],
-                      text: (v: number) => (v ? "오후" : "오전"),
-                      pick: (v: number) => (hour % 12) + v,
-                      on: (v: number) => (hour >= 12 ? 12 : 0) === v,
-                    },
-                    {
-                      label: "시",
-                      items: HOURS,
-                      text: (v: number) => `${v}시`,
-                      pick: (v: number) => (v % 12) + (hour >= 12 ? 12 : 0),
-                      on: (v: number) => (hour % 12 || 12) === v,
-                    },
-                  ].map((col) => (
-                    <div
-                      key={col.label}
-                      role="group"
-                      aria-label={col.label}
-                      className="relative grid max-h-44 content-start gap-1 overflow-y-auto"
-                    >
-                      {col.items.map((v) => {
-                        const h = col.pick(v);
-                        return (
-                          <button
-                            key={v}
-                            type="button"
-                            disabled={
-                              !date ||
-                              (Boolean(minTime) && hhmm(h, minute) < minTime)
-                            }
-                            aria-pressed={Boolean(time) && col.on(v)}
-                            onClick={() =>
-                              setValue(`${date}T${hhmm(h, minute)}`)
-                            }
-                            className={`${CELL} ${time && col.on(v) ? SELECTED : "hover:bg-coral-50 dark:hover:bg-zinc-800"}`}
-                          >
-                            {col.text(v)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                  <div
-                    role="group"
-                    aria-label="분"
-                    className="relative grid max-h-44 content-start gap-1 overflow-y-auto"
-                  >
-                    {MINUTES.map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        disabled={
-                          !date || (Boolean(minTime) && hhmm(hour, m) < minTime)
-                        }
-                        aria-pressed={Boolean(time) && m === minute}
-                        onClick={() => setValue(`${date}T${hhmm(hour, m)}`)}
-                        className={`${CELL} tabular-nums ${time && m === minute ? SELECTED : "hover:bg-coral-50 dark:hover:bg-zinc-800"}`}
-                      >
-                        {String(m).padStart(2, "0")}분
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -390,6 +252,122 @@ export function DateTimePicker({
             </button>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+// 시·분 두 칸. 숫자만 받고, 시를 다 적으면 분으로 넘어간다. ↑↓로 1씩 바꾼다.
+// 시는 0~23, 분은 0~59. 둘 다 맞게 적혀야 값을 바꾼다.
+function TimeFields({
+  id,
+  time,
+  minTime,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  time: string;
+  minTime: string;
+  disabled: boolean;
+  onChange: (time: string) => void;
+}) {
+  const [h, setH] = useState(time.slice(0, 2));
+  const [m, setM] = useState(time.slice(3, 5));
+  const [error, setError] = useState("");
+  // 밖(달력·시작 시각)에서 값이 바뀌면 칸도 맞춘다
+  const [prev, setPrev] = useState(time);
+  if (time !== prev) {
+    setPrev(time);
+    setH(time.slice(0, 2));
+    setM(time.slice(3, 5));
+  }
+  const minuteRef = useRef<HTMLInputElement>(null);
+
+  const commit = (hh: string, mm: string) => {
+    if (!hh || !mm) return;
+    const [H, M] = [Number(hh), Number(mm)];
+    if (H > 23 || M > 59)
+      return setError("시는 0~23, 분은 0~59로 적어 주세요.");
+    const t = hhmm(H, M);
+    if (minTime && t < minTime)
+      return setError(`${minTime} 이후로 적어 주세요.`);
+    setError("");
+    onChange(t);
+  };
+  const box = (
+    label: string,
+    value: string,
+    set: (v: string) => void,
+    max: number,
+    other: string,
+    isHour: boolean,
+  ) => (
+    <label className="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+      <input
+        ref={isHour ? undefined : minuteRef}
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={2}
+        autoComplete="off"
+        value={value}
+        disabled={disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-time-error` : undefined}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => {
+          const v = e.target.value.replace(/\D/g, "").slice(0, 2);
+          e.target.value = v; // 상태가 같으면 다시 그리지 않으므로 글자는 여기서 지운다
+          set(v);
+          // 두 자리를 다 적었거나, 한 자리로 끝날 수밖에 없으면(시 3~9, 분 6~9) 바로 반영
+          if (v.length === 2 || Number(v) > (isHour ? 2 : 5)) {
+            const p = v.padStart(2, "0");
+            if (isHour) {
+              commit(p, other);
+              minuteRef.current?.focus();
+            } else commit(other, p);
+          }
+        }}
+        onBlur={() =>
+          value &&
+          (isHour
+            ? commit(value.padStart(2, "0"), other)
+            : commit(other, value.padStart(2, "0")))
+        }
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault(); // 폼 제출 대신 시각만 반영
+            e.currentTarget.blur();
+          }
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          const next = String(
+            (Number(value || 0) + (e.key === "ArrowUp" ? 1 : max)) % (max + 1),
+          ).padStart(2, "0");
+          set(next);
+          if (isHour) commit(next, other);
+          else commit(other, next);
+        }}
+        className={`min-h-11 w-14 rounded-lg border bg-surface text-center text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${error ? "border-danger" : "border-border-input"}`}
+      />
+      {label}
+    </label>
+  );
+
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        {box("시", h, setH, 23, m, true)}
+        {box("분", m, setM, 59, h, false)}
+      </div>
+      {error && (
+        <p
+          id={`${id}-time-error`}
+          role="alert"
+          className="mt-1 text-sm text-red-700 dark:text-red-400"
+        >
+          {error}
+        </p>
       )}
     </div>
   );

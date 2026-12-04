@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
+import { DialogButton } from "@/components/ui/dialog-button";
 import { Info, InfoList, Section } from "@/components/ui/detail";
-import { SelectField, TextareaField } from "@/components/ui/form-field";
+import { TextareaField } from "@/components/ui/form-field";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMember } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { addReview, setResult } from "../../../actions";
+import { addReview } from "../../../actions";
 
 export const metadata: Metadata = { title: "지원서" };
 
@@ -26,13 +27,13 @@ export default function Page(props: PageProps<"/recruitment/[id]/applications/[a
 
 async function Content({ params }: { params: Promise<{ id: string; appId: string }> }) {
   const { id, appId } = await params;
-  const membership = await requireMember(`/recruitment/${id}/applications/${appId}`);
+  await requireMember(`/recruitment/${id}/applications/${appId}`);
   const supabase = await createClient();
   // 볼 권한이 없으면 RLS가 빈 결과를 준다 → 찾을 수 없음
   const { data: a } = await supabase
     .from("recruitment_applications")
     .select(
-      "id, recruitment_id, name, student_no, phone, status, submitted_at, updated_at, recruitment:recruitments(title, status), recruitment_choices(priority, department_id), recruitment_answers(question_id, question_label, answer), recruitment_results(result, department_id, decided_at)",
+      "id, recruitment_id, name, student_no, phone, status, submitted_at, updated_at, recruitment:recruitments(title, status), recruitment_choices(priority, department_id), recruitment_answers(question_id, question_label, answer)",
     )
     .eq("id", appId)
     .eq("recruitment_id", id)
@@ -51,8 +52,6 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
   const order = new Map((questions ?? []).map((q) => [q.id, q.sort_order]));
   const answers = [...a.recruitment_answers].sort((x, y) => (order.get(x.question_id) ?? 0) - (order.get(y.question_id) ?? 0));
   const pick = (n: number) => deptName.get(a.recruitment_choices.find((c) => c.priority === n)?.department_id ?? "") ?? "없음";
-  const res = a.recruitment_results[0];
-  const canDecide = membership.role === "EXECUTIVE" && a.status === "SUBMITTED" && a.recruitment?.status === "PUBLISHED";
 
   return (
     <>
@@ -115,37 +114,6 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
         </div>
 
         <div className="min-w-0 space-y-6">
-          <Section title="결과">
-            <p className="mb-3 text-sm">
-              {!res ? "미정" : res.result === "PASSED" ? `${deptName.get(res.department_id ?? "")} 합격` : "불합격"}
-            </p>
-            {canDecide && (
-              // 저장 뒤 폼이 비워지면 옛 기본값으로 돌아가므로, 저장된 값이 바뀌면 새로 그린다
-              <ActionForm key={`${res?.result}-${res?.department_id}`} action={setResult} submitLabel="결과 저장">
-                <input type="hidden" name="applicationId" value={a.id} />
-                <SelectField
-                  id="result"
-                  label="결과"
-                  name="result"
-                  options={[
-                    { value: "", label: "미정" },
-                    { value: "PASSED", label: "합격" },
-                    { value: "FAILED", label: "불합격" },
-                  ]}
-                  defaultValue={res?.result ?? ""}
-                />
-                <SelectField
-                  id="departmentId"
-                  label="합격 국"
-                  name="departmentId"
-                  placeholder="미정"
-                  options={(depts ?? []).map((d) => ({ value: d.id, label: d.name }))}
-                  defaultValue={res?.department_id ?? ""}
-                  hint="합격일 때만 씁니다. 지망하지 않은 국도 고를 수 있습니다."
-                />
-              </ActionForm>
-            )}
-          </Section>
           <Section title={`메모 ${reviews?.length ?? 0}`}>
             <ul className="space-y-3">
               {(reviews ?? []).map((m) => (
@@ -157,10 +125,14 @@ async function Content({ params }: { params: Promise<{ id: string; appId: string
                 </li>
               ))}
             </ul>
-            <ActionForm action={addReview} submitLabel="메모 남기기" className="mt-3 space-y-3">
-              <input type="hidden" name="applicationId" value={a.id} />
-              <TextareaField id="review" label="메모" name="body" required maxLength={2000} rows={3} hint="검토한 사람끼리만 봅니다. 지우거나 고칠 수 없습니다." />
-            </ActionForm>
+            <div className="mt-3">
+            <DialogButton label="메모 추가하기" title="메모 추가" icon="plus">
+              <ActionForm action={addReview} submitLabel="메모 남기기" className="space-y-3">
+                <input type="hidden" name="applicationId" value={a.id} />
+                <TextareaField id="review" label="메모" name="body" required maxLength={2000} rows={3} hint="검토한 사람끼리만 봅니다. 지우거나 고칠 수 없습니다." />
+              </ActionForm>
+            </DialogButton>
+            </div>
           </Section>
         </div>
       </div>
