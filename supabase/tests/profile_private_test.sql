@@ -1,7 +1,7 @@
 -- 로그인 정보(이름·학번·전화번호) 저장·열람 권한 테스트
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(10);
+select plan(13);
 
 -- E: 회장단 / D: 국장 / S1, S2: 소속 없는 학생
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -37,9 +37,12 @@ select is(
 select is(
   (select display_name from public.profiles where id = 'b4400000-0000-0000-0000-000000000001'),
   '가짜학생', '입력한 이름이 / 화면에 보이는 이름으로 / 쓰인다');
-select lives_ok(
+select throws_ok(
   $$ select public.save_my_private_info('가짜학생', '2026000009', '01099998888', '2026-12-04') $$,
-  '본인은 / 자기 정보를 / 고칠 수 있다');
+  '42501', '학번·전화번호는 처음 입력한 뒤에는 바꿀 수 없습니다. 회장단에 요청해 주세요.', '본인은 / 처음 넣은 학번·전화번호를 / 바꿀 수 없다');
+select lives_ok(
+  $$ select public.save_my_private_info('가짜 새이름', '2026000001', '010-1234-5678', '2026-12-05') $$,
+  '같은 학번·전화번호로는 / 이름과 동의를 / 다시 저장할 수 있다');
 
 set local request.jwt.claims = '{"sub":"b4400000-0000-0000-0000-000000000002","role":"authenticated"}';
 select is((select count(*)::int from public.profile_private), 0, '다른 학생의 / 학번·전화번호는 / 보이지 않는다');
@@ -50,8 +53,14 @@ select throws_ok(
 
 set local request.jwt.claims = '{"sub":"d4400000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select count(*)::int from public.profile_private), 0, '국장도 / 학생의 학번·전화번호를 / 볼 수 없다');
+select throws_ok(
+  $$ select public.set_member_private_info('b4400000-0000-0000-0000-000000000001', '2026000009', '01099998888') $$,
+  '42501', '지금 기수 회장단만 학번·전화번호를 고칠 수 있습니다.', '국장은 / 학번·전화번호를 / 고칠 수 없다');
 
 set local request.jwt.claims = '{"sub":"e4400000-0000-0000-0000-000000000001","role":"authenticated"}';
+select lives_ok(
+  $$ select public.set_member_private_info('b4400000-0000-0000-0000-000000000001', '2026000009', '01099998888') $$,
+  '회장단은 / 학번·전화번호를 / 고친다');
 select is((select phone from public.profile_private where user_id = 'b4400000-0000-0000-0000-000000000001'),
   '010-9999-8888', '회장단은 / 학생의 연락처를 / 볼 수 있다');
 

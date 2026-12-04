@@ -60,9 +60,10 @@ async function MembersContent({
           .not("activated_user_id", "is", null)
       : null,
     // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
-    isExecutive ? supabase.from("profile_private").select("user_id, phone") : null,
+    isExecutive ? supabase.from("profile_private").select("user_id, student_no, phone") : null,
   ]);
   const phoneOf = new Map((privateInfo?.data ?? []).map((p) => [p.user_id, p.phone]));
+  const privateOf = new Map((privateInfo?.data ?? []).map((p) => [p.user_id, p]));
   const studentNoOf = new Map(
     (studentNos?.data ?? []).map((a) => [a.activated_user_id, a.student_no]),
   );
@@ -241,6 +242,7 @@ async function MembersContent({
                       member={m}
                       departmentName={departmentName}
                       canChangeRole={isExecutive}
+                      privateInfo={isExecutive ? privateOf.get(m.user_id) : undefined}
                       canEnd={isExecutive || (m.role === "MEMBER" && !isMe)}
                       departments={departments
                         .filter(

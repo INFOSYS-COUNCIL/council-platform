@@ -19,6 +19,11 @@ export function PrivateInfoForm({
 }) {
   const [state, action, pending] = useActionState(savePrivateInfo, initialActionState);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  // 학번·전화번호는 한 번 저장하면 본인이 바꿀 수 없다(회장단만 고친다. DB 함수가 막는다)
+  const locked = !!initial.studentNo;
+  const lockHint = locked
+    ? "처음 입력한 뒤에는 바꿀 수 없습니다. 바꿔야 하면 회장단에 요청해 주세요."
+    : "저장한 뒤에는 직접 바꿀 수 없으니(회장단만 수정) 정확히 입력해 주세요.";
   return (
     // <form action>은 제출 뒤 입력을 비우므로 직접 제출한다(실패해도 입력이 남게)
     <form
@@ -39,7 +44,9 @@ export function PrivateInfoForm({
         pattern="[0-9]{10}"
         maxLength={10}
         autoComplete="off"
-        hint="숫자 10자리"
+        hint={locked ? lockHint : `숫자 10자리. ${lockHint}`}
+        readOnly={locked}
+        className={locked ? "bg-zinc-100 dark:bg-zinc-800" : ""}
         defaultValue={initial.studentNo}
         error={errors?.student_no}
       />
@@ -51,6 +58,9 @@ export function PrivateInfoForm({
         inputMode="tel"
         autoComplete="tel-national"
         placeholder="010-0000-0000"
+        hint={locked ? lockHint : undefined}
+        readOnly={locked}
+        className={locked ? "bg-zinc-100 dark:bg-zinc-800" : ""}
         defaultValue={initial.phone}
         error={errors?.phone}
       />
