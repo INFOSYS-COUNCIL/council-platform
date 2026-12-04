@@ -284,17 +284,18 @@ export default function Home() {
           className="flex min-h-svh items-center px-5 py-16 sm:px-8"
         >
           <div className="mx-auto w-full max-w-5xl space-y-9">
-            <div className="space-y-2 text-center">
-              <p className="text-sm font-semibold text-accent">
-                함께하는 사람들
-              </p>
-              <h2
-                id="org-title"
-                className="text-3xl font-semibold tracking-tight"
-              >
-                조직도
-              </h2>
-            </div>
+            <Suspense
+              fallback={
+                <h2
+                  id="org-title"
+                  className="text-center text-3xl font-semibold tracking-tight"
+                >
+                  조직도
+                </h2>
+              }
+            >
+              <OrgTitle />
+            </Suspense>
             <Suspense
               fallback={
                 <p role="status" className="text-center text-sm text-muted">
@@ -334,6 +335,21 @@ async function Hero() {
           ))}
         </p>
       )}
+    </div>
+  );
+}
+// 조직도 제목: "제 N대 정보시스템학과 학생회" / "<학생회 이름> 조직도"
+async function OrgTitle() {
+  const profile = await getCouncilProfile();
+  return (
+    <div className="space-y-2 text-center">
+      <p className="text-sm font-semibold text-accent">
+        {profile.generation ? `제 ${profile.generation}대 ` : ""}정보시스템학과
+        학생회
+      </p>
+      <h2 id="org-title" className="text-3xl font-semibold tracking-tight">
+        {profile.name} 조직도
+      </h2>
     </div>
   );
 }
