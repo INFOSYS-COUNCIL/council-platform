@@ -20,31 +20,31 @@ export const ADMIN_ROUTES = {
   settings: {
     href: "/admin/settings",
     label: "학생회 설정",
-    group: "조직·기수 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   departments: {
     href: "/admin/departments",
     label: "부서",
-    group: "조직·기수 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   positions: {
     href: "/admin/positions",
     label: "직책",
-    group: "조직·기수 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   term: {
     href: "/admin/term",
     label: "기수 관리",
-    group: "조직·기수 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   contacts: {
     href: "/admin/contacts",
     label: "학생회 연락망",
-    group: "조직·기수 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   links: {

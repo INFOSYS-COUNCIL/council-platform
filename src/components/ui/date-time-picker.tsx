@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { formatDate, todayInSeoul } from "@/lib/dates";
 import { addMonths, monthGrid } from "@/lib/schedules/week";
 
-// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시간이 필요하면 30분 단위 시각을 누르거나 직접 적는다.
+// 사이트 디자인에 맞춘 달력 입력칸. 날짜를 누르고, 시간이 필요하면 오전·오후, 시, 분을 차례로 누른다.
 // 폼에는 기본 입력칸과 같은 값을 보낸다:
 //   withTime(기본) → "YYYY-MM-DDTHH:mm"(한국 시간, datetime-local과 같음)
 //   withTime={false} → "YYYY-MM-DD"(date와 같음)
@@ -12,10 +12,10 @@ import { addMonths, monthGrid } from "@/lib/schedules/week";
 // value·onChange를 주면 부모가 값을 쥔다(시작·종료를 함께 맞출 때). 안 주면 스스로 값을 쥔다.
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-const TIMES = Array.from({ length: 36 }, (_, i) => {
-  const minutes = 6 * 60 + i * 30; // 06:00 ~ 23:30
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-});
+const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const MINUTES = Array.from({ length: 60 }, (_, i) => i);
+const hhmm = (h: number, m: number) =>
+  `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 const CELL =
   "grid h-9 place-items-center rounded-md text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30";
 const SELECTED =
@@ -67,7 +67,17 @@ export function DateTimePicker({
   const [year, monthNo] = month.split("-").map(Number);
   const minDate = min?.slice(0, 10) ?? "";
   const minTime = date && date === minDate ? (min?.slice(11, 16) ?? "") : "";
-  const times = TIMES.includes(time) || !time ? TIMES : [...TIMES, time].sort();
+  const [hour, minute] = (time || "10:00").split(":").map(Number);
+  const timeRef = useRef<HTMLDivElement>(null);
+  // 열 때 고른 시·분이 보이도록 각 열을 굴린다
+  useEffect(() => {
+    if (!open) return;
+    timeRef.current
+      ?.querySelectorAll<HTMLElement>('[aria-pressed="true"]')
+      .forEach((el) => {
+        el.parentElement!.scrollTop = el.offsetTop - 64;
+      });
+  }, [open]);
   const today = todayInSeoul();
 
   const pickDate = (day: string) => {
@@ -80,7 +90,7 @@ export function DateTimePicker({
     const sameDayMin = day === minDate ? (min?.slice(11, 16) ?? "") : "";
     let t = time || "10:00";
     if (sameDayMin && t < sameDayMin)
-      t = TIMES.find((x) => x >= sameDayMin) ?? sameDayMin;
+      t = sameDayMin;
     setValue(`${day}T${t}`);
   };
 
@@ -222,35 +232,43 @@ export function DateTimePicker({
                   </span>
                 )}
               </p>
-              {/* 30분 단위 밖의 시각(예: 오후 4:45)은 직접 적는다 */}
-              <label className="mb-2 flex items-center gap-2 text-sm">
-                <span className="shrink-0 text-zinc-600 dark:text-zinc-400">직접 입력</span>
-                <input
-                  type="time"
-                  value={time}
-                  min={minTime || undefined}
-                  disabled={!date}
-                  onChange={(e) => e.target.value && setValue(`${date}T${e.target.value}`)}
-                  className="min-h-10 rounded-md border border-zinc-300 bg-surface px-2 tabular-nums disabled:opacity-50 dark:border-zinc-700"
-                />
-              </label>
-              <div
-                role="group"
-                aria-label="시각"
-                className="grid max-h-44 grid-cols-3 gap-1 overflow-y-auto sm:grid-cols-4"
-              >
-                {times.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    disabled={!date || (Boolean(minTime) && t < minTime)}
-                    aria-pressed={t === time}
-                    onClick={() => setValue(`${date}T${t}`)}
-                    className={`${CELL} ${t === time ? SELECTED : "border border-zinc-200 hover:bg-coral-50 dark:border-zinc-800 dark:hover:bg-zinc-800"}`}
-                  >
-                    {timeLabelKo(t)}
-                  </button>
+              <div ref={timeRef} className="grid grid-cols-[4.5rem_1fr_1fr] gap-2">
+                {[
+                  { label: "오전·오후", items: [0, 12], text: (v: number) => (v ? "오후" : "오전"), pick: (v: number) => (hour % 12) + v, on: (v: number) => (hour >= 12 ? 12 : 0) === v },
+                  { label: "시", items: HOURS, text: (v: number) => `${v}시`, pick: (v: number) => (v % 12) + (hour >= 12 ? 12 : 0), on: (v: number) => (hour % 12 || 12) === v },
+                ].map((col) => (
+                  <div key={col.label} role="group" aria-label={col.label} className="relative grid max-h-44 content-start gap-1 overflow-y-auto">
+                    {col.items.map((v) => {
+                      const h = col.pick(v);
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          disabled={!date || (Boolean(minTime) && hhmm(h, minute) < minTime)}
+                          aria-pressed={Boolean(time) && col.on(v)}
+                          onClick={() => setValue(`${date}T${hhmm(h, minute)}`)}
+                          className={`${CELL} ${time && col.on(v) ? SELECTED : "hover:bg-coral-50 dark:hover:bg-zinc-800"}`}
+                        >
+                          {col.text(v)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 ))}
+                <div role="group" aria-label="분" className="relative grid max-h-44 content-start gap-1 overflow-y-auto">
+                  {MINUTES.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      disabled={!date || (Boolean(minTime) && hhmm(hour, m) < minTime)}
+                      aria-pressed={Boolean(time) && m === minute}
+                      onClick={() => setValue(`${date}T${hhmm(hour, m)}`)}
+                      className={`${CELL} tabular-nums ${time && m === minute ? SELECTED : "hover:bg-coral-50 dark:hover:bg-zinc-800"}`}
+                    >
+                      {String(m).padStart(2, "0")}분
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
