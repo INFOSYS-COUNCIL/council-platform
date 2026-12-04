@@ -123,8 +123,9 @@
 |---|---|
 | 오래 유지하는 브랜치 | **`main`과 `dev` 두 개.** `main`은 Vercel 운영 배포, `dev`는 개발한 기능이 모이는 곳이다. |
 | 작업 브랜치 | **Issue 하나에 브랜치 하나.** 항상 최신 `dev`에서 만들고, PR base도 `dev`다. |
-| 이름 | `<종류>/<이슈번호>` (설명은 붙이지 않는다) |
-| 예시 | `feat/12` · `fix/18` · `test/7` |
+| Issue 키 | Issue 제목 앞에 `[INF-101]`처럼 붙인다. **101부터 하나씩** 늘린다. 새 Issue는 가장 큰 번호 + 1 |
+| 이름 | `<종류>/INF-<번호>` (설명은 붙이지 않는다) |
+| 예시 | `feat/INF-101` · `fix/INF-102` · `test/INF-103` |
 | 만드는 법 | Issue 화면 → **Development → Create a branch** (Issue와 자동 연결) |
 | 수명 | 최대 1주. Merge되면 삭제된다. |
 | 금지 | `main`·`dev`에 직접 push (브랜치 보호로 막혀 있다). `dev`가 아닌 브랜치에서 `main`으로 PR (CI가 막는다) |
@@ -132,7 +133,7 @@
 **흐름:**
 
 ```text
-feat/12 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, 담당자 승인)──▶ main ──▶ Vercel 운영 배포
+feat/INF-101 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, 담당자 승인)──▶ main ──▶ Vercel 운영 배포
 ```
 
 - 기능 PR은 담당자가 승인하면 `dev`에 Squash merge된다.
@@ -142,16 +143,16 @@ feat/12 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, �
 ### 2.2 커밋 메시지
 
 ```
-<종류>(<영역>): <무엇을 했는지, 한국어> (#이슈번호)
+<종류>(<영역>): <무엇을 했는지, 한국어> (INF-번호)
 ```
 
 | 종류 | 언제 | 예시 |
 |---|---|---|
-| `feat` | 새 기능 | `feat(tasks): 업무 목록 화면 추가 (#12)` |
-| `fix` | 버그 수정 | `fix(auth): 로그인 오류 문구 수정 (#18)` |
-| `test` | 테스트 | `test(db): 직책 중복 거부 테스트 추가 (#7)` |
-| `docs` | 문서 | `docs: README 설치 안내 보강 (#20)` |
-| `refactor` | 동작은 같고 코드 정리 | `refactor(tasks): 목록 필터 함수 분리 (#12)` |
+| `feat` | 새 기능 | `feat(tasks): 업무 목록 화면 추가 (INF-101)` |
+| `fix` | 버그 수정 | `fix(auth): 로그인 오류 문구 수정 (INF-102)` |
+| `test` | 테스트 | `test(db): 직책 중복 거부 테스트 추가 (INF-103)` |
+| `docs` | 문서 | `docs: README 설치 안내 보강 (INF-104)` |
+| `refactor` | 동작은 같고 코드 정리 | `refactor(tasks): 목록 필터 함수 분리 (INF-101)` |
 | `chore` | 설정·패키지 | `chore: Vitest 설정 추가` |
 
 **영역**은 기능 이름이다: `tasks`, `events`, `meetings`, `suggestions`, `auth`, `db`, `ui`, `ci`.
@@ -162,8 +163,8 @@ feat/12 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, �
 
 | 규칙 | 내용 |
 |---|---|
-| 제목 | 커밋 메시지 형식과 같다. 예: `feat(tasks): 업무 목록 화면 추가 (#12)` |
-| 본문 첫 줄 | `Closes #12` → Merge되면 Issue가 자동으로 닫힌다 |
+| 제목 | 커밋 메시지 형식과 같다. 예: `feat(tasks): 업무 목록 화면 추가 (INF-101)` |
+| 본문 첫 줄 | `Closes #12`(GitHub Issue 번호) → Merge되면 Issue가 자동으로 닫힌다 |
 | 본문 | PR 템플릿(7.2절)을 채운다 |
 | 올리기 전 | `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` 통과 |
 | 작업 중 공유 | 끝나기 전이라도 **Draft PR**로 올려 두면 진행 상황을 보여 줄 수 있다 |
@@ -181,14 +182,14 @@ git pull
 
 # 2. 브랜치로 이동 (Issue 화면에서 만들었다면)
 git fetch origin
-git switch feat/12
+git switch feat/INF-101
 
 # 3. 작업 후 저장
 git add <바꾼 파일>
-git commit -m "feat(tasks): 업무 목록 화면 추가 (#12)"
+git commit -m "feat(tasks): 업무 목록 화면 추가 (INF-101)"
 
 # 4. GitHub에 올리기
-git push -u origin feat/12   # 처음 한 번, 이후엔 git push
+git push -u origin feat/INF-101   # 처음 한 번, 이후엔 git push
 ```
 
 Fork 앱을 쓰면 같은 일을 버튼으로 한다. Fork에서는 왼쪽 브랜치 목록 → 더블클릭으로 이동 → 아래 커밋 창에 메시지 입력 → **Commit** → 위 **Push** 순서다.
@@ -493,14 +494,14 @@ main ──●──────────────────────
 dev  ──●────────●────────●────────●──  (개발 통합)
         \                 ↑ Merge
          ●──●──●──────────┘
-         feat/12  (내 작업)
+         feat/INF-101  (내 작업)
 ```
 
-**만드는 법 (추천):** Issue → 오른쪽 **Development** → **Create a branch** → Branch source를 `dev`로 바꾸고, 이름을 `feat/12`처럼 `<종류>/<이슈번호>`로 고친다 → **Create branch** → 화면에 나오는 명령 실행
+**만드는 법 (추천):** Issue → 오른쪽 **Development** → **Create a branch** → Branch source를 `dev`로 바꾸고, 이름을 `feat/INF-101`처럼 `<종류>/INF-<번호>`로 고친다 → **Create branch** → 화면에 나오는 명령 실행
 
 ```bash
 git fetch origin
-git switch feat/12
+git switch feat/INF-101
 ```
 
 **지금 어느 브랜치인지 확인:** `git status`의 첫 줄, Fork 앱 왼쪽 위, 또는 Starship 프롬프트에 표시된다.
@@ -517,7 +518,7 @@ git switch feat/12
 ```bash
 git status                 # 무엇이 바뀌었는지 보기
 git add src/app/tasks/     # 저장할 파일 고르기
-git commit -m "feat(tasks): 업무 목록 화면 추가 (#12)"
+git commit -m "feat(tasks): 업무 목록 화면 추가 (INF-101)"
 git push                   # 첫 push는 git push -u origin <브랜치>
 ```
 
@@ -534,7 +535,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 **만드는 법**
 1. push하면 저장소 화면에 노란 띠 **Compare & pull request**가 뜬다 → 클릭
 2. base: `dev` ← compare: `내 브랜치` 확인 (`main`이 기본값이면 `dev`로 바꾼다)
-3. 제목: `feat(tasks): 업무 목록 화면 추가 (#12)`
+3. 제목: `feat(tasks): 업무 목록 화면 추가 (INF-101)`
 4. 본문: 템플릿 채우기, 첫 줄 `Closes #12`
 5. 오른쪽 Reviewers에 1단계 리뷰어 지정, Labels 지정
 6. 아직 작업 중이면 **Create draft pull request**, 다 됐으면 **Create pull request**
@@ -586,7 +587,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 **충돌 표시의 모양**
 
 ```text
-<<<<<<< feat/12   ← 내 변경
+<<<<<<< feat/INF-101   ← 내 변경
 <h1>업무 목록</h1>
 =======
 <h1>내 업무</h1>
@@ -596,7 +597,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 **해결하는 법**
 1. 내 컴퓨터에서:
    ```bash
-   git switch feat/12
+   git switch feat/INF-101
    git pull origin dev
    ```
 2. 충돌 난 파일을 VS Code로 연다. 위에 **Accept Current / Accept Incoming / Accept Both** 버튼이 보인다.
@@ -642,7 +643,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 
 | 상황 | 해결 |
 |---|---|
-| `dev`·`main`에서 작업하고 커밋까지 했다 | push하기 전이면 `git switch -c feat/12` → 지금 변경이 새 브랜치로 옮겨진다. 리드에게 알린다 |
+| `dev`·`main`에서 작업하고 커밋까지 했다 | push하기 전이면 `git switch -c feat/INF-101` → 지금 변경이 새 브랜치로 옮겨진다. 리드에게 알린다 |
 | push가 거절됐다 (`rejected`) | `git pull` 후 다시 `git push` |
 | `main`·`dev`에 push하려다 막혔다 | 정상이다. 브랜치를 만들어 PR로 올린다 |
 | 커밋 메시지를 잘못 썼다 | 괜찮다. Squash merge할 때 PR 제목이 쓰인다. PR 제목만 맞게 고친다 |
@@ -731,7 +732,7 @@ Closes #
 | 지금 상태 보기 | `git status` |
 | 최신 dev 받기 | `git switch dev` → `git pull` |
 | Issue에서 만든 브랜치로 이동 | `git fetch origin` → `git switch <브랜치>` |
-| 새 브랜치 만들기 | `git switch -c feat/12` |
+| 새 브랜치 만들기 | `git switch -c feat/INF-101` |
 | 바뀐 내용 보기 | `git diff` |
 | 저장 | `git add <파일>` → `git commit -m "..."` |
 | 올리기 | `git push` (처음: `git push -u origin <브랜치>`) |

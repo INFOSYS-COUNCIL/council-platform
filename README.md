@@ -115,11 +115,11 @@ npx supabase test db
 ## 8. 브랜치와 배포 흐름
 
 ```text
-feat/12 ──PR(Squash)──▶ dev ──PR(담당자 승인, Merge commit)──▶ main ──▶ Vercel 운영 배포
+feat/INF-101 ──PR(Squash)──▶ dev ──PR(담당자 승인, Merge commit)──▶ main ──▶ Vercel 운영 배포
    (dev에서 만든다)                (개발 통합, Preview)                    (운영)
 ```
 
-1. **개발은 `dev`에서 시작합니다.** `git switch dev` → `git pull` → `git switch -c feat/12`(Issue 번호만 붙인다. `fix/`, `docs/`도 같음)
+1. **개발은 `dev`에서 시작합니다.** `git switch dev` → `git pull` → `git switch -c feat/INF-101`(Issue 키만 붙인다. `fix/`, `docs/`도 같음)
 2. 기능 PR의 base는 **`dev`**입니다. CI(`app`·`db`)와 담당자 승인을 받으면 **Squash and merge**로 `dev`에 합칩니다.
 3. 운영 반영은 **`dev` → `main` PR**로만 합니다. 담당자가 승인하면 **Create a merge commit**으로 합치고, `main`에 들어가면 Vercel이 운영에 배포합니다. `main`에 다른 브랜치 PR을 올리면 CI가 막습니다.
 4. `main`·`dev` 모두 직접 push·force push 금지입니다(브랜치 보호).
