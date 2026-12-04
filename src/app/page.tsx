@@ -3,8 +3,17 @@ import { Suspense, type CSSProperties } from "react";
 import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { OrgChart } from "@/components/org/org-chart";
 import { SectionPager } from "@/components/section-pager";
-import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
-import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
+import { StudentNav } from "./(member)/student-nav";
+import {
+  FOCUS_RING,
+  LinkButton,
+  SecondaryLinkButton,
+} from "@/components/ui/link-button";
+import {
+  getActiveMembership,
+  getCurrentUserId,
+  getRealMembership,
+} from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
 import { getCouncilProfile } from "@/lib/site";
 
@@ -164,139 +173,144 @@ function Bubble({
 
 export default function Home() {
   return (
-    <SectionPager className="h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
-      <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          {BUBBLES.map((bubble, index) => (
-            <Bubble key={index} {...bubble} />
-          ))}
-        </div>
-        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-end px-5 py-5 sm:px-8">
-          <nav
-            aria-label="계정 이동"
-            className="flex items-center gap-1 text-sm"
+    <>
+      <StudentNav loggedIn={false} autoHide />
+      <SectionPager className="h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
+        <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <Suspense fallback={<span className="h-11 w-20" />}>
-              <RequirePrivateInfo />
-              <AccountButton />
-            </Suspense>
-          </nav>
-        </header>
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-5 py-6 sm:px-8 md:grid-cols-[1.1fr_1fr]">
-          <div className="space-y-7">
-            <Suspense
-              fallback={
-                <h1 className="text-5xl font-semibold tracking-tight">
-                  학생회
-                </h1>
-              }
+            {BUBBLES.map((bubble, index) => (
+              <Bubble key={index} {...bubble} />
+            ))}
+          </div>
+          <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-end px-5 py-5 sm:px-8">
+            <nav
+              aria-label="계정 이동"
+              className="flex items-center gap-1 text-sm"
             >
-              <Hero />
-            </Suspense>
-            <p className="max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              학과 생활의 의견을 나누고, 학생회의 처리 과정과 활동을 한곳에서
-              확인하세요.
-            </p>
+              <Suspense fallback={<span className="h-11 w-20" />}>
+                <RequirePrivateInfo />
+                <AccountButton />
+              </Suspense>
+            </nav>
+          </header>
+          <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-5 py-6 sm:px-8 md:grid-cols-[1.1fr_1fr]">
+            <div className="space-y-7">
+              <Suspense
+                fallback={
+                  <h1 className="text-5xl font-semibold tracking-tight">
+                    학생회
+                  </h1>
+                }
+              >
+                <Hero />
+              </Suspense>
+              <p className="max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+                학과 생활의 의견을 나누고, 학생회의 처리 과정과 활동을 한곳에서
+                확인하세요.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <LinkButton href="/suggestions/new">건의하기</LinkButton>
+                <SecondaryLinkButton href="/photos">
+                  갤러리 보기
+                </SecondaryLinkButton>
+              </div>
+              <Link
+                href="/suggestions/public"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
+              >
+                모두의 건의 확인하기 →
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section
+          id="suggest"
+          aria-labelledby="suggest-title"
+          className="flex min-h-svh items-center bg-surface px-5 py-16 sm:px-8"
+        >
+          <div className="mx-auto w-full max-w-6xl space-y-10">
+            <div className="max-w-2xl space-y-4">
+              <p className="text-sm font-semibold text-accent">
+                건의하기 이용 안내
+              </p>
+              <h2
+                id="suggest-title"
+                className="text-3xl font-semibold tracking-tight sm:text-4xl"
+              >
+                학과 생활에 필요한 변화를 제안하세요.
+              </h2>
+              <p className="text-sm leading-relaxed text-muted">
+                작성자 이름은 회장·부회장만 볼 수 있습니다. 다른 학생에게는
+                공개되지 않습니다.
+              </p>
+            </div>
+            <ol className="grid gap-5 md:grid-cols-3">
+              {[
+                [
+                  "학교 계정으로 로그인",
+                  "@hanyang.ac.kr Google 계정으로 시작하세요.",
+                ],
+                [
+                  "의견 남기기",
+                  "학과 생활에서 불편한 점이나 바라는 점을 남겨주세요.",
+                ],
+                [
+                  "처리 상태와 답변 확인",
+                  "접수부터 답변 완료까지 내 건의에서 확인할 수 있어요.",
+                ],
+              ].map(([title, description], i) => (
+                <li key={title} className="workspace-panel space-y-4 p-6">
+                  <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-sm font-semibold text-accent">
+                    0{i + 1}
+                  </span>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-muted">
+                    {description}
+                  </p>
+                </li>
+              ))}
+            </ol>
             <div className="flex flex-wrap gap-3">
-              <LinkButton href="/suggestions/new">건의하기</LinkButton>
-              <SecondaryLinkButton href="/photos">
-                갤러리 보기
+              <LinkButton href="/suggestions/new">지금 건의하기</LinkButton>
+              <SecondaryLinkButton href="/suggestions">
+                내 건의 보기
               </SecondaryLinkButton>
             </div>
-            <Link
-              href="/suggestions/public"
-              className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
-            >
-              모두의 건의 확인하기 →
-            </Link>
           </div>
-        </div>
-      </section>
-      <section
-        id="suggest"
-        aria-labelledby="suggest-title"
-        className="flex min-h-svh items-center bg-surface px-5 py-16 sm:px-8"
-      >
-        <div className="mx-auto w-full max-w-6xl space-y-10">
-          <div className="max-w-2xl space-y-4">
-            <p className="text-sm font-semibold text-accent">
-              건의하기 이용 안내
-            </p>
-            <h2
-              id="suggest-title"
-              className="text-3xl font-semibold tracking-tight sm:text-4xl"
-            >
-              학과 생활에 필요한 변화를 제안하세요.
-            </h2>
-            <p className="text-sm leading-relaxed text-muted">
-              작성자 이름은 회장·부회장만 볼 수 있습니다. 다른 학생에게는
-              공개되지 않습니다.
-            </p>
-          </div>
-          <ol className="grid gap-5 md:grid-cols-3">
-            {[
-              [
-                "학교 계정으로 로그인",
-                "@hanyang.ac.kr Google 계정으로 시작하세요.",
-              ],
-              [
-                "의견 남기기",
-                "학과 생활에서 불편한 점이나 바라는 점을 남겨주세요.",
-              ],
-              [
-                "처리 상태와 답변 확인",
-                "접수부터 답변 완료까지 내 건의에서 확인할 수 있어요.",
-              ],
-            ].map(([title, description], i) => (
-              <li key={title} className="workspace-panel space-y-4 p-6">
-                <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-sm font-semibold text-accent">
-                  0{i + 1}
-                </span>
-                <h3 className="font-semibold">{title}</h3>
-                <p className="text-sm leading-relaxed text-muted">
-                  {description}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap gap-3">
-            <LinkButton href="/suggestions/new">지금 건의하기</LinkButton>
-            <SecondaryLinkButton href="/suggestions">
-              내 건의 보기
-            </SecondaryLinkButton>
-          </div>
-        </div>
-      </section>
-      <section
-        id="org"
-        aria-labelledby="org-title"
-        className="flex min-h-svh items-center px-5 py-16 sm:px-8"
-      >
-        <div className="mx-auto w-full max-w-5xl space-y-9">
-          <div className="space-y-2 text-center">
-            <p className="text-sm font-semibold text-accent">함께하는 사람들</p>
-            <h2
-              id="org-title"
-              className="text-3xl font-semibold tracking-tight"
-            >
-              조직도
-            </h2>
-          </div>
-          <Suspense
-            fallback={
-              <p role="status" className="text-center text-sm text-muted">
-                불러오는 중…
+        </section>
+        <section
+          id="org"
+          aria-labelledby="org-title"
+          className="flex min-h-svh items-center px-5 py-16 sm:px-8"
+        >
+          <div className="mx-auto w-full max-w-5xl space-y-9">
+            <div className="space-y-2 text-center">
+              <p className="text-sm font-semibold text-accent">
+                함께하는 사람들
               </p>
-            }
-          >
-            <PublicOrg />
-          </Suspense>
-        </div>
-      </section>
-    </SectionPager>
+              <h2
+                id="org-title"
+                className="text-3xl font-semibold tracking-tight"
+              >
+                조직도
+              </h2>
+            </div>
+            <Suspense
+              fallback={
+                <p role="status" className="text-center text-sm text-muted">
+                  불러오는 중…
+                </p>
+              }
+            >
+              <PublicOrg />
+            </Suspense>
+          </div>
+        </section>
+      </SectionPager>
+    </>
   );
 }
 async function Hero() {
@@ -342,7 +356,10 @@ async function AccountButton() {
   // 학생회 구성원(회장단이 등록한 사람)에게만 학생회 페이지 버튼. 학생 페이지에 와 있어도 같다(화면 틀이 바뀌어 새로 불러온다)
   if (userId && (membership || (await getRealMembership()))) {
     return (
-      <a href="/student-view?off" className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}>
+      <a
+        href="/student-view?off"
+        className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}
+      >
         학생회 페이지
       </a>
     );

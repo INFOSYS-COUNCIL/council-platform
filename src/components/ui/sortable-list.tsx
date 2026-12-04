@@ -32,7 +32,11 @@ export function SortableList({
     setPrevKey(key);
     setOrder(ids);
   }
-  const [drag, setDrag] = useState<string | null>(null);
+  // 끄는 중: 잡은 줄은 포인터를 따라가고(dy), 사이의 줄은 한 칸씩 비켜선다(to = 놓일 자리)
+  const [drag, setDrag] = useState<{ id: string; from: number; to: number; dy: number; span: number; dropping: boolean } | null>(null);
+  const start = useRef<{ y: number; tops: number[]; bottoms: number[]; centers: number[] } | null>(null);
+  // 놓은 직후 한 번은 애니메이션 없이 새 순서로 그린다(제자리 점프 방지)
+  const [settling, setSettling] = useState(false);
   const [error, setError] = useState("");
   const [, startTransition] = useTransition();
   const listRef = useRef<HTMLOListElement>(null);
@@ -55,6 +59,32 @@ export function SortableList({
     });
   };
 
+  const rows = () => [...(listRef.current?.children ?? [])] as HTMLElement[];
+  // 잡은 줄 높이(+줄 사이 간격)만큼 사이 줄을 민다
+  const shiftOf = (i: number) => {
+    if (!drag || i === drag.from) return 0;
+    const { span } = drag;
+    if (drag.from < drag.to && i > drag.from && i <= drag.to) return -span;
+    if (drag.to < drag.from && i >= drag.to && i < drag.from) return span;
+    return 0;
+  };
+  const drop = () => {
+    const st = start.current;
+    if (!drag || !st || drag.dropping) return;
+    const { id, from, to } = drag;
+    // 잡은 줄이 제 자리로 미끄러져 들어간 뒤 순서를 바꾼다
+    const target = to > from ? st.bottoms[to] - st.bottoms[from] : st.tops[to] - st.tops[from];
+    setDrag({ ...drag, dy: target, dropping: true });
+    setTimeout(() => {
+      const next = moved(id, to);
+      setSettling(true);
+      setDrag(null);
+      setOrder(next);
+      requestAnimationFrame(() => setSettling(false));
+      save(next);
+    }, 180);
+  };
+
   return (
     <div>
       <ol ref={listRef} className={className}>
@@ -63,7 +93,11 @@ export function SortableList({
           return (
             <li
               key={id}
-              className={`flex gap-2 ${itemClassName} ${drag === id ? "relative z-10 rounded-lg bg-coral-50 shadow-md dark:bg-zinc-800" : ""}`}
+              style={{
+                transform: `translateY(${drag?.id === id ? drag.dy : shiftOf(i)}px)${drag?.id === id && !drag.dropping ? " scale(1.01)" : ""}`,
+                transition: settling || (drag?.id === id && !drag.dropping) ? "none" : "transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms",
+              }}
+              className={`flex gap-2 ${itemClassName} ${drag?.id === id ? "relative z-10 rounded-lg bg-surface shadow-lg ring-1 ring-zinc-200 dark:ring-zinc-700" : ""}`}
             >
               {!disabled && (
                 <button
@@ -72,31 +106,31 @@ export function SortableList({
                   aria-label={`${item.label} 순서 바꾸기 (위아래 화살표 키)`}
                   className="grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing dark:text-zinc-400 dark:hover:bg-zinc-800"
                   onPointerDown={(e) => {
+                    if (drag) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
-                    setDrag(id);
+                    const rects = rows().map((r) => r.getBoundingClientRect());
+                    start.current = {
+                      y: e.clientY,
+                      tops: rects.map((r) => r.top),
+                      bottoms: rects.map((r) => r.bottom),
+                      centers: rects.map((r) => r.top + r.height / 2),
+                    };
+                    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 0;
+                    setDrag({ id, from: i, to: i, dy: 0, span: rects[i].height + gap, dropping: false });
                   }}
                   onPointerMove={(e) => {
-                    if (drag !== id || !listRef.current) return;
-                    // 포인터가 어느 줄의 가운데보다 위에 있는지로 놓을 자리를 정한다
-                    const rows = [...listRef.current.children] as HTMLElement[];
-                    const from = shown.indexOf(id);
-                    let to = rows.findIndex((row) => {
-                      const r = row.getBoundingClientRect();
-                      return e.clientY < r.top + r.height / 2;
-                    });
-                    if (to === -1) to = rows.length - 1;
-                    else if (to > from) to -= 1;
-                    if (to !== from) setOrder(moved(id, to));
+                    const st = start.current;
+                    if (drag?.id !== id || drag.dropping || !st) return;
+                    const dy = e.clientY - st.y;
+                    // 잡은 줄 가운데가 다른 줄 가운데를 지나면 그 자리로
+                    const center = st.centers[drag.from] + dy;
+                    const to = st.centers.filter((c, j) => j !== drag.from && c < center).length;
+                    setDrag({ ...drag, dy, to });
                   }}
                   onPointerUp={() => {
-                    if (drag !== id) return;
-                    setDrag(null);
-                    save(shown);
+                    if (drag?.id === id) drop();
                   }}
-                  onPointerCancel={() => {
-                    setDrag(null);
-                    setOrder(ids);
-                  }}
+                  onPointerCancel={() => setDrag(null)}
                   onKeyDown={(e) => {
                     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
                     e.preventDefault();

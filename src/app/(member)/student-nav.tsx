@@ -16,24 +16,50 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
 
 // 학생 화면 위쪽 메뉴: 한 줄. 왼쪽에 메뉴, 오른쪽 끝에 내 계정.
 // studentView: 학생회 구성원이 학생 페이지에 와 있으면 오른쪽에 "학생회 페이지" 버튼을 둔다(회장단이 등록한 사람에게만 보인다).
-export function StudentNav({ loggedIn, studentView = false }: { loggedIn: boolean; studentView?: boolean }) {
+// autoHide(메인 화면): 평소엔 숨었다가 마우스를 화면 맨 위로 올리거나 키보드로 들어오면 내려온다.
+//   마우스가 없는 기기(터치)에서는 숨길 수 없으니 그냥 보인다. 계정 버튼은 메인 화면에 따로 있어 뺀다.
+export function StudentNav({
+  loggedIn,
+  studentView = false,
+  autoHide = false,
+}: {
+  loggedIn: boolean;
+  studentView?: boolean;
+  autoHide?: boolean;
+}) {
   const path = usePathname();
-  const items = [...NAV, loggedIn ? { href: "/me", label: "내 계정", icon: "user" as IconName } : { href: "/login", label: "로그인", icon: "user" as IconName }];
+  const account = loggedIn
+    ? { href: "/me", label: "내 계정", icon: "user" as IconName }
+    : { href: "/login", label: "로그인", icon: "user" as IconName };
+  const items = autoHide ? NAV : [...NAV, account];
   const current = items
-    .filter((item) => path === item.href || (item.href !== "/" && path.startsWith(`${item.href}/`)))
+    .filter(
+      (item) =>
+        path === item.href ||
+        (item.href !== "/" && path.startsWith(`${item.href}/`)),
+    )
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const tab = (href: string) =>
     `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-foreground"}`;
-  return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-surface/95 backdrop-blur-lg dark:border-zinc-800">
-      <nav aria-label="학생 메뉴" className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-7">
+  const header = (
+    <header
+      className={`border-b border-zinc-200 bg-surface/95 backdrop-blur-lg dark:border-zinc-800 ${
+        autoHide
+          ? "transition-transform duration-200 [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:-translate-y-full [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-hover:translate-y-0"
+          : "sticky top-0 z-30"
+      }`}
+    >
+      <nav
+        aria-label="학생 메뉴"
+        className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-7"
+      >
         {items.map((item, i) => (
           <Link
             key={item.href}
             href={item.href}
             prefetch={false}
             aria-current={item.href === current ? "page" : undefined}
-            className={`${tab(item.href)} ${i === items.length - 1 ? "ml-auto" : ""}`}
+            className={`${tab(item.href)} ${!autoHide && i === items.length - 1 ? "ml-auto" : ""}`}
           >
             <Icon name={item.icon} />
             {item.label}
@@ -51,5 +77,12 @@ export function StudentNav({ loggedIn, studentView = false }: { loggedIn: boolea
         )}
       </nav>
     </header>
+  );
+  if (!autoHide) return header;
+  // 화면 맨 위 얇은 띠(h-3)에 마우스가 닿으면 메뉴가 내려오고, 메뉴 위에 있는 동안 계속 보인다
+  return (
+    <div className="group relative z-40 [@media(hover:hover)]:fixed [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-3">
+      {header}
+    </div>
   );
 }
