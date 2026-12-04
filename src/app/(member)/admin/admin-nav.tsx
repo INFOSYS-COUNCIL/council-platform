@@ -6,7 +6,7 @@ import type { AdminRoute } from "@/lib/admin/routes";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-// 관리 메뉴: 첫 줄은 묶음(사용자 관리·조직 설정 등), 둘째 줄은 지금 묶음 안의 세부 화면.
+// 관리 메뉴: 첫 줄은 묶음(사용자 관리·조직 관리 등), 둘째 줄은 지금 묶음 안의 세부 화면.
 export function AdminNav({ routes }: { routes: Pick<AdminRoute, "href" | "label" | "group">[]; }) {
   const pathname = usePathname();
   const groups = [...new Set(routes.map((r) => r.group))];

@@ -133,6 +133,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"council_contacts": {
+                  Row: {
+                    "created_at": string,"created_by": string,"department": string,"email": string,"id": string,"memo": string,"name": string,"phone": string,"position": string,"term_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name": string,"phone"?: string,"position"?: string,"term_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name"?: string,"phone"?: string,"position"?: string,"term_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "council_contacts_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "council_contacts_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dashboard_links": {
                   Row: {
                     "created_at": string,"description": string,"icon_key": string | null,"id": string,"is_active": boolean,"name": string,"sort_order": number,"url": string
