@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
+import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { OrgChart } from "@/components/org/org-chart";
 import { SectionPager } from "@/components/section-pager";
 import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
@@ -179,6 +180,7 @@ export default function Home() {
             className="flex items-center gap-1 text-sm"
           >
             <Suspense fallback={<span className="h-11 w-20" />}>
+              <RequirePrivateInfo />
               <AccountButton />
             </Suspense>
           </nav>
@@ -337,19 +339,17 @@ async function PublicOrg() {
 async function AccountButton() {
   const userId = await getCurrentUserId();
   const membership = userId ? await getActiveMembership() : null;
-  // 회장단이 학생 화면 미리보기 중이면 돌아가는 버튼(화면 틀이 바뀌어 새로 불러온다)
-  if (userId && !membership && (await getRealMembership())) {
+  // 학생회 구성원(회장단이 등록한 사람)에게만 학생회 페이지 버튼. 학생 페이지에 와 있어도 같다(화면 틀이 바뀌어 새로 불러온다)
+  if (userId && (membership || (await getRealMembership()))) {
     return (
       <a href="/student-view?off" className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}>
-        학생회 화면으로 돌아가기
+        학생회 페이지
       </a>
     );
   }
   return (
-    <SecondaryLinkButton
-      href={!userId ? "/login" : membership ? "/dashboard" : "/suggestions"}
-    >
-      {!userId ? "로그인" : membership ? "대시보드" : "내 건의"}
+    <SecondaryLinkButton href={userId ? "/suggestions" : "/login"}>
+      {userId ? "내 건의" : "로그인"}
     </SecondaryLinkButton>
   );
 }

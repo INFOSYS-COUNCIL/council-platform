@@ -2,7 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 매 요청마다 만료된 인증 토큰을 갱신해 쿠키에 다시 써 준다.
-// 화면 접근 제어는 여기서 하지 않는다. 실제 권한은 DB(RLS)와 서버 코드에서 검사한다.
+// 로그인하지 않았으면 로그인 화면과 개인정보처리방침 말고는 모두 로그인 화면으로 보낸다(학생 화면도 로그인해야 본다).
+// 그 밖의 권한은 여기서 보지 않는다. 실제 권한은 DB(RLS)와 서버 코드에서 검사한다.
+const PUBLIC_PATHS = ["/login", "/auth/", "/privacy"];
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -33,7 +36,15 @@ export async function updateSession(request: NextRequest) {
 
   // createServerClient와 이 호출 사이에 다른 코드를 넣지 않는다.
   // getClaims()가 JWT를 검증하면서 필요하면 토큰을 갱신한다.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  const { pathname, search } = request.nextUrl;
+  if (!data?.claims && !PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`))) {
+    const login = request.nextUrl.clone();
+    login.pathname = "/login";
+    login.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(login);
+  }
 
   return response;
 }

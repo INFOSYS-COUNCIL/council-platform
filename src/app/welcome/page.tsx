@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { PrivateInfoForm } from "@/components/account/private-info-form";
+import { CouncilLogo } from "@/components/ui/council-logo";
+import { homePathFor } from "@/lib/auth/home";
+import { getMyPrivateInfo } from "@/lib/auth/private-info";
+import { getRealMembership, requireUser } from "@/lib/auth/session";
+import { getCouncilProfile } from "@/lib/site";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "정보 입력" };
+
+// 처음 로그인(또는 동의 문구가 바뀐 뒤)에 이름·학번·전화번호를 넣고 동의하는 화면.
+// 다 채우기 전에는 학생·학생회 화면 어디로 가도 이리로 온다(각 화면 틀이 검사).
+export default function WelcomePage() {
+  return (
+    <main className="relative isolate flex min-h-screen flex-1 flex-col">
+      <div aria-hidden="true" className="brand-gradient absolute inset-0 -z-10 opacity-10" />
+      <div className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="workspace-panel w-full max-w-md space-y-6 p-6 sm:p-8">
+          <Suspense fallback={<p role="status">불러오는 중…</p>}>
+            <WelcomeContent />
+          </Suspense>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+async function WelcomeContent() {
+  const userId = await requireUser("/welcome");
+  const info = await getMyPrivateInfo();
+  if (info && info !== "missing") redirect(homePathFor(!!(await getRealMembership())));
+  const supabase = await createClient();
+  const [{ data: profile }, { name, logoUrl }] = await Promise.all([
+    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+    getCouncilProfile(),
+  ]);
+  return (
+    <>
+      <div className="space-y-3">
+        <CouncilLogo src={logoUrl} size={44} />
+        <h1 className="text-xl font-semibold tracking-tight">{name}에 오신 것을 환영합니다</h1>
+        <p className="text-sm text-muted">처음 한 번만 이름·학번·전화번호를 입력해 주세요. 나중에 내 계정에서 고칠 수 있습니다.</p>
+      </div>
+      <PrivateInfoForm welcome initial={{ name: profile?.display_name ?? "", studentNo: "", phone: "", consented: false }} />
+    </>
+  );
+}

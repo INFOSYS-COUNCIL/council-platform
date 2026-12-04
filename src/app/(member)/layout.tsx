@@ -5,6 +5,7 @@ import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { isStudentView } from "@/lib/auth/student-view";
 import { getCouncilProfile } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
+import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { Sidebar, type NavGroup, type NavIcon } from "./sidebar";
 import { StudentNav } from "./student-nav";
 
@@ -92,6 +93,7 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
         </p>
       }
     >
+      <RequirePrivateInfo />
       <MemberShell>{children}</MemberShell>
     </Suspense>
   );
@@ -103,7 +105,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
     getCouncilProfile(),
     getCurrentUserId(),
   ]);
-  // 회장단이 "학생 화면 보기"를 켜면 getActiveMembership이 null이라 학생 틀이 나온다. 미리보기 띠만 실제 소속으로 정한다
+  // 학생회 구성원이 "학생 페이지"로 오면 getActiveMembership이 null이라 학생 틀이 나온다. 돌아가는 버튼만 실제 소속으로 정한다
   const studentView = !membership && (await isStudentView((await getRealMembership())?.role));
   if (!membership)
     return (
@@ -178,9 +180,8 @@ async function MemberSidebar({
   if (membership && ADMIN_ROLES.includes(membership.role)) {
     footer.push({ href: "/admin", label: "관리", icon: "settings" });
   }
-  if (membership.role === "EXECUTIVE") {
-    footer.push({ href: "/student-view", label: "학생 화면 보기", icon: "globe", reload: true });
-  }
+  // 학생 페이지와 학생회 페이지는 입구가 다르다. 학생회 구성원은 여기서 학생 페이지로 건너간다
+  footer.push({ href: "/student-view", label: "학생 페이지", icon: "globe", reload: true });
   footer.push({ href: "/me", label: "내 계정", icon: "user" });
 
   return (
