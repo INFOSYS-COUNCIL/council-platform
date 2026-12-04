@@ -31,6 +31,7 @@ export function QuestionList({
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState("");
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -58,12 +59,38 @@ export function QuestionList({
     ...(applicationId ? { applicationId } : {}),
   };
   const iconButton =
-    "inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-zinc-100 hover:text-foreground disabled:opacity-50 dark:hover:bg-zinc-800";
+    "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-zinc-100 hover:text-foreground disabled:opacity-50 dark:hover:bg-zinc-800";
 
   // 한 줄: 질문 글 + 연필·휴지통, 연필을 누르면 그 자리에서 고친다
   const row = (q: Item) => (
-    <div className="flex items-start gap-2 text-sm">
-      {editing === q.id ? (
+    <div className="flex min-h-10 items-center gap-1 text-sm">
+      {deleting === q.id ? (
+        <div
+          role="alert"
+          className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-surface px-3 py-1.5 dark:border-zinc-800"
+        >
+          <span className="min-w-0">
+            이 질문을 지울까요? 기록이 남은 질문은 지울 수 없습니다.
+          </span>
+          <span className="flex gap-1">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(remove, { id: q.id }, () => setDeleting(null))}
+              className="text-action text-action-primary min-h-9 px-3 text-sm font-semibold"
+            >
+              네, 지우기
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeleting(null)}
+              className="text-action text-action-secondary min-h-9 px-3 text-sm"
+            >
+              아니요
+            </button>
+          </span>
+        </div>
+      ) : editing === q.id ? (
         <form
           className="flex min-w-0 flex-1 gap-2"
           onSubmit={(e) => {
@@ -101,7 +128,7 @@ export function QuestionList({
         </form>
       ) : (
         <>
-          <span className="min-w-0 flex-1 break-words pt-2.5 leading-relaxed">
+          <span className="min-w-0 flex-1 break-words py-2 leading-relaxed">
             {q.label}
           </span>
           {editable && (
@@ -111,6 +138,7 @@ export function QuestionList({
                 aria-label={`${q.label} 고치기`}
                 className={iconButton}
                 onClick={() => {
+                  setDeleting(null);
                   setEditing(q.id);
                   setDraft(q.label);
                 }}
@@ -123,12 +151,8 @@ export function QuestionList({
                 disabled={pending}
                 className={iconButton}
                 onClick={() => {
-                  if (
-                    confirm(
-                      "이 질문을 지울까요? 기록이 남은 질문은 지울 수 없습니다.",
-                    )
-                  )
-                    run(remove, { id: q.id });
+                  setEditing(null);
+                  setDeleting(q.id);
                 }}
               >
                 <Icon name="trash" />
@@ -149,18 +173,18 @@ export function QuestionList({
         <SortableList
           numbered
           onReorder={reorderInterviewQuestions}
-          className="space-y-1"
-          itemClassName="items-start"
+          className="space-y-0.5"
+          itemClassName="items-center rounded-lg pr-1 hover:bg-zinc-50 dark:hover:bg-zinc-900"
           items={items.map((q) => ({ id: q.id, label: q.label, node: row(q) }))}
         />
       ) : (
         <ol className="space-y-1">
           {items.map((q, i) => (
-            <li key={q.id} className="flex items-start gap-2 text-sm">
-              <span className="w-5 shrink-0 pt-2.5 text-muted tabular-nums">
+            <li key={q.id} className="flex items-baseline gap-2 py-1.5 text-sm">
+              <span className="w-6 shrink-0 text-muted tabular-nums">
                 {i + 1}.
               </span>
-              <span className="min-w-0 flex-1 break-words pt-2.5 leading-relaxed">
+              <span className="min-w-0 flex-1 break-words leading-relaxed">
                 {q.label}
               </span>
             </li>

@@ -178,7 +178,7 @@ async function Content({
             )}
             {phase !== "DRAFT" && (
               <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">
-                면접 관리
+                {phase === "RESULTS" ? "면접 기록" : "면접 관리"}
               </LinkButton>
             )}
             {editable && !r.results_published_at && depts.length > 0 && (

@@ -28,7 +28,7 @@ import { NoteField } from "./note-field";
 import { QuestionList } from "./question-list";
 import { StageButtons } from "./stage-buttons";
 
-export const metadata: Metadata = { title: "면접 관리" };
+export const metadata: Metadata = { title: "면접" };
 
 export default function Page(props: PageProps<"/recruitment/[id]/interview">) {
   return (
@@ -114,7 +114,9 @@ async function Content({
   ]);
 
   const phase = recruitmentPhase(r);
-  const editable = isExecutive && phase !== "CANCELED";
+  // 결과를 발표하면 면접 기록은 읽기만 한다(DB도 막는다)
+  const readOnly = phase === "RESULTS";
+  const editable = isExecutive && phase !== "CANCELED" && !readOnly;
   const canDecide = editable && r.status === "PUBLISHED";
   const depts = [...r.recruitment_departments].sort(
     (a, b) => a.sort_order - b.sort_order,
@@ -184,7 +186,7 @@ async function Content({
       (n) => n.application_id === appId && n.question_id === q.id,
     );
     const mine = qNotes.find((n) => n.interviewer_id === me);
-    if (tab === "mine") {
+    if (tab === "mine" && !readOnly) {
       return (
         <NoteField
           key={q.id}
@@ -225,7 +227,7 @@ async function Content({
     <>
       <PageHeader
         icon="user"
-        title="면접 관리"
+        title={readOnly ? "면접 기록" : "면접 관리"}
         description={r.title}
         actions={
           <>
@@ -328,8 +330,9 @@ async function Content({
           <div>
             <h2 className="text-lg font-semibold">면접자 {cards.length}명</h2>
             <p className="text-sm text-muted">
-              카드를 눌러 면접 기록을 적고, 칸 사이로 끌어 옮기거나 면접 완료
-              카드의 버튼으로 결과를 정합니다.
+              {readOnly
+                ? "결과를 발표해 면접 기록은 읽기만 할 수 있습니다. 카드를 눌러 면접관별 기록을 봅니다."
+                : "카드를 눌러 면접 기록을 적고, 칸 사이로 끌어 옮기거나 면접 완료 카드의 버튼으로 결과를 정합니다."}
             </p>
           </div>
           <ViewSelect
@@ -355,6 +358,7 @@ async function Content({
           <InterviewBoard
             openId={openId}
             canDecide={canDecide}
+            readOnly={readOnly}
             cards={cards.map((c) => ({
               id: c.id,
               name: c.name,
@@ -550,28 +554,30 @@ async function Content({
                 </div>
               </details>
 
-              <nav
-                aria-label="면접 기록 보기"
-                className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950"
-              >
-                {[
-                  { key: "mine", label: "내 기록" },
-                  { key: "compare", label: "면접관별 비교" },
-                ].map((t) => (
-                  <Link
-                    key={t.key}
-                    href={href({
-                      app: open.id,
-                      ...(t.key === "compare" ? { tab: "compare" } : {}),
-                    })}
-                    scroll={false}
-                    aria-current={tab === t.key ? "page" : undefined}
-                    className="-mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm aria-[current]:border-accent aria-[current]:font-semibold"
-                  >
-                    {t.label}
-                  </Link>
-                ))}
-              </nav>
+              {!readOnly && (
+                <nav
+                  aria-label="면접 기록 보기"
+                  className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950"
+                >
+                  {[
+                    { key: "mine", label: "내 기록" },
+                    { key: "compare", label: "면접관별 비교" },
+                  ].map((t) => (
+                    <Link
+                      key={t.key}
+                      href={href({
+                        app: open.id,
+                        ...(t.key === "compare" ? { tab: "compare" } : {}),
+                      })}
+                      scroll={false}
+                      aria-current={tab === t.key ? "page" : undefined}
+                      className="-mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm aria-[current]:border-accent aria-[current]:font-semibold"
+                    >
+                      {t.label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
 
               <Block title="공통 질문">
                 <QuestionNotes
@@ -595,7 +601,7 @@ async function Content({
                     .filter((q) => q.application_id === open.id)
                     .sort(byOrder)
                     .map((q) => noteBlock(open.id, q))}
-                  {phase !== "CANCELED" && (
+                  {tab === "mine" && !readOnly && phase !== "CANCELED" && (
                     <details className="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-700">
                       <summary className="cursor-pointer text-sm font-semibold">
                         이 지원자에게만 묻는 질문 관리
@@ -617,15 +623,17 @@ async function Content({
               </Block>
             </div>
 
-            {phase !== "CANCELED" && (open.stage === "BEFORE" || canDecide) && (
-              <footer className="flex flex-wrap justify-end gap-2 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
-                <StageButtons
-                  applicationId={open.id}
-                  stage={open.stage}
-                  canDecide={canDecide}
-                />
-              </footer>
-            )}
+            {phase !== "CANCELED" &&
+              !readOnly &&
+              (open.stage === "BEFORE" || canDecide) && (
+                <footer className="flex flex-wrap justify-end gap-2 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+                  <StageButtons
+                    applicationId={open.id}
+                    stage={open.stage}
+                    canDecide={canDecide}
+                  />
+                </footer>
+              )}
           </aside>
         </>
       )}

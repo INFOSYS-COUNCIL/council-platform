@@ -1,6 +1,6 @@
 -- 회장단이 지원서를 직접 추가하고, 구성원이 아닌 사람도 열람자로 지정한다. 모든 계정과 값은 가짜이며 rollback한다.
 begin;
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -61,6 +61,21 @@ set local request.jwt.claims = '{"sub":"c9920000-0000-0000-0000-000000000001","r
 select throws_ok($$ select public.add_recruitment_application((select id from ids where k = 'r'),
   'test.ra.m@hanyang.ac.kr', '가짜', '2026000011', '010-0000-0011', array[(select id from ids where k = 'd')]) $$,
   '42501', null, '국원은 / 지원서를 / 추가할 수 없다');
+
+-- 결과를 발표하면 면접은 읽기만 한다
+set local request.jwt.claims = '{"sub":"e9920000-0000-0000-0000-000000000001","role":"authenticated"}';
+insert into ids select 'iq', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '가짜 면접 질문');
+select lives_ok($$ select public.save_recruitment_interview_note((select id from ids where k = 'a'), (select id from ids where k = 'iq'), '가짜 기록') $$,
+  '발표 전에는 / 면접 기록을 / 남긴다');
+reset role;
+update public.recruitments set results_published_at = now() where id = (select id from ids where k = 'r');
+set local role authenticated;
+select throws_ok($$ select public.save_recruitment_interview_note((select id from ids where k = 'a'), (select id from ids where k = 'iq'), '고친 기록') $$,
+  '55000', '결과를 발표한 공고의 면접 기록은 읽기만 할 수 있습니다.', '발표 뒤에는 / 면접 기록을 / 고칠 수 없다');
+select throws_ok($$ select public.set_recruitment_result((select id from ids where k = 'a'), 'FAILED', null) $$,
+  '55000', null, '발표 뒤에는 / 결과를 / 바꿀 수 없다');
+select throws_ok($$ select public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '늦은 질문') $$,
+  '55000', null, '발표 뒤에는 / 면접 질문을 / 더할 수 없다');
 
 select hasnt_function('public', 'withdraw_recruitment_application', array['uuid'], '지원 취소 함수는 / 없다(수정만 한다)');
 select * from finish();

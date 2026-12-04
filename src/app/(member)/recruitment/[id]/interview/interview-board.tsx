@@ -21,10 +21,12 @@ export function InterviewBoard({
   cards,
   openId,
   canDecide,
+  readOnly = false,
 }: {
   cards: BoardCard[];
   openId: string;
   canDecide: boolean;
+  readOnly?: boolean;
 }) {
   const [shown, move] = useOptimistic(
     cards,
@@ -37,7 +39,7 @@ export function InterviewBoard({
   const [error, setError] = useState("");
   // 결과 칸(합격·불합격)은 회장단만 놓을 수 있다
   const canDrop = (stage: InterviewStage) =>
-    canDecide || stage === "BEFORE" || stage === "DONE";
+    !readOnly && (canDecide || stage === "BEFORE" || stage === "DONE");
 
   function drop(stage: InterviewStage) {
     const id = dragging;
@@ -115,7 +117,7 @@ export function InterviewBoard({
                         <Link
                           href={c.href}
                           scroll={false}
-                          draggable
+                          draggable={!readOnly}
                           onDragStart={(e) => {
                             e.dataTransfer.effectAllowed = "move";
                             e.dataTransfer.setData("text/plain", c.id);
