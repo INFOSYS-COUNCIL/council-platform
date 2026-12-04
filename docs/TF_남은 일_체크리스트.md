@@ -70,6 +70,7 @@ PR에 넣지 않고 남긴 범위 (코드에 `shortcut:` 주석):
 - [ ] 첫 회장단 등록→재로그인→/me의 소속 확인
 - [x] main 보호: PR 필수, app·db 필수, 승인 1명, Code Owner 승인, 대화 해결, force push 금지 (10/29, 리드 PR은 관리자 우회. 가이드 3.1절)
 - [x] Squash만 허용·Merge 후 브랜치 자동 삭제 설정 상태 확인·적용 (10/29)
+- [x] Merge 방식을 Merge commit으로 바꾸기: Merge commit만 허용(Squash·Rebase 끔) 확인 (12/05)
 - [x] Vercel Preview 로그인 요구 해제 (10/29, 팀원 리뷰어가 Preview 확인 가능)
 - [ ] keep-alive Secrets 4개 등록·dev/prod 수동 실행 확인
 - [ ] 개인정보처리방침 초안 Issue 작성

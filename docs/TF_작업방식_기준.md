@@ -133,11 +133,11 @@
 **흐름:**
 
 ```text
-feat/INF-101 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge commit, 담당자 승인)──▶ main ──▶ Vercel 운영 배포
+feat/INF-101 ──PR(Merge commit, 담당자 승인)──▶ dev ──PR(Merge commit, 담당자 승인)──▶ main ──▶ Vercel 운영 배포
 ```
 
-- 기능 PR은 담당자가 승인하면 `dev`에 Squash merge된다.
-- 배포할 때 담당자가 `dev` → `main` PR을 만들어 승인하고 **Create a merge commit**으로 합친다. (Squash하면 `dev`와 `main` 기록이 어긋난다)
+- 기능 PR은 담당자가 승인하면 `dev`에 **Create a merge commit**으로 합친다. (12/05부터. 브랜치의 커밋 기록이 그대로 남는다)
+- 배포할 때 담당자가 `dev` → `main` PR을 만들어 승인하고 **Create a merge commit**으로 합친다. (`dev`와 `main` 기록이 어긋나지 않게 같은 방식을 쓴다)
 - DB Migration은 `dev`에 Merge하기 전 council-dev에, `dev` → `main` Merge 전 council-prod에 적용한다.
 
 ### 2.2 커밋 메시지
@@ -157,7 +157,7 @@ feat/INF-101 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge comm
 
 **영역**은 기능 이름이다: `tasks`, `events`, `meetings`, `suggestions`, `auth`, `db`, `ui`, `ci`.
 
-브랜치 안의 커밋은 조금 지저분해도 괜찮다. Merge할 때 **Squash merge**로 PR 하나가 커밋 하나로 합쳐지기 때문이다. 대신 **PR 제목은 반드시 위 형식**으로 쓴다. PR 제목이 그대로 `dev`의 커밋 메시지가 된다.
+Merge commit으로 합치므로 브랜치 안의 커밋이 `dev`에 그대로 남는다. **커밋 메시지도 위 형식**으로 쓰고, 의미 없는 커밋("수정", "wip")은 push 전에 정리한다. PR 제목도 같은 형식으로 쓴다. Merge 커밋 메시지에 PR 제목이 들어간다.
 
 ### 2.3 Pull Request
 
@@ -171,7 +171,7 @@ feat/INF-101 ──PR(Squash, 담당자 승인)──▶ dev ──PR(Merge comm
 | 리뷰어 | 다른 팀의 같은 역할 1명 (3.2절) |
 | 크기 | 리뷰어가 15분 안에 볼 수 있는 크기. 너무 크면 Issue를 나눠 달라고 리드에게 요청한다 |
 | base | `dev` (`main`은 `dev`에서만 받는다) |
-| Merge | 담당자가 승인 후 한다. **Squash and merge**를 쓴다 |
+| Merge | 담당자가 승인 후 한다. **Create a merge commit**을 쓴다 |
 
 ### 2.4 하루 작업 흐름 (명령어)
 
@@ -212,7 +212,7 @@ Fork 앱을 쓰면 같은 일을 버튼으로 한다. Fork에서는 왼쪽 브�
 
 1. 1단계 리뷰어(이은규 또는 조수빈)가 체크리스트와 Preview로 확인하고 PR에 **Approve**를 남긴다.
 2. CI(`app`·`db`)가 초록색인지 확인한다.
-3. 리드가 Merge 화면에서 **"Merge without waiting for requirements to be met"**(관리자 우회)를 체크하고 Squash merge한다.
+3. 리드가 Merge 화면에서 **"Merge without waiting for requirements to be met"**(관리자 우회)를 체크하고 Merge commit으로 합친다.
 
 관리자 우회는 **리드 본인 PR에만** 쓴다. 팀원 PR은 반드시 리드 승인을 받아 합친다.
 
@@ -565,7 +565,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 
 **Merge (리드)**
 - 조건: 검사 초록색 + 1단계 리뷰 체크 + 리드 승인
-- **Squash and merge** → PR 제목이 `dev`의 커밋 메시지가 된다
+- **Create a merge commit** → 브랜치 커밋이 그대로 남고, PR 제목이 Merge 커밋 메시지에 들어간다
 - Merge 후 브랜치는 자동 삭제된다. 팀원은 `git switch dev` → `git pull`로 최신 상태를 받고 다음 Issue를 시작한다.
 
 **팀원이 알아야 할 것**
@@ -646,7 +646,7 @@ git push                   # 첫 push는 git push -u origin <브랜치>
 | `dev`·`main`에서 작업하고 커밋까지 했다 | push하기 전이면 `git switch -c feat/INF-101` → 지금 변경이 새 브랜치로 옮겨진다. 리드에게 알린다 |
 | push가 거절됐다 (`rejected`) | `git pull` 후 다시 `git push` |
 | `main`·`dev`에 push하려다 막혔다 | 정상이다. 브랜치를 만들어 PR로 올린다 |
-| 커밋 메시지를 잘못 썼다 | 괜찮다. Squash merge할 때 PR 제목이 쓰인다. PR 제목만 맞게 고친다 |
+| 커밋 메시지를 잘못 썼다 | push 전이면 `git commit --amend`로 고친다. 이미 push했다면 그대로 두고 리드에게 알린다(force push 금지) |
 | 엉뚱한 파일을 커밋했다 | 다음 커밋에서 되돌리고 PR에 적는다. 키·개인정보라면 **즉시 리드에게 알린다** (키 폐기·재발급) |
 | 브랜치가 너무 오래돼 충돌이 많다 | 리드와 상의. 새 브랜치에서 다시 하는 게 빠를 때가 많다 |
 | 무엇이 바뀌었는지 모르겠다 | `git status`, `git diff`, 또는 Fork 앱에서 확인 |
@@ -751,6 +751,7 @@ Closes #
 | `developers` 팀 Write 권한 | 저장소 Settings → Collaborators and teams | 완료 |
 | 라벨 9개 | Issues → Labels | 완료 |
 | Squash merge만 허용, Update branch 버튼 표시, Merge 후 브랜치 자동 삭제 | Settings → General → Pull Requests | 완료 (10/29) |
+| Merge commit만 허용으로 변경(Squash·Rebase 끔) | Settings → General → Pull Requests | 완료 (12/05 확인) |
 | `dev` 브랜치 생성 + `main`과 같은 보호, CI에서 `dev` 외 브랜치의 `main` PR 차단 | Settings → Branches, `ci.yml` | 완료 (12/04) |
 | `main` 브랜치 보호 (PR 필수, 승인 1명, Code Owner 승인, `app`·`db` 검사 필수, 최신 main 반영, 대화 해결, force push·삭제 금지, 관리자 우회 허용) | Settings → Branches | 완료 (10/29). 리드 PR 처리는 3.1절 |
 | CODEOWNERS에 `* @hkg109` 추가 | `.github/CODEOWNERS` | 완료 (PR #6) |
