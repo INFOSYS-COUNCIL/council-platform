@@ -10,11 +10,7 @@ import {
   LinkButton,
   SecondaryLinkButton,
 } from "@/components/ui/link-button";
-import {
-  getActiveMembership,
-  getCurrentUserId,
-  getRealMembership,
-} from "@/lib/auth/session";
+import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
 import { getCouncilProfile } from "@/lib/site";
 
@@ -355,8 +351,8 @@ async function PublicOrg() {
 async function AccountButton() {
   const userId = await getCurrentUserId();
   const membership = userId ? await getActiveMembership() : null;
-  // 학생회 구성원(회장단이 등록한 사람)에게만 학생회 페이지 버튼. 화면 틀이 바뀌어 새로 불러온다
-  if (userId && (membership || (await getRealMembership()))) {
+  // 학생회 구성원에게만 학생회 페이지 버튼(학생 페이지 보기 중이면 일반 학생처럼 숨기고, 오른쪽 아래 돌아가기 버튼을 쓴다)
+  if (userId && membership) {
     return (
       <a
         href="/student-view?off"

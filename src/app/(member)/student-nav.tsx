@@ -16,18 +16,15 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
 ];
 
 // 학생 화면 위쪽 메뉴: 한 줄. 왼쪽에 메뉴, 오른쪽 끝에 내 계정.
-// studentView: 학생회 구성원이 학생 페이지에 와 있으면 오른쪽에 "학생회 페이지" 버튼을 둔다(회장단이 등록한 사람에게만 보인다).
 // autoHide(메인 화면): 평소엔 숨었다가 마우스를 화면 맨 위로 올리거나 키보드로 들어오면 내려온다.
 //   마우스가 없는 기기(터치)에서는 숨길 수 없으니 그냥 보인다. 계정 버튼은 end로 받아 맨 오른쪽에 둔다.
 export function StudentNav({
   loggedIn,
-  studentView = false,
   autoHide = false,
   reviewer = false,
   end,
 }: {
   loggedIn: boolean;
-  studentView?: boolean;
   autoHide?: boolean;
   // 학생회가 아니지만 모집 열람자로 지정된 사람에게 지원서 검토 메뉴를 보인다
   reviewer?: boolean;
@@ -78,16 +75,6 @@ export function StudentNav({
           </Link>
         ))}
         {end && <div className="ml-auto flex shrink-0 items-center">{end}</div>}
-        {studentView && (
-          // 화면 틀이 바뀌므로 새로 불러온다(Link는 레이아웃을 다시 그리지 않는다)
-          <a
-            href="/student-view?off"
-            className={`text-action text-action-primary my-2 inline-flex min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-semibold ${FOCUS_RING}`}
-          >
-            <Icon name="settings" />
-            학생회 페이지
-          </a>
-        )}
       </nav>
     </header>
   );

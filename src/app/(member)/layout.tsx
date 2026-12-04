@@ -1,12 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
-import {
-  getActiveMembership,
-  getCurrentUserId,
-  getRealMembership,
-} from "@/lib/auth/session";
+import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
-import { isStudentView } from "@/lib/auth/student-view";
 import { getCouncilProfile } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { RequirePrivateInfo } from "@/components/account/require-private-info";
@@ -160,9 +155,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
     getCouncilProfile(),
     getCurrentUserId(),
   ]);
-  // 학생회 구성원이 "학생 페이지"로 오면 getActiveMembership이 null이라 학생 틀이 나온다. 돌아가는 버튼만 실제 소속으로 정한다
-  const studentView =
-    !membership && (await isStudentView((await getRealMembership())?.role));
+  // 학생회 구성원이 "학생 페이지"로 오면 getActiveMembership이 null이라 일반 학생과 같은 틀이 나온다(돌아가기 버튼은 루트 레이아웃)
   const reviewer = !membership && !!userId && (await isRecruitmentViewer());
   if (!membership)
     return (
@@ -170,11 +163,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           본문 바로가기
         </a>
-        <StudentNav
-          loggedIn={!!userId}
-          studentView={studentView}
-          reviewer={reviewer}
-        />
+        <StudentNav loggedIn={!!userId} reviewer={reviewer} />
         <main
           id="main"
           className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-8 sm:py-10"
