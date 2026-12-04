@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
-import { TextField } from "@/components/ui/form-field";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { SelectField, TextField } from "@/components/ui/form-field";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
@@ -59,31 +60,22 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
     .order("department")
     .order("name");
   if (termsError || error) return <Alert>연락망을 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
-  const termName = terms?.find((t) => t.id === termId)?.name ?? "";
+  const termOptions = (terms ?? []).map((t) => ({ value: t.id, label: t.status === "ACTIVE" ? `${t.name} (지금)` : t.name }));
 
   return (
     <div className="space-y-6">
-      <ViewSelect
-        label="기수"
-        icon="calendar"
-        value={termId}
-        options={(terms ?? []).map((t) => ({
-          value: t.id,
-          label: t.status === "ACTIVE" ? `${t.name} (지금)` : t.name,
-          href: `${ROUTE.href}?term=${t.id}`,
-        }))}
-      />
-
-      <details className="rounded-lg border border-zinc-300 p-4 dark:border-zinc-700">
-        <summary className="cursor-pointer font-semibold">{termName}에 연락처 등록</summary>
-        <ActionForm action={createContact} submitLabel="등록" className="mt-3 space-y-3">
-          <input type="hidden" name="termId" value={termId} />
-          <ContactFields idPrefix="new" />
-        </ActionForm>
-      </details>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ViewSelect label="기수" icon="calendar" value={termId} options={termOptions.map((t) => ({ ...t, href: `${ROUTE.href}?term=${t.value}` }))} />
+        <DialogButton label="+ 등록" title="연락처 등록">
+          <ActionForm action={createContact} submitLabel="등록">
+            <SelectField id="new-term" label="기수" name="termId" required options={termOptions} defaultValue={termId} />
+            <ContactFields idPrefix="new" />
+          </ActionForm>
+        </DialogButton>
+      </div>
 
       {!contacts || contacts.length === 0 ? (
-        <EmptyState title="등록된 연락처가 없습니다" description="위에서 이 기수의 연락처를 등록해 주세요." />
+        <EmptyState title="등록된 연락처가 없습니다" description="등록 버튼으로 이 기수의 연락처를 등록해 주세요." />
       ) : (
         <div role="region" aria-label="연락망 표" tabIndex={0} className="max-w-full overflow-x-auto rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
           <p className="px-3 pt-3 text-sm text-muted">{contacts.length}명</p>
