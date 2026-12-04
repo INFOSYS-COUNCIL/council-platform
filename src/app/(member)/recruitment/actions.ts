@@ -1,0 +1,186 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
+import { requireMember } from "@/lib/auth/session";
+import { seoulLocalToIso } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
+import type { Database } from "@/lib/supabase/database.types";
+
+// 화면 접근만 여기서 본다. 누가 무엇을 할 수 있는지는 DB 함수가 검사한다(회장단·열람자·국장)
+const text = (data: FormData, key: string) => String(data.get(key) ?? "").trim();
+// 비어 있으면 null(새로 만들기·합격 국 없음). 생성된 타입은 함수 인자에 null을 표시하지 않는다
+const optionalId = (data: FormData, key: string) => (text(data, key) || null) as string;
+
+async function rpc<T>(call: (s: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{ data: T; error: { code?: string; message?: string } | null }>) {
+  await requireMember("/recruitment");
+  return call(await createClient());
+}
+
+function done(error: { code?: string; message?: string } | null, message: string): ActionState {
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess(message);
+}
+
+export async function saveRecruitment(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const startsAt = seoulLocalToIso(text(data, "startsAt"));
+  const endsAt = seoulLocalToIso(text(data, "endsAt"));
+  if (!startsAt || !endsAt) return actionFailure("접수 시작과 마감 시각을 골라 주세요.");
+  const id = optionalId(data, "id");
+  const { data: newId, error } = await rpc((s) =>
+    s.rpc("save_recruitment", {
+      p_id: id,
+      p_term_id: text(data, "termId"),
+      p_title: text(data, "title"),
+      p_description: text(data, "description"),
+      p_starts_at: startsAt,
+      p_ends_at: endsAt,
+    }),
+  );
+  if (error) return actionFailure(rpcErrorMessage(error));
+  if (!id) redirect(`/recruitment/${newId}`);
+  refresh();
+  return actionSuccess("공고를 저장했습니다.");
+}
+
+export async function saveDepartment(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_department", {
+      p_recruitment_id: text(data, "recruitmentId"),
+      p_id: optionalId(data, "id"),
+      p_name: text(data, "name"),
+      p_description: text(data, "description"),
+      p_sort_order: Number(data.get("sortOrder") ?? 0) || 0,
+    }),
+  );
+  return done(error, "모집 국을 저장했습니다.");
+}
+
+export async function deleteDepartment(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) => s.rpc("delete_recruitment_department", { p_id: text(data, "id") }));
+  return done(error, "모집 국을 지웠습니다.");
+}
+
+export async function saveQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_question", {
+      p_recruitment_id: text(data, "recruitmentId"),
+      p_id: optionalId(data, "id"),
+      p_label: text(data, "label"),
+      p_description: text(data, "description"),
+      p_kind: text(data, "kind") as Database["public"]["Enums"]["recruitment_question_kind"],
+      p_required: data.get("required") === "on",
+      p_max_length: Number(data.get("maxLength")) || 1000,
+      p_options: data.getAll("options").map(String),
+    }),
+  );
+  return done(error, "질문을 저장했습니다.");
+}
+
+// 구글 폼처럼 빈 질문 카드를 맨 뒤에 하나 만든다
+export async function addQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_question", {
+      p_recruitment_id: text(data, "recruitmentId"),
+      p_id: null as unknown as string,
+      p_label: "제목 없는 질문",
+      p_description: "",
+      p_kind: "LONG",
+      p_required: true,
+      p_max_length: 1000,
+      p_options: [],
+    }),
+  );
+  return done(error, "질문을 추가했습니다. 카드에서 내용을 고쳐 저장하세요.");
+}
+
+export async function moveQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("move_recruitment_question", { p_id: text(data, "id"), p_up: data.get("direction") === "up" }),
+  );
+  return done(error, "순서를 바꿨습니다.");
+}
+
+export async function deleteQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) => s.rpc("delete_recruitment_question", { p_id: text(data, "id") }));
+  return done(error, "질문을 지웠습니다.");
+}
+
+export async function importDepartments(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { data: count, error } = await rpc((s) =>
+    s.rpc("import_recruitment_departments", { p_recruitment_id: text(data, "recruitmentId"), p_term_id: text(data, "termId") }),
+  );
+  return done(error, count ? `${count}개 국을 불러왔습니다.` : "새로 불러올 국이 없습니다(이미 있는 이름은 건너뜁니다).");
+}
+
+export async function importQuestions(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { data: count, error } = await rpc((s) =>
+    s.rpc("import_recruitment_questions", { p_recruitment_id: text(data, "recruitmentId"), p_source_id: text(data, "sourceId") }),
+  );
+  return done(error, count ? `질문 ${count}개를 불러왔습니다.` : "새로 불러올 질문이 없습니다(같은 질문은 건너뜁니다).");
+}
+
+const STATUS_MESSAGES: Record<string, string> = {
+  publish: "공고를 게시했습니다. 접수 기간이 되면 학생들이 지원할 수 있습니다.",
+  close: "접수를 마감했습니다.",
+  cancel: "모집을 취소했습니다.",
+};
+
+export async function setStatus(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const action = text(data, "action");
+  const { error } = await rpc((s) => s.rpc("set_recruitment_status", { p_id: text(data, "id"), p_action: action }));
+  return done(error, STATUS_MESSAGES[action] ?? "처리했습니다.");
+}
+
+export async function addReview(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("add_recruitment_review", { p_application_id: text(data, "applicationId"), p_body: text(data, "body") }),
+  );
+  return done(error, "메모를 남겼습니다.");
+}
+
+export async function setResult(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const result = text(data, "result");
+  const { error } = await rpc((s) =>
+    s.rpc("set_recruitment_result", {
+      p_application_id: text(data, "applicationId"),
+      // 미정이면 결과를 비운다
+      p_result: (result || null) as unknown as Database["public"]["Enums"]["recruitment_result"],
+      p_department_id: optionalId(data, "departmentId"),
+    }),
+  );
+  return done(error, "결과를 저장했습니다.");
+}
+
+export async function publishResults(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) => s.rpc("publish_recruitment_results", { p_id: text(data, "id") }));
+  return done(error, "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.");
+}
+
+export async function registerPassed(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { data: counts, error } = await rpc((s) => s.rpc("register_recruitment_passed", { p_id: text(data, "id") }));
+  if (error) return actionFailure(rpcErrorMessage(error));
+  const c = counts as { registered: number; existing: number; no_department: number };
+  refresh();
+  return actionSuccess(
+    `${c.registered}명을 가입 승인 명단에 넣었습니다.` +
+      (c.existing ? ` 이미 명단에 있는 ${c.existing}명은 건너뛰었습니다.` : "") +
+      (c.no_department ? ` 대상 기수에 같은 이름의 국이 없어 ${c.no_department}명을 건너뛰었습니다(기수 관리에서 부서를 만든 뒤 다시 누르세요).` : ""),
+  );
+}
+
+export async function addViewer(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("add_recruitment_viewer", { p_recruitment_id: text(data, "recruitmentId"), p_email: text(data, "email") }),
+  );
+  return done(error, "열람자를 지정했습니다.");
+}
+
+export async function removeViewer(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("remove_recruitment_viewer", { p_recruitment_id: text(data, "recruitmentId"), p_user_id: text(data, "userId") }),
+  );
+  return done(error, "열람자를 뺐습니다.");
+}
