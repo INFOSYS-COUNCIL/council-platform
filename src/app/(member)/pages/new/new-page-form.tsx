@@ -8,7 +8,13 @@ import { initialActionState } from "@/lib/actions/result";
 import { createPage } from "../actions";
 import { PageFields } from "../page-fields";
 
-export function NewPageForm({ departments, members }: { departments: SelectOption[]; members: SelectOption[] }) {
+export function NewPageForm({
+  departments,
+  members,
+}: {
+  departments: SelectOption[];
+  members: SelectOption[];
+}) {
   const [state, formAction] = useActionState(createPage, initialActionState);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (

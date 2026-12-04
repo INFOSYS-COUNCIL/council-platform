@@ -1,6 +1,5 @@
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
@@ -366,12 +365,9 @@ async function TaskDetail({
 
   return (
     <div className="space-y-8">
-      <Link
-        href={returnTo}
-        className="inline-block rounded text-sm text-muted focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        ← 업무 목록
-      </Link>
+      <SecondaryLinkButton href={returnTo} icon="arrow-left">
+        업무 목록
+      </SecondaryLinkButton>
       <PageHeader
         icon="tasks"
         title={task.title}

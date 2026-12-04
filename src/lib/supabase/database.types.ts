@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"council_contacts": {
                   Row: {
-                    "created_at": string,"created_by": string,"department": string,"email": string,"id": string,"memo": string,"name": string,"phone": string,"position": string,"term_id": string,"updated_at": string
+                    "created_at": string,"created_by": string,"department": string,"email": string,"id": string,"memo": string,"name": string,"phone": string,"position": string,"role": Database["public"]['Enums']["member_role"] | null,"student_no": string,"term_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name": string,"phone"?: string,"position"?: string,"term_id": string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name": string,"phone"?: string,"position"?: string,"role"?: Database["public"]['Enums']["member_role"] | null,"student_no"?: string,"term_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name"?: string,"phone"?: string,"position"?: string,"term_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name"?: string,"phone"?: string,"position"?: string,"role"?: Database["public"]['Enums']["member_role"] | null,"student_no"?: string,"term_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"departments": {
                   Row: {
-                    "created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"name": string,"sort_order": number,"term_id": string
+                    "created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"lineage_id": string,"name": string,"sort_order": number,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"name": string,"sort_order"?: number,"term_id": string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name": string,"sort_order"?: number,"term_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"name"?: string,"sort_order"?: number,"term_id"?: string
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name"?: string,"sort_order"?: number,"term_id"?: string
                   }
                   Relationships: [
                     {
@@ -877,14 +877,14 @@ isOneToOne: false
                   ]
                 },"recruitment_departments": {
                   Row: {
-                    "description": string,"id": string,"name": string,"recruitment_id": string,"sort_order": number
+                    "department_lineage_id": string | null,"description": string,"id": string,"name": string,"recruitment_id": string,"sort_order": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "description"?: string,"id"?: string,"name": string,"recruitment_id": string,"sort_order"?: number
+                    "department_lineage_id"?: string | null,"description"?: string,"id"?: string,"name": string,"recruitment_id": string,"sort_order"?: number
                   }
                   Update: {
-                    "description"?: string,"id"?: string,"name"?: string,"recruitment_id"?: string,"sort_order"?: number
+                    "department_lineage_id"?: string | null,"description"?: string,"id"?: string,"name"?: string,"recruitment_id"?: string,"sort_order"?: number
                   }
                   Relationships: [
                     {
@@ -892,6 +892,96 @@ isOneToOne: false
       columns: ["recruitment_id"]
 isOneToOne: false
       referencedRelation: "recruitments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recruitment_interview_notes": {
+                  Row: {
+                    "application_id": string,"body": string,"interviewer_id": string,"question_id": string,"recruitment_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"body": string,"interviewer_id": string,"question_id": string,"recruitment_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"body"?: string,"interviewer_id"?: string,"question_id"?: string,"recruitment_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recruitment_interview_notes_application"
+      columns: ["recruitment_id","application_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_applications"
+      referencedColumns: ["recruitment_id","id"]
+    },{
+      foreignKeyName: "recruitment_interview_notes_interviewer_id_fkey"
+      columns: ["interviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recruitment_interview_notes_question"
+      columns: ["recruitment_id","question_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_interview_questions"
+      referencedColumns: ["recruitment_id","id"]
+    }
+                  ]
+                },"recruitment_interview_questions": {
+                  Row: {
+                    "application_id": string | null,"created_at": string,"department_id": string | null,"id": string,"label": string,"recruitment_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"label": string,"recruitment_id": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "application_id"?: string | null,"created_at"?: string,"department_id"?: string | null,"id"?: string,"label"?: string,"recruitment_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recruitment_interview_questions_application"
+      columns: ["recruitment_id","application_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_applications"
+      referencedColumns: ["recruitment_id","id"]
+    },{
+      foreignKeyName: "recruitment_interview_questions_department"
+      columns: ["recruitment_id","department_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_departments"
+      referencedColumns: ["recruitment_id","id"]
+    },{
+      foreignKeyName: "recruitment_interview_questions_recruitment_id_fkey"
+      columns: ["recruitment_id"]
+isOneToOne: false
+      referencedRelation: "recruitments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recruitment_interviews": {
+                  Row: {
+                    "application_id": string,"done_at": string | null,"location": string,"recruitment_id": string,"scheduled_at": string | null,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"done_at"?: string | null,"location"?: string,"recruitment_id": string,"scheduled_at"?: string | null,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "application_id"?: string,"done_at"?: string | null,"location"?: string,"recruitment_id"?: string,"scheduled_at"?: string | null,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recruitment_interviews_application"
+      columns: ["recruitment_id","application_id"]
+isOneToOne: false
+      referencedRelation: "recruitment_applications"
+      referencedColumns: ["recruitment_id","id"]
+    },{
+      foreignKeyName: "recruitment_interviews_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1440,6 +1530,9 @@ isOneToOne: false
 "add_past_term":
 { Args: { "p_generation": number,"p_name": string }; Returns: string
                            },
+"add_recruitment_application":
+{ Args: { "p_answers"?: Json,"p_choices": (string)[],"p_email": string,"p_name": string,"p_phone": string,"p_recruitment_id": string,"p_student_no": string }; Returns: string
+                           },
 "add_recruitment_review":
 { Args: { "p_application_id": string,"p_body": string }; Returns: string
                            },
@@ -1715,6 +1808,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
@@ -1966,6 +2060,9 @@ isOneToOne: false
 "delete_recruitment_department":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"delete_recruitment_interview_question":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "delete_recruitment_question":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -2012,8 +2109,16 @@ isOneToOne: false
 "import_recruitment_departments":
 { Args: { "p_recruitment_id": string,"p_term_id": string }; Returns: number
                            },
+"import_recruitment_interview_questions":
+{ Args: { "p_recruitment_id": string,"p_source_id": string }; Returns: number
+                           },
 "import_recruitment_questions":
 { Args: { "p_recruitment_id": string,"p_source_id": string }; Returns: number
+                           },
+"list_term_members":
+{ Args: { "p_term_id": string }; Returns: {
+              "department": string,"email": string,"is_active": boolean,"name": string,"position": string,"role": Database["public"]['Enums']["member_role"],"student_no": string
+            }[]
                            },
 "mark_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -2023,11 +2128,11 @@ isOneToOne: false
               "assigned_open_tasks": number,"managed_open_tasks": number,"restricted_managed_tasks": number
             }[]
                            },
-"move_recruitment_question":
-{ Args: { "p_id": string,"p_up": boolean }; Returns: undefined
+"move_recruitment_interview_stage":
+{ Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
                            },
 "prepare_next_term":
-{ Args: { "p_generation"?: number,"p_name": string }; Returns: string
+{ Args: { "p_name": string }; Returns: string
                            },
 "previous_term_guides":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -2059,6 +2164,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"recruitment_passed_list":
+{ Args: { "p_id": string }; Returns: {
+              "application_id": string,"department_id": string,"email": string,"name": string,"registered": boolean,"student_no": string
+            }[]
+                           },
 "register_approved_accounts":
 { Args: { "p_rows": Json,"p_term_id": string }; Returns: {
               "account_id": string,"email": string,"error": string,"row_no": number
@@ -2085,7 +2195,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "register_recruitment_passed":
-{ Args: { "p_id": string }; Returns: Json
+{ Args: { "p_application_ids"?: (string)[],"p_id": string }; Returns: Json
                            },
 "remove_event_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
@@ -2101,6 +2211,24 @@ isOneToOne: false
                            },
 "remove_task_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
+                           },
+"reorder_dashboard_links":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_departments":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_positions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_departments":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_interview_questions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_questions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
                            },
 "restore_task":
 { Args: { "p_task_id": string }; Returns: {
@@ -2169,6 +2297,15 @@ isOneToOne: false
 "save_recruitment_department":
 { Args: { "p_description": string,"p_id": string,"p_name": string,"p_recruitment_id": string,"p_sort_order": number }; Returns: string
                            },
+"save_recruitment_interview":
+{ Args: { "p_application_id": string,"p_location": string,"p_scheduled_at": string }; Returns: undefined
+                           },
+"save_recruitment_interview_note":
+{ Args: { "p_application_id": string,"p_body": string,"p_question_id": string }; Returns: undefined
+                           },
+"save_recruitment_interview_question":
+{ Args: { "p_application_id": string,"p_department_id": string,"p_id": string,"p_label": string,"p_recruitment_id": string }; Returns: string
+                           },
 "save_recruitment_question":
 { Args: { "p_description": string,"p_id": string,"p_kind": Database["public"]['Enums']["recruitment_question_kind"],"p_label": string,"p_max_length": number,"p_options": (string)[],"p_recruitment_id": string,"p_required": boolean }; Returns: string
                            },
@@ -2234,6 +2371,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
@@ -2334,6 +2472,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_recruitment_interview_done":
+{ Args: { "p_application_id": string,"p_done": boolean }; Returns: undefined
+                           },
 "set_recruitment_result":
 { Args: { "p_application_id": string,"p_department_id": string,"p_result": Database["public"]['Enums']["recruitment_result"] }; Returns: undefined
                            },
@@ -2536,6 +2677,7 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
+"lineage_id": string,
 "name": string,
 "sort_order": number,
 "term_id": string
@@ -2782,9 +2924,6 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"withdraw_recruitment_application":
-{ Args: { "p_recruitment_id": string }; Returns: undefined
-                           },
 "withdraw_suggestion":
 { Args: { "p_suggestion_id": string }; Returns: undefined
                            }

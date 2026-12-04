@@ -60,17 +60,7 @@ async function AccountDetails() {
 
   return (
     <div className="space-y-6">
-      <ThemePicker />
-      <dl className="space-y-4 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
-        <div className="space-y-1">
-          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            이메일
-          </dt>
-          <dd className="break-all">{profile.email}</dd>
-        </div>
-      </dl>
-
-      {/* 이름·학번·전화번호: 처음 로그인 때 넣은 값을 고친다. 학번·전화번호는 본인과 회장단만 본다 */}
+      {/* 이름·학번·전화번호: 이름·학번은 처음 넣은 뒤 잠기고 전화번호만 고친다. 학번·전화번호는 본인과 회장단만 본다 */}
       <section className="space-y-3 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
         <h2 className="text-lg font-semibold">내 정보</h2>
         <PrivateInfoForm
@@ -83,6 +73,17 @@ async function AccountDetails() {
           }}
         />
       </section>
+
+      <dl className="space-y-4 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+        <div className="space-y-1">
+          <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            이메일
+          </dt>
+          <dd className="break-all">{profile.email}</dd>
+        </div>
+      </dl>
+
+      <ThemePicker />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">학생회 소속</h2>

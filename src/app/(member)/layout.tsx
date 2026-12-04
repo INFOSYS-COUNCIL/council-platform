@@ -1,8 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
-import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
+import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
-import { isStudentView } from "@/lib/auth/student-view";
 import { getCouncilProfile } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { RequirePrivateInfo } from "@/components/account/require-private-info";
@@ -25,7 +24,9 @@ type NavItem = {
 
 // 관리 화면 묶음(사용자 관리·조직 관리)의 모든 주소. 그 묶음 메뉴가 현재로 표시되게 한다
 const adminGroup = (group: string) =>
-  Object.values(ADMIN_ROUTES).filter((r) => r.group === group).map((r) => r.href);
+  Object.values(ADMIN_ROUTES)
+    .filter((r) => r.group === group)
+    .map((r) => r.href);
 
 // 학생회 구성원 화면의 공통 틀(왼쪽 사이드바). 공용 파일이므로 리드가 관리한다.
 // 로그인·권한 확인은 여기서 하지 않는다. 레이아웃은 같은 그룹 안에서 이동할 때
@@ -54,16 +55,28 @@ const NAV_GROUPS = [
         finance: true,
       },
       { href: "/guides", label: "가이드라인", icon: "book", memberOnly: true },
-      { href: "/recruitment", label: "지원서 검토", icon: "user", memberOnly: true, reviewer: true },
+      {
+        href: "/recruitment",
+        label: "지원서 검토",
+        icon: "user",
+        memberOnly: true,
+        reviewer: true,
+      },
     ],
   },
   {
     label: "기록",
     items: [
-      { href: "/meetings", label: "회의록", icon: "doc", memberOnly: true },
+      {
+        href: "/meetings",
+        label: "회의록",
+        icon: "doc",
+        memberOnly: true,
+        also: ["/admin/templates"],
+      },
       { href: "/pages", label: "페이지", icon: "pages", memberOnly: true },
       { href: "/cards", label: "카드뉴스", icon: "image", memberOnly: true },
-      { href: "/photos", label: "과 활동", icon: "image", memberOnly: false },
+      { href: "/photos", label: "갤러리", icon: "image", memberOnly: false },
     ],
   },
   {
@@ -94,11 +107,29 @@ const NAV_GROUPS = [
     // 회장단만 쓰는 기능
     label: "회장단",
     items: [
-      { href: "/recruitment", label: "학생회 모집", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
-      { href: "/admin/members", label: "사용자 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("사용자 관리") },
-      { href: "/admin/settings", label: "조직 관리", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직 관리") },
-      { href: "/admin/links", label: "대시보드 바로가기", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"] },
-      { href: "/admin/templates", label: "회의록 템플릿", icon: "doc", memberOnly: true, roles: ["EXECUTIVE"] },
+      {
+        href: "/recruitment",
+        label: "학생회 모집",
+        icon: "user",
+        memberOnly: true,
+        roles: ["EXECUTIVE"],
+      },
+      {
+        href: "/admin/members",
+        label: "학생회 관리",
+        icon: "user",
+        memberOnly: true,
+        roles: ["EXECUTIVE"],
+        also: adminGroup("학생회 관리"),
+      },
+      {
+        href: "/admin/settings",
+        label: "사이트 설정",
+        icon: "settings",
+        memberOnly: true,
+        roles: ["EXECUTIVE"],
+        also: adminGroup("사이트 설정"),
+      },
     ],
   },
 ] as const satisfies readonly { label: string; items: readonly NavItem[] }[];
@@ -124,15 +155,15 @@ async function MemberShell({ children }: { children: ReactNode }) {
     getCouncilProfile(),
     getCurrentUserId(),
   ]);
-  // 학생회 구성원이 "학생 페이지"로 오면 getActiveMembership이 null이라 학생 틀이 나온다. 돌아가는 버튼만 실제 소속으로 정한다
-  const studentView = !membership && (await isStudentView((await getRealMembership())?.role));
+  // 학생회 구성원이 "학생 페이지"로 오면 getActiveMembership이 null이라 일반 학생과 같은 틀이 나온다(돌아가기 버튼은 루트 레이아웃)
+  const reviewer = !membership && !!userId && (await isRecruitmentViewer());
   if (!membership)
     return (
       <div className="student-shell flex min-h-full flex-1 flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           본문 바로가기
         </a>
-        <StudentNav loggedIn={!!userId} studentView={studentView} />
+        <StudentNav loggedIn={!!userId} reviewer={reviewer} />
         <main
           id="main"
           className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-8 sm:py-10"
@@ -197,23 +228,38 @@ async function MemberSidebar({
       )
       .filter((item) => !("finance" in item) || isFinance)
       .filter((item) => !("reviewer" in item) || isReviewer)
-      .map((item) => ({ href: item.href, label: item.label, icon: item.icon, also: "also" in item ? item.also : undefined })),
+      .map((item) => ({
+        href: item.href,
+        label: item.label,
+        icon: item.icon,
+        also: "also" in item ? item.also : undefined,
+      })),
   })).filter((group) => group.items.length > 0);
 
   const footer: NavGroup["items"][number][] = [];
   // 회장단은 회장단 메뉴에서 들어간다. 국장도 관리 화면 일부를 쓴다
-  if (membership.role !== "EXECUTIVE" && ADMIN_ROLES.includes(membership.role)) {
+  if (
+    membership.role !== "EXECUTIVE" &&
+    ADMIN_ROLES.includes(membership.role)
+  ) {
     footer.push({ href: "/admin", label: "관리", icon: "settings" });
   }
   // 학생 페이지와 학생회 페이지는 입구가 다르다. 학생회 구성원은 여기서 학생 페이지로 건너간다
-  footer.push({ href: "/student-view", label: "학생 페이지", icon: "globe", reload: true });
+  footer.push({
+    href: "/student-view",
+    label: "학생 페이지",
+    icon: "globe",
+    reload: true,
+  });
   footer.push({ href: "/me", label: "내 계정", icon: "user" });
 
   return (
     <Sidebar
       groups={groups}
       footer={footer}
-      roleLabel={membership ? ROLE_LABELS[membership.role] : "학생"}
+      roleLabel={
+        membership.successor ? "차기 회장단" : ROLE_LABELS[membership.role]
+      }
       platformName={platformName}
       logoUrl={logoUrl}
     />

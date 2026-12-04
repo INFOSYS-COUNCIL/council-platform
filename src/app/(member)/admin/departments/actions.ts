@@ -9,23 +9,10 @@ import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from 
 const ROUTE = ADMIN_ROUTES.departments;
 function fields(data: FormData) {
   const name = String(data.get("name") ?? "").trim();
-  const raw = String(data.get("sortOrder") ?? "");
-  const sortOrder = Number(raw);
   if (!name) return { error: actionFailure("입력값을 확인해 주세요.", { name: "이름을 입력해 주세요." }) };
-  if (!raw || !Number.isSafeInteger(sortOrder)) return { error: actionFailure("순서는 정수로 입력해 주세요.") };
-  return { name, sortOrder };
+  return { name };
 }
 
-export async function createItem(_previous: ActionState, data: FormData): Promise<ActionState> {
-  const membership = await requireMember(ROUTE.href, ROUTE.roles);
-  const value = fields(data);
-  if (value.error) return value.error;
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("create_department", { p_term_id: membership.termId, p_name: value.name!, p_sort_order: value.sortOrder! });
-  if (error) return actionFailure(rpcErrorMessage(error));
-  refresh();
-  return actionSuccess("부서를 추가했습니다.");
-}
 
 export async function updateItem(_previous: ActionState, data: FormData): Promise<ActionState> {
   await requireMember(ROUTE.href, ROUTE.roles);
@@ -34,7 +21,7 @@ export async function updateItem(_previous: ActionState, data: FormData): Promis
   const id = String(data.get("id") ?? "");
   if (!id) return actionFailure("대상을 확인해 주세요.");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("update_department", { p_department_id: id, p_name: value.name!, p_sort_order: value.sortOrder! });
+  const { error } = await supabase.rpc("update_department", { p_department_id: id, p_name: value.name!, p_sort_order: null as unknown as number });
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
   return actionSuccess("부서를 변경했습니다.");
@@ -62,4 +49,15 @@ export async function deleteItem(_previous: ActionState, data: FormData): Promis
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
   return actionSuccess("부서을(를) 삭제했습니다.");
+}
+
+// 목록에서 끌어 놓은 순서를 저장한다(ids는 그 기수 항목 전부)
+export async function reorderItems(ids: string[]): Promise<ActionState> {
+  await requireMember(ROUTE.href, ROUTE.roles);
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return actionFailure("요청을 확인해 주세요.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reorder_departments", { p_ids: ids });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("순서를 바꿨습니다.");
 }

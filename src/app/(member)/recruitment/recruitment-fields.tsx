@@ -1,5 +1,10 @@
 import { DateTimeRange } from "@/components/ui/date-time-picker";
-import { SelectField, TextareaField, TextField, type SelectOption } from "@/components/ui/form-field";
+import {
+  SelectField,
+  TextareaField,
+  TextField,
+  type SelectOption,
+} from "@/components/ui/form-field";
 import { isoToSeoulLocal } from "@/lib/dates";
 
 // 공고 만들기·고치기 폼의 칸
@@ -8,12 +13,27 @@ export function RecruitmentFields({
   value,
 }: {
   terms: SelectOption[];
-  value?: { id: string; term_id: string; title: string; description: string; starts_at: string; ends_at: string };
+  value?: {
+    id: string;
+    term_id: string;
+    title: string;
+    description: string;
+    starts_at: string;
+    ends_at: string;
+  };
 }) {
   return (
     <div className="space-y-3">
       {value && <input type="hidden" name="id" value={value.id} />}
-      <TextField id={`title-${value?.id ?? "new"}`} label="제목" name="title" required maxLength={100} defaultValue={value?.title} placeholder="예: 2027 학생회 국원 모집" />
+      <TextField
+        id={`title-${value?.id ?? "new"}`}
+        label="제목"
+        name="title"
+        required
+        maxLength={100}
+        defaultValue={value?.title}
+        placeholder="예: 2027 학생회 국원 모집"
+      />
       <SelectField
         id={`term-${value?.id ?? "new"}`}
         label="대상 기수"
@@ -21,7 +41,7 @@ export function RecruitmentFields({
         required
         options={terms}
         defaultValue={value?.term_id ?? terms[0]?.value}
-        hint="합격자를 이 기수의 가입 승인 명단에 넣습니다. 다음 기수는 기수 관리에서 준비하면 고를 수 있습니다."
+        hint="합격자를 이 기수의 학생회 등록 명단에 넣습니다. 다음 기수는 기수 관리에서 준비하면 고를 수 있습니다."
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <DateTimeRange

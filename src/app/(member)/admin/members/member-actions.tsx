@@ -2,7 +2,11 @@
 
 import { useActionState, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SelectField, TextField, type SelectOption } from "@/components/ui/form-field";
+import {
+  SelectField,
+  TextField,
+  type SelectOption,
+} from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
@@ -52,14 +56,19 @@ export function MemberActions({
   const [mode, setMode] = useState<Mode>("menu");
   const [changed, change] = useActionState(changeRole, initialActionState);
   const [ended, end] = useActionState(endMembership, initialActionState);
-  const [infoSaved, saveInfo] = useActionState(updatePrivateInfo, initialActionState);
+  const [infoSaved, saveInfo] = useActionState(
+    updatePrivateInfo,
+    initialActionState,
+  );
   const [role, setRole] = useState<string>(member.role);
   const [departmentId, setDepartmentId] = useState(member.department_id ?? "");
   const [positionId, setPositionId] = useState(member.position_id ?? "");
 
   const items: { mode: Mode; label: string; danger?: boolean }[] = [
     ...(canChangeRole ? [{ mode: "role" as const, label: "수정" }] : []),
-    ...(privateInfo ? [{ mode: "info" as const, label: "학번·전화번호 수정" }] : []),
+    ...(privateInfo
+      ? [{ mode: "info" as const, label: "학번·전화번호 수정" }]
+      : []),
     ...(canEnd
       ? [{ mode: "end" as const, label: "소속 종료", danger: true }]
       : []),
@@ -177,7 +186,9 @@ export function MemberActions({
         {mode === "info" && privateInfo && (
           <form action={saveInfo} className="space-y-3">
             <input type="hidden" name="userId" value={privateInfo.user_id} />
-            <p className="text-sm text-muted">본인은 학번·전화번호를 바꿀 수 없어 회장단이 고칩니다.</p>
+            <p className="text-sm text-muted">
+              본인은 학번·전화번호를 바꿀 수 없어 회장단이 고칩니다.
+            </p>
             <TextField
               id={`${id}-student-no`}
               name="studentNo"

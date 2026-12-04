@@ -16,15 +16,15 @@ export function PhotoGrid({ posts, searchQuery = "", filtered = false }: { posts
   if (posts.length === 0) {
     return (
       <EmptyState
-        title={filtered ? "검색 조건에 맞는 과 활동이 없습니다" : "아직 올라온 과 활동이 없습니다"}
-        description={filtered ? "다른 검색어를 입력하거나 필터를 해제해 주세요." : "학생회가 올리는 학과 활동을 이곳에서 볼 수 있습니다."}
+        title={filtered ? "검색 조건에 맞는 사진이 없습니다" : "아직 올라온 사진이 없습니다"}
+        description={filtered ? "다른 검색어를 입력하거나 필터를 해제해 주세요." : "학생회가 올리는 학갤러리를 이곳에서 볼 수 있습니다."}
       />
     );
   }
 
   return (
     <ul
-      aria-label="과 활동 목록"
+      aria-label="사진 목록"
       className="grid grid-cols-1 gap-x-5 gap-y-0 sm:gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
     >
       {posts.map((post) => (

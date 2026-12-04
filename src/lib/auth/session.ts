@@ -18,6 +18,8 @@ export type ActiveMembership = {
   role: MemberRole;
   departmentId: string | null;
   positionId: string | null;
+  // 차기 회장단(다음 기수 회장단으로 등록돼 인수인계 중). 지금 기수 회장단 권한을 쓰되 기수 넘기기는 못 한다(DB와 같은 규칙)
+  successor?: boolean;
 };
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -48,14 +50,33 @@ export async function findActiveMembership(
   }
 
   const row = data.find((m) => m.term?.status === "ACTIVE");
-  if (!row) return null;
-
+  const next = data.find(
+    (m) => m.term?.status === "DRAFT" && m.role === "EXECUTIVE",
+  );
+  if (row)
+    return {
+      id: row.id,
+      termId: row.term_id,
+      role: next ? "EXECUTIVE" : row.role,
+      departmentId: row.department_id,
+      positionId: row.position_id,
+      successor: !!next && row.role !== "EXECUTIVE",
+    };
+  if (!next) return null;
+  // 지금 기수 소속이 없는 차기 회장단: 지금 기수 회장단처럼(부서·직책 없음)
+  const { data: active } = await supabase
+    .from("terms")
+    .select("id")
+    .eq("status", "ACTIVE")
+    .maybeSingle();
+  if (!active) return null;
   return {
-    id: row.id,
-    termId: row.term_id,
-    role: row.role,
-    departmentId: row.department_id,
-    positionId: row.position_id,
+    id: next.id,
+    termId: active.id,
+    role: "EXECUTIVE",
+    departmentId: null,
+    positionId: null,
+    successor: true,
   };
 }
 

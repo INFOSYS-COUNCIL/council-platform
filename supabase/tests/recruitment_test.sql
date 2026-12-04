@@ -1,7 +1,7 @@
 -- 학생회 모집: 공고 → 지원 → 열람 권한(회장단·열람자·국장) → 결과 → 공개 → 명단 등록
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(29);
+select plan(36);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -42,9 +42,17 @@ select is((select options from public.recruitment_questions where id = (select i
   array['월', '화', '수'], '선택지는 / 공백·빈칸·중복을 걸러 / 순서대로 둔다');
 select throws_ok($$ select public.save_recruitment_question((select id from ids where k = 'r'), null, '빈 객관식', '', 'SINGLE', true, 1000, '{}') $$,
   '22023', '선택지를 1~20개 입력해 주세요.', '객관식은 / 선택지가 / 있어야 한다');
-select public.move_recruitment_question((select id from ids where k = 'q3'), true);
+select public.reorder_recruitment_questions(array(select id from ids where k in ('q1', 'q3', 'q2') order by array_position(array['q1', 'q3', 'q2'], k)));
 select is(array(select label from public.recruitment_questions where recruitment_id = (select id from ids where k = 'r') order by sort_order),
-  array['지원 동기', '가능한 요일', '포트폴리오'], '질문을 / 한 칸 위로 / 옮긴다');
+  array['지원 동기', '가능한 요일', '포트폴리오'], '질문을 / 끌어 놓은 순서대로 / 저장한다');
+select throws_ok($$ select public.reorder_recruitment_questions(array(select id from ids where k in ('q1', 'q2'))) $$,
+  '40001', '목록이 바뀌었습니다. 새로 고친 뒤 다시 옮겨 주세요.', '순서 저장은 / 목록 일부만 보내면 / 막는다');
+insert into ids select 'last_dept', id from public.departments
+  where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order desc, id limit 1;
+select public.reorder_departments(array(select id from public.departments
+  where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order desc, id));
+select is((select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order limit 1),
+  (select id from ids where k = 'last_dept'), '부서 순서를 / 회장단이 / 끌어 놓은 대로 바꾼다');
 select throws_ok($$ select public.save_recruitment_department((select id from ids where k = 'r'), null, '사무국', '', 9) $$,
   '23505', '같은 이름의 모집 국이 이미 있습니다.', '같은 이름 국은 / 두 번 / 넣을 수 없다');
 
@@ -122,14 +130,33 @@ select is((select count(*)::int from public.recruitment_results), 0, '공개 전
 
 set local request.jwt.claims = '{"sub":"e9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select public.set_recruitment_status((select id from ids where k = 'r'), 'close');
+-- 결과 미정인 지원자가 있으면 면접을 끝낼(결과를 공개할) 수 없다
+reset role;
+delete from public.recruitment_results where application_id = (select id from ids where k = 'a');
+set local role authenticated;
+select throws_ok($$ select public.publish_recruitment_results((select id from ids where k = 'r')) $$,
+  '55000', null, '결과 미정인 지원자가 있으면 / 결과를 / 공개할 수 없다');
+select public.set_recruitment_result((select id from ids where k = 'a'), 'PASSED', (select id from ids where k = '홍보국'));
 select public.publish_recruitment_results((select id from ids where k = 'r'));
 set local request.jwt.claims = '{"sub":"b9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select result::text from public.recruitment_results), 'PASSED', '공개 뒤에는 / 자기 결과를 / 본다');
 
--- 명단 등록: 대상 기수의 같은 이름 국(홍보국) 국원으로. 두 번 하면 이미 있음으로 센다
+-- 명단 등록: 대상 기수의 같은 이름 국(홍보국) 국원으로. 기수에 그 부서가 없으면 만든다. 두 번 하면 이미 있음으로 센다
+reset role;
+update public.departments set name = '홍보국(옛 이름)' where term_id = '00000000-0000-0000-0000-000000000001' and name = '홍보국';
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"e9900000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is((select row(email, registered)::text from public.recruitment_passed_list((select id from ids where k = 'r'))),
+  row('test.rc.s1@hanyang.ac.kr', false)::text, '합격자 목록에 / 이메일과 등록 여부가 / 나온다');
+select is(public.register_recruitment_passed((select id from ids where k = 'r'), array[]::uuid[]),
+  '{"registered": 0, "existing": 0, "no_department": 0}'::jsonb, '아무도 고르지 않으면 / 아무도 / 등록하지 않는다');
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 1, "existing": 0, "no_department": 0}'::jsonb, '합격자를 / 가입 승인 명단에 / 넣는다');
+select is((select d.name from public.approved_council_accounts a join public.departments d on d.id = a.department_id
+  where a.term_id = '00000000-0000-0000-0000-000000000001' and a.student_no = '2026000001'),
+  '홍보국', '기수에 같은 이름 부서가 없으면 / 등록할 때 / 만든다');
+select ok((select registered from public.recruitment_passed_list((select id from ids where k = 'r'))),
+  '등록한 합격자는 / 목록에 / 등록됨으로 나온다');
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 0, "existing": 1, "no_department": 0}'::jsonb, '이미 명단에 있으면 / 건너뛴다');
 

@@ -10,7 +10,7 @@ import { PHOTO_MANAGER_ROLES, UUID_PATTERN } from "@/lib/photos/content";
 import { getPhotoPost } from "@/lib/photos/queries";
 import { PhotoForm } from "../../photo-form";
 
-export const metadata: Metadata = { title: "과 활동 수정" };
+export const metadata: Metadata = { title: "사진 수정" };
 
 export default function EditPhotoPage(
   props: PageProps<"/photos/[photoId]/edit">,
@@ -35,7 +35,7 @@ async function EditContent({
   try {
     post = await getPhotoPost(photoId);
   } catch {
-    return <Alert>과 활동을 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
+    return <Alert>갤러리를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   }
   if (!post) notFound();
   return (
@@ -43,7 +43,7 @@ async function EditContent({
       <SecondaryLinkButton href={`/photos/${post.id}`}>
         상세 화면으로
       </SecondaryLinkButton>
-      <PageHeader icon="image" title="과 활동 수정" />
+      <PageHeader icon="image" title="사진 수정" />
       <PhotoForm
         key={`${post.id}:${post.revision}`}
         postId={post.id}

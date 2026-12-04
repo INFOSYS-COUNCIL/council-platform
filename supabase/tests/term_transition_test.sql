@@ -1,7 +1,7 @@
 -- 기수 넘기기: 준비·차기 회장단·전원 동의·넘기기 권한과 결과 테스트
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(18);
+select plan(19);
 
 -- E1, E2: 현재 회장단 / D: 국장 / N: 차기 회장으로 등록할 (이미 가입한) 사람
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -44,6 +44,7 @@ select throws_ok($$ select public.prepare_next_term('가짜 다음 기수') $$,
 set local request.jwt.claims = '{"sub":"e5500000-0000-0000-0000-000000000001","role":"authenticated"}';
 select lives_ok($$ select public.prepare_next_term('가짜 다음 기수') $$, '회장단은 / 다음 기수를 / 준비한다');
 select is((public.term_transition_preview() -> 'next' ->> 'generation')::int, 18, '기수 번호는 / 지금 번호 + 1로 / 정해진다');
+select hasnt_function('public', 'prepare_next_term', array['text', 'integer'], '기수 번호를 / 직접 고르는 함수는 / 없다');
 select throws_ok($$ select public.set_term_transition_approval(true) $$,
   '55000', '차기 회장단을 한 명 이상 등록한 뒤 동의할 수 있습니다.', '차기 회장단이 없으면 / 동의할 수 / 없다');
 select throws_ok($$ select public.add_next_executive('someone@example.com') $$,
