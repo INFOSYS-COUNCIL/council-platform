@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createLink, deleteLink, toggleLink, updateLink } from "./actions";
 
 export const metadata: Metadata = {
-  title: "바로가기 링크",
+  title: "바로가기 설정",
 };
 
 const ROUTE = ADMIN_ROUTES.links;
@@ -24,7 +24,7 @@ export default function LinksPage() {
     <div className="space-y-6">
       <PageHeader
         icon="settings"
-        title="바로가기 링크"
+        title="바로가기 설정"
         description="대시보드에 보이는 외부 서비스 링크입니다. 기수가 바뀌어도 유지됩니다."
       />
       <Suspense fallback={<Skeleton className="h-64" />}>

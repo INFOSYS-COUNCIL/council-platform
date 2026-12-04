@@ -6,11 +6,11 @@ describe("adminRoutesFor", () => {
     expect(adminRoutesFor("EXECUTIVE").map((r) => r.href)).toEqual([
       "/admin/members",
       "/admin/approved-accounts",
+      "/admin/contacts",
+      "/admin/term",
       "/admin/settings",
       "/admin/departments",
       "/admin/positions",
-      "/admin/term",
-      "/admin/contacts",
       "/admin/links",
       "/admin/templates",
     ]);

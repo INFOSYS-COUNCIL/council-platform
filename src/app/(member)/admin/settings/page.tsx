@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
+import { Fold, FoldList } from "@/components/ui/fold";
 import { TextField } from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
@@ -34,11 +35,15 @@ async function SettingsForm() {
   const { name, generation, dueSoonDays, brandColor, logoUrl } =
     await getCouncilProfile();
   return (
-    <div className="max-w-3xl space-y-6">
-      <BrandForm initialColor={brandColor} />
-      <LogoForm logoUrl={logoUrl} />
-      <section className="workspace-panel p-5 sm:p-6">
-        <h2 className="mb-4 text-lg font-semibold">학생회 정보</h2>
+    <div className="max-w-3xl">
+      <FoldList>
+      <Fold title="사이트 디자인" summary={`대표 색상 ${brandColor}`}>
+        <BrandForm initialColor={brandColor} />
+      </Fold>
+      <Fold title="학생회 프로필 사진" summary={logoUrl ? "등록됨" : "없음"}>
+        <LogoForm logoUrl={logoUrl} />
+      </Fold>
+      <Fold title="학생회 정보" summary={generation ? `${name} · 제 ${generation}대` : name}>
         <ActionForm
           action={saveCouncilName}
           submitLabel="이름·기수 저장"
@@ -62,9 +67,8 @@ async function SettingsForm() {
             hint="숫자만 입력합니다. 예: 17 → 제 17대 정보시스템학과 학생회. 비우면 기수를 표시하지 않습니다."
           />
         </ActionForm>
-      </section>
-      <section className="workspace-panel p-5 sm:p-6">
-        <h2 className="mb-4 text-lg font-semibold">업무 기준</h2>
+      </Fold>
+      <Fold title="업무 기준" summary={`마감 ${dueSoonDays}일 전부터 임박`}>
         <ActionForm action={saveTaskDueSoon} submitLabel="마감 임박 기준 저장">
           <TextField
             label="마감 임박 기준 (일 전)"
@@ -78,7 +82,8 @@ async function SettingsForm() {
             hint="0~365일. 마감일까지 남은 날짜가 이 값 이하인 업무와 마감이 지난 업무를 목록 위에 모읍니다. 0일이면 마감 당일부터 표시합니다."
           />
         </ActionForm>
-      </section>
+      </Fold>
+      </FoldList>
     </div>
   );
 }

@@ -8,14 +8,26 @@ export const ADMIN_ROUTES = {
   members: {
     href: "/admin/members",
     label: "학생회 목록",
-    group: "구성원 관리",
+    group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
   },
   approvedAccounts: {
     href: "/admin/approved-accounts",
     label: "학생회 등록",
-    group: "구성원 관리",
+    group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
+  },
+  contacts: {
+    href: "/admin/contacts",
+    label: "학생회 연락망",
+    group: "학생회 관리",
+    roles: ["EXECUTIVE"],
+  },
+  term: {
+    href: "/admin/term",
+    label: "기수 관리",
+    group: "학생회 관리",
+    roles: ["EXECUTIVE"],
   },
   settings: {
     href: "/admin/settings",
@@ -35,22 +47,10 @@ export const ADMIN_ROUTES = {
     group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
-  term: {
-    href: "/admin/term",
-    label: "기수 관리",
-    group: "조직 설정",
-    roles: ["EXECUTIVE"],
-  },
-  contacts: {
-    href: "/admin/contacts",
-    label: "학생회 연락망",
-    group: "조직 설정",
-    roles: ["EXECUTIVE"],
-  },
   links: {
     href: "/admin/links",
-    label: "대시보드 바로가기",
-    group: "대시보드 바로가기",
+    label: "바로가기 설정",
+    group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
   templates: {
