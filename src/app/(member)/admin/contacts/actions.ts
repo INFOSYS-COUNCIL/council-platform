@@ -67,3 +67,17 @@ export async function deleteContact(_previous: ActionState, data: FormData): Pro
   refresh();
   return actionSuccess("연락처를 지웠습니다.");
 }
+
+// 사이트가 생기기 전 기수를 기록용(이미 끝난 기수)으로 만든다. 번호 규칙은 DB 함수가 검사한다
+export async function addPastTerm(_previous: ActionState, data: FormData): Promise<ActionState> {
+  await requireMember(ROUTE.href, ROUTE.roles);
+  const name = String(data.get("name") ?? "").trim();
+  const generation = Number(data.get("generation"));
+  if (!name) return actionFailure("기수 이름을 입력해 주세요.");
+  if (!Number.isInteger(generation)) return actionFailure("기수 번호를 숫자로 입력해 주세요.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_past_term", { p_name: name, p_generation: generation });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("지난 기수를 추가했습니다. 기수 선택에서 고를 수 있습니다.");
+}

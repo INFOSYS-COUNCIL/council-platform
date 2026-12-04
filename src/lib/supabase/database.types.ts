@@ -1203,6 +1203,9 @@ isOneToOne: false
 "add_next_executive":
 { Args: { "p_email": string }; Returns: string
                            },
+"add_past_term":
+{ Args: { "p_generation": number,"p_name": string }; Returns: string
+                           },
 "add_suggestion_message":
 { Args: { "p_body": string,"p_suggestion_id": string,"p_type": Database["public"]['Enums']["suggestion_message_type"] }; Returns: {
               "approved_at": string | null,
