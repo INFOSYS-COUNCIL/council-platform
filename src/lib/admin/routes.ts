@@ -35,6 +35,12 @@ export const ADMIN_ROUTES = {
     group: "조직 설정",
     roles: ["EXECUTIVE"],
   },
+  term: {
+    href: "/admin/term",
+    label: "기수 넘기기",
+    group: "조직 설정",
+    roles: ["EXECUTIVE"],
+  },
   links: {
     href: "/admin/links",
     label: "대시보드 바로가기",
