@@ -286,6 +286,32 @@ begin
 end;
 $$;
 
+-- 보드에서 칸을 옮긴다. 면접 전·완료는 결과를 비우고 완료 표시만 바꾼다(결과가 있으면 회장단만).
+-- 합격·불합격은 회장단만, 합격 국을 안 주면 1지망 국으로 한다. 결과를 정하면 면접 완료로도 표시한다
+create function public.move_recruitment_interview_stage(p_application_id uuid, p_stage text, p_department_id uuid)
+returns void language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if p_stage in ('PASSED', 'FAILED') or exists (select 1 from public.recruitment_results where application_id = p_application_id) then
+    perform private.require_recruitment_manager();
+  end if;
+  case p_stage
+    when 'BEFORE', 'DONE' then
+      if exists (select 1 from public.recruitment_results where application_id = p_application_id) then
+        perform public.set_recruitment_result(p_application_id, null, null);
+      end if;
+      perform public.set_recruitment_interview_done(p_application_id, p_stage = 'DONE');
+    when 'PASSED', 'FAILED' then
+      perform public.set_recruitment_result(p_application_id, p_stage::public.recruitment_result,
+        case when p_stage = 'PASSED' then coalesce(p_department_id, (
+          select department_id from public.recruitment_choices where application_id = p_application_id order by priority limit 1
+        )) end);
+      perform public.set_recruitment_interview_done(p_application_id, true);
+    else
+      raise exception '알 수 없는 칸입니다.' using errcode = '22023';
+  end case;
+end;
+$$;
+
 revoke all on function
   public.save_recruitment_interview_question(uuid, uuid, uuid, text),
   public.move_recruitment_interview_question(uuid, boolean),
@@ -293,7 +319,8 @@ revoke all on function
   public.import_recruitment_interview_questions(uuid, uuid),
   public.save_recruitment_interview(uuid, timestamptz, text),
   public.set_recruitment_interview_done(uuid, boolean),
-  public.save_recruitment_interview_note(uuid, uuid, text)
+  public.save_recruitment_interview_note(uuid, uuid, text),
+  public.move_recruitment_interview_stage(uuid, text, uuid)
 from public, anon;
 grant execute on function
   public.save_recruitment_interview_question(uuid, uuid, uuid, text),
@@ -302,5 +329,6 @@ grant execute on function
   public.import_recruitment_interview_questions(uuid, uuid),
   public.save_recruitment_interview(uuid, timestamptz, text),
   public.set_recruitment_interview_done(uuid, boolean),
-  public.save_recruitment_interview_note(uuid, uuid, text)
+  public.save_recruitment_interview_note(uuid, uuid, text),
+  public.move_recruitment_interview_stage(uuid, text, uuid)
 to authenticated;

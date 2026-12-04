@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { useOptimistic, useState, useTransition } from "react";
+import { INTERVIEW_STAGES, type InterviewStage } from "@/lib/recruitment";
+import { moveInterviewStage } from "../../actions";
+
+export type BoardCard = {
+  id: string;
+  name: string;
+  time: string;
+  choices: string[];
+  passedDept: string | null;
+  stage: InterviewStage;
+  noteCount: number;
+  href: string;
+};
+
+// 칸 사이를 드래그로 옮긴다. 키보드·터치로는 카드를 열어 옆 패널의 "진행"에서 옮긴다
+export function InterviewBoard({ cards, openId, canDecide }: { cards: BoardCard[]; openId: string; canDecide: boolean }) {
+  const [shown, move] = useOptimistic(cards, (list, { id, stage }: { id: string; stage: InterviewStage }) =>
+    list.map((c) => (c.id === id ? { ...c, stage } : c)),
+  );
+  const [, startTransition] = useTransition();
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<InterviewStage | null>(null);
+  const [error, setError] = useState("");
+  // 결과 칸(합격·불합격)은 회장단만 놓을 수 있다
+  const canDrop = (stage: InterviewStage) => canDecide || stage === "BEFORE" || stage === "DONE";
+
+  function drop(stage: InterviewStage) {
+    const id = dragging;
+    setDragging(null);
+    setOver(null);
+    if (!id || !canDrop(stage) || shown.find((c) => c.id === id)?.stage === stage) return;
+    setError("");
+    startTransition(async () => {
+      move({ id, stage });
+      const result = await moveInterviewStage(id, stage);
+      if (result.status === "error") setError(result.message);
+    });
+  }
+
+  return (
+    <div className="space-y-3">
+      {error && (
+        <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <div className="overflow-x-auto pb-2">
+        <div className="grid min-w-[56rem] grid-cols-4 gap-4">
+          {INTERVIEW_STAGES.map(({ stage, label }) => {
+            const list = shown.filter((c) => c.stage === stage);
+            const active = dragging !== null && over === stage && canDrop(stage);
+            return (
+              <section
+                key={stage}
+                aria-label={`${label} ${list.length}명`}
+                onDragOver={(e) => {
+                  if (!dragging || !canDrop(stage)) return;
+                  e.preventDefault();
+                  setOver(stage);
+                }}
+                onDragLeave={() => setOver((s) => (s === stage ? null : s))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  drop(stage);
+                }}
+                className={`flex min-h-[32rem] min-w-0 flex-col rounded-xl border p-3 transition-colors ${
+                  active ? "border-accent bg-blue-50 dark:bg-blue-950/30" : "border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+                } ${dragging && !canDrop(stage) ? "opacity-50" : ""}`}
+              >
+                <h3 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
+                  {label}
+                  <span className="font-normal text-muted tabular-nums">{list.length}</span>
+                </h3>
+                {list.length === 0 ? (
+                  <p className="mt-6 text-center text-sm text-muted">비어 있습니다.</p>
+                ) : (
+                  <ul className="space-y-3">
+                    {list.map((c) => (
+                      <li key={c.id}>
+                        <Link
+                          href={c.href}
+                          scroll={false}
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", c.id);
+                            setDragging(c.id);
+                          }}
+                          onDragEnd={() => {
+                            setDragging(null);
+                            setOver(null);
+                          }}
+                          aria-current={c.id === openId ? "true" : undefined}
+                          className={`block cursor-grab rounded-lg border border-zinc-200 bg-white p-4 shadow-sm hover:border-accent focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing aria-[current]:border-accent dark:border-zinc-800 dark:bg-zinc-950 ${
+                            dragging === c.id ? "opacity-40" : ""
+                          }`}
+                        >
+                          <span className="block text-base font-semibold">{c.name}</span>
+                          <span className="mt-1 block text-xs text-muted">{c.time || "일정 미정"}</span>
+                          <span className="mt-2 grid grid-cols-[4rem_1fr] gap-x-2 gap-y-0.5 text-xs">
+                            {c.choices.map((d, i) => (
+                              <span key={d} className="contents">
+                                <span className="text-muted">{i + 1}지망</span>
+                                <span className="truncate">{d}</span>
+                              </span>
+                            ))}
+                            {c.passedDept && (
+                              <span className="contents">
+                                <span className="text-muted">합격 부서</span>
+                                <span className="truncate font-semibold">{c.passedDept}</span>
+                              </span>
+                            )}
+                            <span className="text-muted">기록</span>
+                            <span className="tabular-nums">{c.noteCount}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

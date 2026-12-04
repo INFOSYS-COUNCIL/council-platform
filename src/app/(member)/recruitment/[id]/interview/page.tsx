@@ -12,9 +12,10 @@ import { SelectField, TextareaField, TextField } from "@/components/ui/form-fiel
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
+import { InterviewBoard } from "./interview-board";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, isoToSeoulLocal } from "@/lib/dates";
-import { INTERVIEW_STAGES, interviewStage, PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
+import { interviewStage, PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
 import {
   deleteInterviewQuestion,
@@ -126,6 +127,14 @@ async function Content({
       };
     });
   const open = cards.find((c) => c.id === openId);
+  const [{ data: answers }, { data: formQuestions }] = open
+    ? await Promise.all([
+        supabase.from("recruitment_answers").select("question_id, question_label, answer").eq("application_id", open.id),
+        supabase.from("recruitment_questions").select("id, sort_order").eq("recruitment_id", id),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const formOrder = new Map((formQuestions ?? []).map((q) => [q.id, q.sort_order]));
+  const openAnswers = [...(answers ?? [])].sort((x, y) => (formOrder.get(x.question_id) ?? 0) - (formOrder.get(y.question_id) ?? 0));
   const importable = (sources ?? []).filter((x) => (x.recruitment_interview_questions[0]?.count ?? 0) > 0);
 
   return (
@@ -165,52 +174,27 @@ async function Content({
         {cards.length === 0 ? (
           <EmptyState title="면접할 지원자가 없습니다" description="제출된 지원서가 여기에 칸별로 모입니다." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {INTERVIEW_STAGES.map(({ stage, label }) => {
-              const list = cards.filter((c) => c.stage === stage);
-              return (
-                <section key={stage} aria-label={`${label} ${list.length}명`} className="min-w-0 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-                  <h3 className="mb-3 flex items-center justify-between text-sm font-semibold">
-                    {label}
-                    <span className="text-muted tabular-nums">{list.length}</span>
-                  </h3>
-                  {list.length === 0 ? (
-                    <p className="text-xs text-muted">없음</p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {list.map((c) => (
-                        <li key={c.id}>
-                          <Link
-                            href={href({ app: c.id, ...(tab === "compare" ? { tab } : {}) })}
-                            scroll={false}
-                            aria-current={c.id === openId ? "true" : undefined}
-                            className="block rounded-lg border border-zinc-200 bg-white p-3 text-sm hover:border-accent focus-visible:outline-2 focus-visible:outline-accent aria-[current]:border-accent dark:border-zinc-800 dark:bg-zinc-950"
-                          >
-                            <span className="flex items-center justify-between gap-2">
-                              <span className="font-medium">{c.name}</span>
-                              <span className="text-xs text-muted tabular-nums">{c.student_no}</span>
-                            </span>
-                            <span className="mt-1 block truncate text-xs text-muted">
-                              {c.stage === "PASSED"
-                                ? `${deptName.get(c.res?.department_id ?? "")} 합격`
-                                : c.choices.map((d, i) => `${i + 1}지망 ${deptName.get(d)}`).join(" · ")}
-                            </span>
-                            <span className="mt-1 flex items-center justify-between gap-2 text-xs text-muted">
-                              <span>{c.iv?.scheduled_at ? formatDateTime(c.iv.scheduled_at) : "일정 미정"}</span>
-                              <span>기록 {c.noteCount}</span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+          <InterviewBoard
+            openId={openId}
+            canDecide={editable && r.status === "PUBLISHED"}
+            cards={cards.map((c) => ({
+              id: c.id,
+              name: c.name,
+              time: c.iv?.scheduled_at ? formatDateTime(c.iv.scheduled_at) : "",
+              choices: c.choices.map((d) => deptName.get(d) ?? ""),
+              passedDept: c.res?.result === "PASSED" ? (deptName.get(c.res.department_id ?? "") ?? null) : null,
+              stage: c.stage,
+              noteCount: c.noteCount,
+              href: href({ app: c.id, ...(tab === "compare" ? { tab } : {}) }),
+            }))}
+          />
         )}
       </Section>
 
+      {open && (
+        // 뒤 화면을 어둡게 덮고, 누르면 패널을 닫는다
+        <Link href={href({})} scroll={false} aria-label="면접 기록 닫기" tabIndex={-1} className="fixed inset-0 z-30 bg-black/40" />
+      )}
       {open && (
         <aside
           aria-label={`${open.name} 면접`}
@@ -223,43 +207,63 @@ async function Content({
             </Link>
           </div>
           <div className="space-y-6 p-5">
-            <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 text-sm">
-              <dt className="text-muted">학번</dt>
-              <dd className="tabular-nums">{open.student_no}</dd>
-              <dt className="text-muted">전화번호</dt>
-              <dd>
-                <a href={`tel:${open.phone}`} className="underline">{open.phone}</a>
-              </dd>
-              {open.choices.map((d, i) => (
-                <div key={d} className="contents">
-                  <dt className="text-muted">{i + 1}지망</dt>
-                  <dd>{deptName.get(d)}</dd>
-                </div>
-              ))}
-              <dt className="text-muted">지원서</dt>
-              <dd>
-                <Link href={`/recruitment/${r.id}/applications/${open.id}`} className="underline">
-                  답변·메모 보기
-                </Link>
-              </dd>
-            </dl>
+            <section>
+              <h3 className="text-lg font-semibold">지원자 정보</h3>
+              <dl className="mt-2 divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+                {[
+                  { label: "이름", value: open.name },
+                  { label: "학번", value: <span className="tabular-nums">{open.student_no}</span> },
+                  { label: "연락처", value: <a href={`tel:${open.phone}`} className="tabular-nums hover:underline">{open.phone}</a> },
+                  ...open.choices.map((d, i) => ({ label: `${i + 1}지망 부서`, value: deptName.get(d) })),
+                  {
+                    label: "면접 일시",
+                    value: open.iv?.scheduled_at ? `${formatDateTime(open.iv.scheduled_at)}${open.iv.location ? ` · ${open.iv.location}` : ""}` : "미정",
+                  },
+                ].map((row) => (
+                  <div key={row.label} className="grid grid-cols-[6.5rem_1fr] gap-3 py-3">
+                    <dt className="text-muted">{row.label}</dt>
+                    <dd className="min-w-0 break-words">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-            <section className="space-y-3">
-              <h3 className="font-semibold">면접 일정</h3>
-              <p className="text-sm">
-                {open.iv?.scheduled_at ? formatDateTime(open.iv.scheduled_at) : "시각 미정"}
-                {open.iv?.location && ` · ${open.iv.location}`}
-              </p>
-              {editable && (
-                <DialogButton label="일정 정하기" title={`${open.name} 면접 일정`}>
-                  <ActionForm action={saveInterview} submitLabel="일정 저장">
-                    <input type="hidden" name="applicationId" value={open.id} />
-                    <DateTimePicker label="면접 시각" name="scheduledAt" defaultValue={isoToSeoulLocal(open.iv?.scheduled_at)} hint="비우면 시각 미정으로 둡니다." />
-                    <TextField id="iv-location" label="장소" name="location" maxLength={100} defaultValue={open.iv?.location ?? ""} />
-                  </ActionForm>
-                </DialogButton>
+            <section>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold">지원서</h3>
+                <Link href={`/recruitment/${r.id}/applications/${open.id}`} className="text-sm underline">
+                  메모 보기·남기기
+                </Link>
+              </div>
+              {openAnswers.length === 0 ? (
+                <p className="mt-2 text-sm text-muted">질문이 없는 모집입니다.</p>
+              ) : (
+                <dl className="mt-2 space-y-4 text-sm">
+                  {openAnswers.map((x) => (
+                    <div key={x.question_id}>
+                      <dt className="font-semibold">{x.question_label}</dt>
+                      <dd className="mt-1 whitespace-pre-wrap break-words leading-relaxed">
+                        {/^https?:\/\//.test(x.answer) ? (
+                          <a href={x.answer} target="_blank" rel="noopener noreferrer" className="underline">{x.answer}</a>
+                        ) : (
+                          x.answer || <span className="text-muted">(답 없음)</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               )}
             </section>
+
+            {editable && (
+              <DialogButton label="일정 정하기" title={`${open.name} 면접 일정`}>
+                <ActionForm action={saveInterview} submitLabel="일정 저장">
+                  <input type="hidden" name="applicationId" value={open.id} />
+                  <DateTimePicker label="면접 시각" name="scheduledAt" defaultValue={isoToSeoulLocal(open.iv?.scheduled_at)} hint="비우면 시각 미정으로 둡니다." />
+                  <TextField id="iv-location" label="장소" name="location" maxLength={100} defaultValue={open.iv?.location ?? ""} />
+                </ActionForm>
+              </DialogButton>
+            )}
 
             <section className="space-y-3">
               <h3 className="font-semibold">진행</h3>

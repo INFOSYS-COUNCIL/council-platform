@@ -250,3 +250,11 @@ export async function saveInterviewNote(_previous: ActionState, data: FormData):
   );
   return done(error, "기록을 저장했습니다.");
 }
+
+// 보드에서 드래그로 칸을 옮길 때 부른다(폼이 아니라 값으로 받는다)
+export async function moveInterviewStage(applicationId: string, stage: string): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("move_recruitment_interview_stage", { p_application_id: applicationId, p_stage: stage, p_department_id: null as unknown as string }),
+  );
+  return done(error, "옮겼습니다.");
+}

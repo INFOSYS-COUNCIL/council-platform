@@ -1,7 +1,7 @@
 -- 학생회 모집 면접: 질문(공통·국별)·일정·완료 표시·면접관 기록과 열람 권한
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(16);
+select plan(20);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -99,6 +99,19 @@ select is((select count(*)::int from public.recruitment_interview_notes), 0, '�
 set local request.jwt.claims = '{"sub":"d9910000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(array(select body from public.recruitment_interview_notes where application_id = (select id from ids where k = 'a')),
   array['차분하고 구체적'], '빈 기록을 저장하면 / 내 기록만 / 지운다');
+
+-- 보드 칸 옮기기: 국장은 결과 칸으로 못 옮기고, 회장단이 합격으로 옮기면 1지망 국 합격
+select throws_ok($$ select public.move_recruitment_interview_stage((select id from ids where k = 'a'), 'PASSED', null) $$,
+  '42501', '회장단만 모집을 관리할 수 있습니다.', '국장은 / 합격 칸으로 / 옮길 수 없다');
+select lives_ok($$ select public.move_recruitment_interview_stage((select id from ids where k = 'a'), 'BEFORE', null) $$,
+  '국장도 / 면접 전·완료 칸은 / 옮긴다');
+set local request.jwt.claims = '{"sub":"e9910000-0000-0000-0000-000000000001","role":"authenticated"}';
+select public.move_recruitment_interview_stage((select id from ids where k = 'a'), 'PASSED', null);
+select is((select department_id from public.recruitment_results where application_id = (select id from ids where k = 'a')),
+  (select id from ids where k = '사무국'), '합격 칸으로 옮기면 / 1지망 국으로 / 합격한다');
+select public.move_recruitment_interview_stage((select id from ids where k = 'a'), 'DONE', null);
+select is((select count(*)::int from public.recruitment_results where application_id = (select id from ids where k = 'a')),
+  0, '면접 완료 칸으로 / 되돌리면 / 결과를 비운다');
 
 select * from finish();
 rollback;

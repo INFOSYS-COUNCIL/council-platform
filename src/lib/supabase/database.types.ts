@@ -2116,6 +2116,9 @@ isOneToOne: false
 "move_recruitment_interview_question":
 { Args: { "p_id": string,"p_up": boolean }; Returns: undefined
                            },
+"move_recruitment_interview_stage":
+{ Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
+                           },
 "move_recruitment_question":
 { Args: { "p_id": string,"p_up": boolean }; Returns: undefined
                            },
