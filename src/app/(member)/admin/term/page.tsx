@@ -99,7 +99,15 @@ export default function Page() {
 }
 
 async function Content() {
-  await requireMember(ROUTE.href, ROUTE.roles);
+  const membership = await requireMember(ROUTE.href, ROUTE.roles);
+  // 차기 회장단은 인수인계 중 회장단 권한을 쓰지만, 기수 넘기기는 지금 회장단만 한다(DB도 막는다)
+  if (membership.successor)
+    return (
+      <Alert tone="info">
+        차기 회장단으로 인수인계 중입니다. 다음 기수 준비와 넘기기는 지금
+        회장단이 진행합니다.
+      </Alert>
+    );
   const supabase = await createClient();
   const [{ data, error }, userId, { data: summary }] = await Promise.all([
     supabase.rpc("term_transition_preview"),

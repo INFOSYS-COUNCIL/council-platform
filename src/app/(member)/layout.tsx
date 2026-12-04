@@ -257,7 +257,9 @@ async function MemberSidebar({
     <Sidebar
       groups={groups}
       footer={footer}
-      roleLabel={membership ? ROLE_LABELS[membership.role] : "학생"}
+      roleLabel={
+        membership.successor ? "차기 회장단" : ROLE_LABELS[membership.role]
+      }
       platformName={platformName}
       logoUrl={logoUrl}
     />
