@@ -1033,16 +1033,74 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"terms": {
+                },"term_transition_approvals": {
                   Row: {
-                    "created_at": string,"ends_on": string | null,"id": string,"name": string,"starts_on": string | null,"status": Database["public"]['Enums']["term_status"]
+                    "approved_at": string,"term_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"ends_on"?: string | null,"id"?: string,"name": string,"starts_on"?: string | null,"status"?: Database["public"]['Enums']["term_status"]
+                    "approved_at"?: string,"term_id": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"ends_on"?: string | null,"id"?: string,"name"?: string,"starts_on"?: string | null,"status"?: Database["public"]['Enums']["term_status"]
+                    "approved_at"?: string,"term_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "term_transition_approvals_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "term_transition_approvals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"term_transitions": {
+                  Row: {
+                    "created_at": string,"from_generation": number | null,"from_term_id": string,"id": string,"moved_suggestions": number,"to_generation": number | null,"to_term_id": string,"transitioned_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"from_generation"?: number | null,"from_term_id": string,"id"?: string,"moved_suggestions": number,"to_generation"?: number | null,"to_term_id": string,"transitioned_by": string
+                  }
+                  Update: {
+                    "created_at"?: string,"from_generation"?: number | null,"from_term_id"?: string,"id"?: string,"moved_suggestions"?: number,"to_generation"?: number | null,"to_term_id"?: string,"transitioned_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "term_transitions_from_term_id_fkey"
+      columns: ["from_term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "term_transitions_to_term_id_fkey"
+      columns: ["to_term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "term_transitions_transitioned_by_fkey"
+      columns: ["transitioned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"terms": {
+                  Row: {
+                    "created_at": string,"ends_on": string | null,"generation": number | null,"id": string,"name": string,"starts_on": string | null,"status": Database["public"]['Enums']["term_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_on"?: string | null,"generation"?: number | null,"id"?: string,"name": string,"starts_on"?: string | null,"status"?: Database["public"]['Enums']["term_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_on"?: string | null,"generation"?: number | null,"id"?: string,"name"?: string,"starts_on"?: string | null,"status"?: Database["public"]['Enums']["term_status"]
                   }
                   Relationships: [
                     
@@ -1115,6 +1173,9 @@ isOneToOne: false
                            },
 "add_meeting_editor":
 { Args: { "p_meeting_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"add_next_executive":
+{ Args: { "p_email": string }; Returns: string
                            },
 "add_suggestion_message":
 { Args: { "p_body": string,"p_suggestion_id": string,"p_type": Database["public"]['Enums']["suggestion_message_type"] }; Returns: {
@@ -1225,6 +1286,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"cancel_next_term":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "change_event_status":
 { Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["event_status"] }; Returns: {
               "created_at": string,
@@ -1675,6 +1739,9 @@ isOneToOne: false
               "assigned_open_tasks": number,"managed_open_tasks": number,"restricted_managed_tasks": number
             }[]
                            },
+"prepare_next_term":
+{ Args: { "p_generation"?: number,"p_name": string }; Returns: string
+                           },
 "reactivate_membership":
 { Args: { "p_account_id": string }; Returns: {
               "approved_account_id": string | null,
@@ -1724,6 +1791,9 @@ isOneToOne: false
                            },
 "remove_meeting_editor":
 { Args: { "p_meeting_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"remove_next_executive":
+{ Args: { "p_account_id": string }; Returns: undefined
                            },
 "remove_task_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
@@ -2080,6 +2150,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_term_transition_approval":
+{ Args: { "p_approve": boolean }; Returns: undefined
+                           },
 "submit_suggestion":
 { Args: { "p_content": string,"p_request_id": string,"p_title": string,"p_visibility"?: string }; Returns: string
                            },
@@ -2087,6 +2160,12 @@ isOneToOne: false
 { Args: { "p_suggestion_id": string }; Returns: {
               "display_name": string,"email": string
             }[]
+                           },
+"term_transition_preview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"transition_term":
+{ Args: { "p_confirm_name": string }; Returns: string
                            },
 "update_approved_account":
 { Args: { "p_account_id": string,"p_department_id"?: string,"p_position_id"?: string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: {
