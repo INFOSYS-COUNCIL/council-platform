@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ROLE_LABELS } from "@/lib/auth/roles";
@@ -26,7 +27,15 @@ const ROUTE = ADMIN_ROUTES.members;
 export default function MembersPage(props: PageProps<"/admin/members">) {
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader icon="user" title="학생회 명단" />
+      <PageHeader
+        icon="user"
+        title="학생회 명단"
+        actions={
+          <SecondaryLinkButton href={ADMIN_ROUTES.approvedAccounts.href} icon="plus">
+            직접 등록
+          </SecondaryLinkButton>
+        }
+      />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <MembersContent searchParams={props.searchParams} />
       </Suspense>

@@ -36,7 +36,7 @@ function DeptFields({ rid, d, nextOrder = 0 }: { rid: string; d?: Dept; nextOrde
     <>
       <input type="hidden" name="recruitmentId" value={rid} />
       {d && <input type="hidden" name="id" value={d.id} />}
-      <TextField id={`dn-${d?.id ?? "new"}`} label="국 이름" name="name" required maxLength={30} defaultValue={d?.name} hint="대상 기수의 부서 이름과 같게 적어야 합격자를 그 부서로 등록합니다." />
+      <TextField id={`dn-${d?.id ?? "new"}`} label="국 이름" name="name" required maxLength={30} defaultValue={d?.name} hint="합격자를 학생회에 등록할 때 이 이름의 부서로 들어갑니다. 기수에 없으면 새로 만듭니다." />
       <TextareaField id={`dd-${d?.id ?? "new"}`} label="소개" name="description" rows={3} maxLength={500} defaultValue={d?.description} />
       <input type="hidden" name="sortOrder" value={d?.sort_order ?? nextOrder} />
     </>

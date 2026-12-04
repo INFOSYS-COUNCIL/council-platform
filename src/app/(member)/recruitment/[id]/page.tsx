@@ -134,7 +134,7 @@ async function Content({
                 <ActionForm action={registerPassed} submitLabel="학생회에 등록">
                   <input type="hidden" name="id" value={r.id} />
                   <p className="text-sm">
-                    합격자가 지원한 계정(학교 이메일·학번) 그대로 {r.term?.name} 학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서로
+                    합격자가 지원한 계정(학교 이메일·학번) 그대로 {r.term?.name} 학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은 이름의 부서(없으면 새로 만듦)로
                     들어가며, 이미 등록된 사람은 건너뜁니다. 합격자가 다음에 로그인하면 바로 학생회 구성원이 됩니다.
                   </p>
                 </ActionForm>

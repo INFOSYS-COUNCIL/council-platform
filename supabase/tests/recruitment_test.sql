@@ -1,7 +1,7 @@
 -- 학생회 모집: 공고 → 지원 → 열람 권한(회장단·열람자·국장) → 결과 → 공개 → 명단 등록
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -134,10 +134,16 @@ select public.publish_recruitment_results((select id from ids where k = 'r'));
 set local request.jwt.claims = '{"sub":"b9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select result::text from public.recruitment_results), 'PASSED', '공개 뒤에는 / 자기 결과를 / 본다');
 
--- 명단 등록: 대상 기수의 같은 이름 국(홍보국) 국원으로. 두 번 하면 이미 있음으로 센다
+-- 명단 등록: 대상 기수의 같은 이름 국(홍보국) 국원으로. 기수에 그 부서가 없으면 만든다. 두 번 하면 이미 있음으로 센다
+reset role;
+update public.departments set name = '홍보국(옛 이름)' where term_id = '00000000-0000-0000-0000-000000000001' and name = '홍보국';
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"e9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 1, "existing": 0, "no_department": 0}'::jsonb, '합격자를 / 가입 승인 명단에 / 넣는다');
+select is((select d.name from public.approved_council_accounts a join public.departments d on d.id = a.department_id
+  where a.term_id = '00000000-0000-0000-0000-000000000001' and a.student_no = '2026000001'),
+  '홍보국', '기수에 같은 이름 부서가 없으면 / 등록할 때 / 만든다');
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 0, "existing": 1, "no_department": 0}'::jsonb, '이미 명단에 있으면 / 건너뛴다');
 

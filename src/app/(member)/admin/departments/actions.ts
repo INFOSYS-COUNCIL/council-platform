@@ -13,18 +13,6 @@ function fields(data: FormData) {
   return { name };
 }
 
-export async function createItem(_previous: ActionState, data: FormData): Promise<ActionState> {
-  const membership = await requireMember(ROUTE.href, ROUTE.roles);
-  const value = fields(data);
-  if (value.error) return value.error;
-  const supabase = await createClient();
-  // 새 항목은 맨 뒤에 둔다. 순서는 목록에서 끌어서 바꾼다
-  const { data: last } = await supabase.from("departments").select("sort_order").eq("term_id", membership.termId).order("sort_order", { ascending: false }).limit(1).maybeSingle();
-  const { error } = await supabase.rpc("create_department", { p_term_id: membership.termId, p_name: value.name!, p_sort_order: (last?.sort_order ?? 0) + 1 });
-  if (error) return actionFailure(rpcErrorMessage(error));
-  refresh();
-  return actionSuccess("부서를 추가했습니다.");
-}
 
 export async function updateItem(_previous: ActionState, data: FormData): Promise<ActionState> {
   await requireMember(ROUTE.href, ROUTE.roles);

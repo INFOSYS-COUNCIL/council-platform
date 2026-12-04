@@ -23,5 +23,5 @@ async function AdminNavLoader() {
   const routes = adminRoutesFor(membership.role);
   if (routes.length === 0) return null;
 
-  return <AdminNav routes={routes.map(({ href, label, group }) => ({ href, label, group }))} />;
+  return <AdminNav routes={routes.map((r) => ({ href: r.href, label: r.label, group: r.group, hideTab: "hideTab" in r && r.hideTab }))} />;
 }

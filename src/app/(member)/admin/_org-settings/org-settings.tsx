@@ -23,6 +23,7 @@ export function OrgSettings({
   label,
   items,
   create,
+  emptyHint,
   reorder,
   update,
   setActive,
@@ -30,16 +31,13 @@ export function OrgSettings({
 }: {
   label: string;
   items: OrgItem[];
-  create: Action;
+  create?: Action;
+  emptyHint?: string;
   reorder: (ids: string[]) => Promise<ActionState>;
   update: Action;
   setActive: Action;
   remove: Action;
 }) {
-  const [createState, createAction] = useActionState(
-    create,
-    initialActionState,
-  );
   const sorted = [...items].sort(
     (a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name),
   );
@@ -47,32 +45,12 @@ export function OrgSettings({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted">≡ 손잡이를 끌어 순서를 바꿉니다.</p>
-        <DialogButton
-          label={`${label} 추가`}
-          title={`새 ${label} 추가`}
-          icon="plus"
-        >
-          <form action={createAction} className="space-y-3">
-            <TextField
-              label="이름"
-              name="name"
-              required
-              maxLength={100}
-              error={
-                createState.status === "error"
-                  ? createState.fieldErrors?.name
-                  : undefined
-              }
-            />
-            <SubmitButton>추가</SubmitButton>
-            <FormMessage state={createState} />
-          </form>
-        </DialogButton>
+        {create && <CreateButton label={label} create={create} />}
       </div>
       {sorted.length === 0 ? (
         <EmptyState
           title={`등록된 ${label} 항목이 없습니다`}
-          description={`${label} 추가 버튼으로 만들어 주세요.`}
+          description={emptyHint ?? `${label} 추가 버튼으로 만들어 주세요.`}
         />
       ) : (
         <SortableList
@@ -95,6 +73,36 @@ export function OrgSettings({
         />
       )}
     </div>
+  );
+}
+
+function CreateButton({ label, create }: { label: string; create: Action }) {
+  const [createState, createAction] = useActionState(
+    create,
+    initialActionState,
+  );
+  return (
+    <DialogButton
+      label={`${label} 추가`}
+      title={`새 ${label} 추가`}
+      icon="plus"
+    >
+      <form action={createAction} className="space-y-3">
+        <TextField
+          label="이름"
+          name="name"
+          required
+          maxLength={100}
+          error={
+            createState.status === "error"
+              ? createState.fieldErrors?.name
+              : undefined
+          }
+        />
+        <SubmitButton>추가</SubmitButton>
+        <FormMessage state={createState} />
+      </form>
+    </DialogButton>
   );
 }
 

@@ -16,6 +16,8 @@ export const ADMIN_ROUTES = {
     label: "학생회 등록",
     group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
+    // 모집 합격자는 자동으로 들어오므로 탭에서는 숨기고, 학생회 명단의 '직접 등록' 버튼으로만 연다(예외용)
+    hideTab: true,
   },
   contacts: {
     href: "/admin/contacts",
@@ -61,7 +63,7 @@ export const ADMIN_ROUTES = {
   },
 } as const satisfies Record<
   string,
-  { href: string; label: string; group: string; roles: readonly MemberRole[] }
+  { href: string; label: string; group: string; roles: readonly MemberRole[]; hideTab?: boolean }
 >;
 
 export type AdminRoute = (typeof ADMIN_ROUTES)[keyof typeof ADMIN_ROUTES];
