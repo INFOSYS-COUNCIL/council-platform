@@ -2119,14 +2119,8 @@ isOneToOne: false
               "assigned_open_tasks": number,"managed_open_tasks": number,"restricted_managed_tasks": number
             }[]
                            },
-"move_recruitment_interview_question":
-{ Args: { "p_id": string,"p_up": boolean }; Returns: undefined
-                           },
 "move_recruitment_interview_stage":
 { Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
-                           },
-"move_recruitment_question":
-{ Args: { "p_id": string,"p_up": boolean }; Returns: undefined
                            },
 "prepare_next_term":
 { Args: { "p_generation"?: number,"p_name": string }; Returns: string
@@ -2203,6 +2197,24 @@ isOneToOne: false
                            },
 "remove_task_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
+                           },
+"reorder_dashboard_links":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_departments":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_positions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_departments":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_interview_questions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"reorder_recruitment_questions":
+{ Args: { "p_ids": (string)[] }; Returns: undefined
                            },
 "restore_task":
 { Args: { "p_task_id": string }; Returns: {

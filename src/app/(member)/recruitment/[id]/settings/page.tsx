@@ -8,11 +8,12 @@ import { DialogButton } from "@/components/ui/dialog-button";
 import { SelectField, TextareaField, TextField } from "@/components/ui/form-field";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { ManageMenu } from "@/components/ui/manage-menu";
+import { SortableList } from "@/components/ui/sortable-list";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMember } from "@/lib/auth/session";
 import { recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
-import { addViewer, deleteDepartment, importDepartments, removeViewer, saveDepartment, saveRecruitment } from "../../actions";
+import { addViewer, deleteDepartment, importDepartments, removeViewer, reorderDepartments, saveDepartment, saveRecruitment } from "../../actions";
 import { RecruitmentFields } from "../../recruitment-fields";
 import { termOptions } from "../../terms";
 
@@ -29,14 +30,15 @@ export default function Page(props: PageProps<"/recruitment/[id]/settings">) {
 }
 
 type Dept = { id: string; name: string; description: string; sort_order: number };
-function DeptFields({ rid, d }: { rid: string; d?: Dept }) {
+// 순서는 목록에서 끌어서 바꾼다. 수정은 지금 순서를 그대로, 새 국은 맨 뒤
+function DeptFields({ rid, d, nextOrder = 0 }: { rid: string; d?: Dept; nextOrder?: number }) {
   return (
     <>
       <input type="hidden" name="recruitmentId" value={rid} />
       {d && <input type="hidden" name="id" value={d.id} />}
       <TextField id={`dn-${d?.id ?? "new"}`} label="국 이름" name="name" required maxLength={30} defaultValue={d?.name} hint="대상 기수의 부서 이름과 같게 적어야 합격자를 그 부서로 등록합니다." />
       <TextareaField id={`dd-${d?.id ?? "new"}`} label="소개" name="description" rows={3} maxLength={500} defaultValue={d?.description} />
-      <TextField id={`ds-${d?.id ?? "new"}`} label="순서" name="sortOrder" type="number" defaultValue={d?.sort_order ?? 0} />
+      <input type="hidden" name="sortOrder" value={d?.sort_order ?? nextOrder} />
     </>
   );
 }
@@ -119,7 +121,7 @@ async function Content({
                 </DialogButton>
                 <DialogButton label="+ 국 추가" title="모집 국 추가">
                   <ActionForm action={saveDepartment} submitLabel="추가">
-                    <DeptFields rid={r.id} />
+                    <DeptFields rid={r.id} nextOrder={Math.max(0, ...depts.map((d) => d.sort_order)) + 1} />
                   </ActionForm>
                 </DialogButton>
               </div>
@@ -129,26 +131,32 @@ async function Content({
           {depts.length === 0 ? (
             <p className="text-sm text-muted">모집 국을 하나 이상 넣어야 게시할 수 있습니다.</p>
           ) : (
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {depts.map((d) => (
-                <li key={d.id} className="flex items-center justify-between gap-3 py-2">
-                  <div className="min-w-0">
-                    <p className="font-medium">{d.name}</p>
-                    {d.description && <p className="truncate text-sm text-muted">{d.description}</p>}
+            <SortableList
+              disabled={!editable}
+              onReorder={reorderDepartments}
+              items={depts.map((d) => ({
+                id: d.id,
+                label: d.name,
+                node: (
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium">{d.name}</p>
+                      {d.description && <p className="truncate text-sm text-muted">{d.description}</p>}
+                    </div>
+                    {editable && (
+                      <ManageMenu
+                        title="모집 국 관리"
+                        subtitle={d.name}
+                        items={[
+                          { key: "edit", label: "수정", content: <ActionForm action={saveDepartment} submitLabel="수정 저장"><DeptFields rid={r.id} d={d} /></ActionForm> },
+                          { key: "delete", label: "삭제", danger: true, content: <ActionForm action={deleteDepartment} submitLabel="삭제"><input type="hidden" name="id" value={d.id} /><p className="text-sm">이 국을 지웁니다. 지망한 지원서가 있으면 지울 수 없습니다.</p></ActionForm> },
+                        ]}
+                      />
+                    )}
                   </div>
-                  {editable && (
-                    <ManageMenu
-                      title="모집 국 관리"
-                      subtitle={d.name}
-                      items={[
-                        { key: "edit", label: "수정", content: <ActionForm action={saveDepartment} submitLabel="수정 저장"><DeptFields rid={r.id} d={d} /></ActionForm> },
-                        { key: "delete", label: "삭제", danger: true, content: <ActionForm action={deleteDepartment} submitLabel="삭제"><input type="hidden" name="id" value={d.id} /><p className="text-sm">이 국을 지웁니다. 지망한 지원서가 있으면 지울 수 없습니다.</p></ActionForm> },
-                      ]}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
+                ),
+              }))}
+            />
           )}
         </Section>
 

@@ -34,10 +34,10 @@ insert into ids select 'c1', public.save_recruitment_interview_question((select 
 insert into ids select 'c2', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '학생회에서 하고 싶은 일');
 insert into ids select 'd1', public.save_recruitment_interview_question((select id from ids where k = 'r'), null,
   (select id from ids where k = '사무국'), null, '회의록을 써 본 경험');
-select public.move_recruitment_interview_question((select id from ids where k = 'c2'), true);
+select public.reorder_recruitment_interview_questions(array[(select id from ids where k = 'c2'), (select id from ids where k = 'c1')]);
 select is(array(select label from public.recruitment_interview_questions
   where recruitment_id = (select id from ids where k = 'r') and department_id is null order by sort_order),
-  array['학생회에서 하고 싶은 일', '자기소개'], '공통 질문을 / 한 칸 위로 / 옮긴다');
+  array['학생회에서 하고 싶은 일', '자기소개'], '공통 질문을 / 끌어 놓은 순서대로 / 저장한다');
 select is((select sort_order from public.recruitment_interview_questions where id = (select id from ids where k = 'd1')),
   0, '국별 질문은 / 따로 / 순서를 센다');
 select set_recruitment_status((select id from ids where k = 'r'), 'publish');

@@ -7,7 +7,7 @@ import type { MemberRole } from "@/lib/auth/roles";
 export const ADMIN_ROUTES = {
   members: {
     href: "/admin/members",
-    label: "학생회 목록",
+    label: "학생회 명단",
     group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
   },

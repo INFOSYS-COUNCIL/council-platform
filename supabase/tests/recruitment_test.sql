@@ -1,7 +1,7 @@
 -- 학생회 모집: 공고 → 지원 → 열람 권한(회장단·열람자·국장) → 결과 → 공개 → 명단 등록
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(29);
+select plan(31);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -42,9 +42,17 @@ select is((select options from public.recruitment_questions where id = (select i
   array['월', '화', '수'], '선택지는 / 공백·빈칸·중복을 걸러 / 순서대로 둔다');
 select throws_ok($$ select public.save_recruitment_question((select id from ids where k = 'r'), null, '빈 객관식', '', 'SINGLE', true, 1000, '{}') $$,
   '22023', '선택지를 1~20개 입력해 주세요.', '객관식은 / 선택지가 / 있어야 한다');
-select public.move_recruitment_question((select id from ids where k = 'q3'), true);
+select public.reorder_recruitment_questions(array(select id from ids where k in ('q1', 'q3', 'q2') order by array_position(array['q1', 'q3', 'q2'], k)));
 select is(array(select label from public.recruitment_questions where recruitment_id = (select id from ids where k = 'r') order by sort_order),
-  array['지원 동기', '가능한 요일', '포트폴리오'], '질문을 / 한 칸 위로 / 옮긴다');
+  array['지원 동기', '가능한 요일', '포트폴리오'], '질문을 / 끌어 놓은 순서대로 / 저장한다');
+select throws_ok($$ select public.reorder_recruitment_questions(array(select id from ids where k in ('q1', 'q2'))) $$,
+  '40001', '목록이 바뀌었습니다. 새로 고친 뒤 다시 옮겨 주세요.', '순서 저장은 / 목록 일부만 보내면 / 막는다');
+insert into ids select 'last_dept', id from public.departments
+  where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order desc, id limit 1;
+select public.reorder_departments(array(select id from public.departments
+  where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order desc, id));
+select is((select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order limit 1),
+  (select id from ids where k = 'last_dept'), '부서 순서를 / 회장단이 / 끌어 놓은 대로 바꾼다');
 select throws_ok($$ select public.save_recruitment_department((select id from ids where k = 'r'), null, '사무국', '', 9) $$,
   '23505', '같은 이름의 모집 국이 이미 있습니다.', '같은 이름 국은 / 두 번 / 넣을 수 없다');
 

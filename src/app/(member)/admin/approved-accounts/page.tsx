@@ -25,7 +25,7 @@ export default function ApprovedAccountsPage() {
       <PageHeader
         icon="user"
         title="학생회 등록"
-        description="학생회로 받아 줄 사람을 미리 등록합니다. 등록된 사람이 학교 Google 계정으로 로그인하면 학생회 목록에 들어갑니다."
+        description="학생회로 받아 줄 사람을 미리 등록합니다. 등록된 사람이 학교 Google 계정으로 로그인하면 학생회 명단에 들어갑니다."
       />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <ApprovedAccountsContent />

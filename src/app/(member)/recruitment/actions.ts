@@ -62,6 +62,12 @@ export async function saveRecruitment(_previous: ActionState, data: FormData): P
   redirect(failed ? `/recruitment/${newId}/settings?failed=${failed}` : `/recruitment/${newId}`);
 }
 
+export async function reorderDepartments(ids: string[]): Promise<ActionState> {
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return actionFailure("요청을 확인해 주세요.");
+  const { error } = await rpc((s) => s.rpc("reorder_recruitment_departments", { p_ids: ids }));
+  return done(error, "순서를 바꿨습니다.");
+}
+
 export async function saveDepartment(_previous: ActionState, data: FormData): Promise<ActionState> {
   const { error } = await rpc((s) =>
     s.rpc("save_recruitment_department", {
@@ -113,10 +119,10 @@ export async function addQuestion(_previous: ActionState, data: FormData): Promi
   return done(error, "질문을 추가했습니다. 카드에서 내용을 고쳐 저장하세요.");
 }
 
-export async function moveQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
-  const { error } = await rpc((s) =>
-    s.rpc("move_recruitment_question", { p_id: text(data, "id"), p_up: data.get("direction") === "up" }),
-  );
+// 끌어 놓은 순서를 저장한다(ids는 그 목록 항목 전부)
+export async function reorderQuestions(ids: string[]): Promise<ActionState> {
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return actionFailure("요청을 확인해 주세요.");
+  const { error } = await rpc((s) => s.rpc("reorder_recruitment_questions", { p_ids: ids }));
   return done(error, "순서를 바꿨습니다.");
 }
 
@@ -204,10 +210,10 @@ export async function saveInterviewQuestion(_previous: ActionState, data: FormDa
   return done(error, "면접 질문을 저장했습니다.");
 }
 
-export async function moveInterviewQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
-  const { error } = await rpc((s) =>
-    s.rpc("move_recruitment_interview_question", { p_id: text(data, "id"), p_up: data.get("direction") === "up" }),
-  );
+// 끌어 놓은 순서를 저장한다(ids는 그 목록 항목 전부)
+export async function reorderInterviewQuestions(ids: string[]): Promise<ActionState> {
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return actionFailure("요청을 확인해 주세요.");
+  const { error } = await rpc((s) => s.rpc("reorder_recruitment_interview_questions", { p_ids: ids }));
   return done(error, "순서를 바꿨습니다.");
 }
 

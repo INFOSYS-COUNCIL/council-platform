@@ -160,32 +160,23 @@ end;
 $$;
 
 -- 같은 묶음(공통 또는 같은 국) 안에서 한 칸 옮긴다
-create function public.move_recruitment_interview_question(p_id uuid, p_up boolean)
+-- 끌어 놓은 순서 그대로 저장한다. p_ids는 같은 묶음(공통·한 부서·한 지원자)의 질문 전부여야 한다.
+create function public.reorder_recruitment_interview_questions(p_ids uuid[])
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_q public.recruitment_interview_questions%rowtype;
-  v_pos integer;
-  v_other uuid;
 begin
-  select * into v_q from public.recruitment_interview_questions where id = p_id;
-  perform private.require_interview_question_editor(v_q.recruitment_id, v_q.application_id);
-  update public.recruitment_interview_questions q set sort_order = o.n
-  from (
-    select id, row_number() over (order by sort_order, created_at, id) as n
-    from public.recruitment_interview_questions
-    where recruitment_id = v_q.recruitment_id and department_id is not distinct from v_q.department_id
-      and application_id is not distinct from v_q.application_id
-  ) o
-  where q.id = o.id;
-  select sort_order into v_pos from public.recruitment_interview_questions where id = p_id;
-  select id into v_other from public.recruitment_interview_questions
-  where recruitment_id = v_q.recruitment_id and department_id is not distinct from v_q.department_id
-    and application_id is not distinct from v_q.application_id and sort_order = v_pos + case when p_up then -1 else 1 end;
-  if v_other is null then
-    return;
+  select * into v_q from public.recruitment_interview_questions where id = p_ids[1];
+  if not found then
+    raise exception '질문을 찾지 못했습니다.' using errcode = '22023';
   end if;
-  update public.recruitment_interview_questions set sort_order = v_pos where id = v_other;
-  update public.recruitment_interview_questions set sort_order = v_pos + case when p_up then -1 else 1 end where id = p_id;
+  perform private.require_interview_question_editor(v_q.recruitment_id, v_q.application_id);
+  perform private.require_full_order(p_ids, array(
+    select id from public.recruitment_interview_questions
+    where recruitment_id = v_q.recruitment_id and department_id is not distinct from v_q.department_id
+      and application_id is not distinct from v_q.application_id));
+  update public.recruitment_interview_questions q set sort_order = o.n
+  from unnest(p_ids) with ordinality o(id, n) where q.id = o.id;
 end;
 $$;
 
@@ -354,7 +345,7 @@ $$;
 
 revoke all on function
   public.save_recruitment_interview_question(uuid, uuid, uuid, uuid, text),
-  public.move_recruitment_interview_question(uuid, boolean),
+  public.reorder_recruitment_interview_questions(uuid[]),
   public.delete_recruitment_interview_question(uuid),
   public.import_recruitment_interview_questions(uuid, uuid),
   public.save_recruitment_interview(uuid, timestamptz, text),
@@ -364,7 +355,7 @@ revoke all on function
 from public, anon;
 grant execute on function
   public.save_recruitment_interview_question(uuid, uuid, uuid, uuid, text),
-  public.move_recruitment_interview_question(uuid, boolean),
+  public.reorder_recruitment_interview_questions(uuid[]),
   public.delete_recruitment_interview_question(uuid),
   public.import_recruitment_interview_questions(uuid, uuid),
   public.save_recruitment_interview(uuid, timestamptz, text),

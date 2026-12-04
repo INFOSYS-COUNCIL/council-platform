@@ -16,7 +16,7 @@ import { readMembers } from "./queries";
 import { sortMembers } from "./sort";
 
 export const metadata: Metadata = {
-  title: "학생회 목록",
+  title: "학생회 명단",
 };
 
 const ROUTE = ADMIN_ROUTES.members;
@@ -26,7 +26,7 @@ const ROUTE = ADMIN_ROUTES.members;
 export default function MembersPage(props: PageProps<"/admin/members">) {
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader icon="user" title="학생회 목록" />
+      <PageHeader icon="user" title="학생회 명단" />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <MembersContent searchParams={props.searchParams} />
       </Suspense>
@@ -97,7 +97,7 @@ async function MembersContent({
   if (allRows.length === 0) {
     return (
       <EmptyState
-        title="학생회 목록이 비어 있습니다"
+        title="학생회 명단이 비어 있습니다"
         description="승인 명단에 등록된 사람이 로그인하면 여기에 나타납니다."
       />
     );

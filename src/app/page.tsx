@@ -203,7 +203,7 @@ export default function Home() {
             <div className="flex flex-wrap gap-3">
               <LinkButton href="/suggestions/new">건의하기</LinkButton>
               <SecondaryLinkButton href="/photos">
-                과 활동 보기
+                갤러리 보기
               </SecondaryLinkButton>
             </div>
             <Link

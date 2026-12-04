@@ -19,7 +19,7 @@ export function PhotoDetail({
 }) {
   return (
     <article className="mx-auto max-w-4xl space-y-6">
-      <SecondaryLinkButton href="/photos">과 활동 목록으로</SecondaryLinkButton>
+      <SecondaryLinkButton href="/photos">갤러리로</SecondaryLinkButton>
       <PageHeader icon="image" title={title} actions={actions} />
       {(description || tags.length > 0) && (
         <div className="rounded-2xl border border-[#dfcdbd] bg-[#fff8f0] text-[#2a1a15] p-5 shadow-sm sm:p-6">
@@ -34,7 +34,7 @@ export function PhotoDetail({
         </div>
       )}
       <div className="min-w-0 rounded-2xl border border-[#dfcdbd] bg-[#fff8f0] text-[#2a1a15] p-4 shadow-sm sm:p-6">
-        <Section title="과 활동">{children}</Section>
+        <Section title="사진">{children}</Section>
       </div>
     </article>
   );

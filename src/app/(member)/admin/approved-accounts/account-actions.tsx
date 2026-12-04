@@ -250,7 +250,7 @@ export function AccountActions({
             <p className="text-sm">
               소속을 종료한 이 사람에게 학생회 권한을 다시 줍니다.
               역할·부서·직책은 이 명단에 적힌 대로 돌아가고, 바꾸려면 다시 준 뒤
-              &quot;학생회 목록&quot;에서 고쳐 주세요.
+              &quot;학생회 명단&quot;에서 고쳐 주세요.
             </p>
             <input type="hidden" name="accountId" value={account.id} />
             <div className="flex gap-2">

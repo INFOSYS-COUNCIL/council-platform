@@ -69,3 +69,11 @@ export async function updateLink(_prev: ActionState, formData: FormData): Promis
     "바로가기를 고쳤습니다.",
   );
 }
+
+// 목록에서 끌어 놓은 순서를 저장한다(ids는 바로가기 전부)
+export async function reorderLinks(ids: string[]): Promise<ActionState> {
+  await requireMember(ROUTE.href, ROUTE.roles);
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) return actionFailure("요청을 확인해 주세요.");
+  const supabase = await createClient();
+  return run(() => supabase.rpc("reorder_dashboard_links", { p_ids: ids }), "순서를 바꿨습니다.");
+}

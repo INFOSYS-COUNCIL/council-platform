@@ -10,7 +10,7 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/suggestions/new", label: "건의하기", icon: "edit" },
   { href: "/suggestions", label: "내 건의", icon: "chat" },
   { href: "/suggestions/public", label: "모두의 건의", icon: "globe" },
-  { href: "/photos", label: "과 활동", icon: "image" },
+  { href: "/photos", label: "갤러리", icon: "image" },
   { href: "/recruit", label: "학생회 모집", icon: "user" },
 ];
 
