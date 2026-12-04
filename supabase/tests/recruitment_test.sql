@@ -1,7 +1,7 @@
 -- 학생회 모집: 공고 → 지원 → 열람 권한(회장단·열람자·국장) → 결과 → 공개 → 명단 등록
 -- 모든 계정과 값은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(32);
+select plan(36);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -130,6 +130,13 @@ select is((select count(*)::int from public.recruitment_results), 0, '공개 전
 
 set local request.jwt.claims = '{"sub":"e9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select public.set_recruitment_status((select id from ids where k = 'r'), 'close');
+-- 결과 미정인 지원자가 있으면 면접을 끝낼(결과를 공개할) 수 없다
+reset role;
+delete from public.recruitment_results where application_id = (select id from ids where k = 'a');
+set local role authenticated;
+select throws_ok($$ select public.publish_recruitment_results((select id from ids where k = 'r')) $$,
+  '55000', null, '결과 미정인 지원자가 있으면 / 결과를 / 공개할 수 없다');
+select public.set_recruitment_result((select id from ids where k = 'a'), 'PASSED', (select id from ids where k = '홍보국'));
 select public.publish_recruitment_results((select id from ids where k = 'r'));
 set local request.jwt.claims = '{"sub":"b9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is((select result::text from public.recruitment_results), 'PASSED', '공개 뒤에는 / 자기 결과를 / 본다');
@@ -139,11 +146,17 @@ reset role;
 update public.departments set name = '홍보국(옛 이름)' where term_id = '00000000-0000-0000-0000-000000000001' and name = '홍보국';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"e9900000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is((select row(email, registered)::text from public.recruitment_passed_list((select id from ids where k = 'r'))),
+  row('test.rc.s1@hanyang.ac.kr', false)::text, '합격자 목록에 / 이메일과 등록 여부가 / 나온다');
+select is(public.register_recruitment_passed((select id from ids where k = 'r'), array[]::uuid[]),
+  '{"registered": 0, "existing": 0, "no_department": 0}'::jsonb, '아무도 고르지 않으면 / 아무도 / 등록하지 않는다');
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 1, "existing": 0, "no_department": 0}'::jsonb, '합격자를 / 가입 승인 명단에 / 넣는다');
 select is((select d.name from public.approved_council_accounts a join public.departments d on d.id = a.department_id
   where a.term_id = '00000000-0000-0000-0000-000000000001' and a.student_no = '2026000001'),
   '홍보국', '기수에 같은 이름 부서가 없으면 / 등록할 때 / 만든다');
+select ok((select registered from public.recruitment_passed_list((select id from ids where k = 'r'))),
+  '등록한 합격자는 / 목록에 / 등록됨으로 나온다');
 select is(public.register_recruitment_passed((select id from ids where k = 'r')),
   '{"registered": 0, "existing": 1, "no_department": 0}'::jsonb, '이미 명단에 있으면 / 건너뛴다');
 

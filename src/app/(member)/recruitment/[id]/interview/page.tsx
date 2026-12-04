@@ -23,6 +23,7 @@ import {
 } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
 import { importInterviewQuestions, saveInterview } from "../../actions";
+import { FinishInterviewButton } from "../finish-interview";
 import { InterviewBoard } from "./interview-board";
 import { NoteField } from "./note-field";
 import { QuestionList } from "./question-list";
@@ -232,6 +233,14 @@ async function Content({
         actions={
           <>
             <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            {editable && phase === "CLOSED" && (
+              <FinishInterviewButton
+                id={r.id}
+                undecided={
+                  (apps ?? []).filter((a) => !a.recruitment_results[0]).length
+                }
+              />
+            )}
             <SecondaryLinkButton
               href={`/recruitment/${r.id}`}
               icon="arrow-left"

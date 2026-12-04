@@ -11,16 +11,13 @@ import { LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
 import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
+import { FinishInterviewButton } from "./finish-interview";
 import { requireRecruitmentAccess } from "../access";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
-import {
-  addApplication,
-  publishResults,
-  registerPassed,
-  setStatus,
-} from "../actions";
+import { addApplication, setStatus } from "../actions";
+import { RegisterPassedForm } from "./register-passed-form";
 
 export const metadata: Metadata = { title: "지원서" };
 
@@ -72,6 +69,11 @@ async function Content({
   ]);
 
   const phase = recruitmentPhase(r);
+  // 합격자 등록 창: 국별 합격자와 이메일(모집 관리자 함수로 읽는다)
+  const { data: passed } =
+    isExecutive && phase === "RESULTS"
+      ? await supabase.rpc("recruitment_passed_list", { p_id: r.id })
+      : { data: null };
   const editable = isExecutive && phase !== "CANCELED";
   const depts = [...r.recruitment_departments].sort(
     (a, b) => a.sort_order - b.sort_order,
@@ -122,27 +124,6 @@ async function Content({
     ? [
         ...(phase === "DRAFT" ? [statusForm("publish", "게시")] : []),
         ...(phase === "OPEN" ? [statusForm("close", "지금 마감")] : []),
-        ...(phase === "CLOSED"
-          ? [
-              {
-                key: "results",
-                label: "결과 공개",
-                content: (
-                  <ActionForm
-                    action={publishResults}
-                    submitLabel="결과 공개"
-                    confirmMessage="결과를 공개할까요? 지원자가 바로 자기 결과를 봅니다."
-                  >
-                    <input type="hidden" name="id" value={r.id} />
-                    <p className="text-sm">
-                      결과를 정하지 않은 지원자는 &quot;결과 미정&quot;으로
-                      보입니다. 공개 뒤에도 결과를 고칠 수 있습니다.
-                    </p>
-                  </ActionForm>
-                ),
-              },
-            ]
-          : []),
         statusForm(
           "cancel",
           "모집 취소",
@@ -180,6 +161,17 @@ async function Content({
               <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">
                 {phase === "RESULTS" ? "면접 기록" : "면접 관리"}
               </LinkButton>
+            )}
+            {editable && phase === "CLOSED" && (
+              <FinishInterviewButton
+                id={r.id}
+                undecided={
+                  (apps ?? []).filter(
+                    (a) =>
+                      a.status === "SUBMITTED" && !a.recruitment_results[0],
+                  ).length
+                }
+              />
             )}
             {editable && !r.results_published_at && depts.length > 0 && (
               <DialogButton
@@ -276,16 +268,22 @@ async function Content({
                 title="합격자 학생회 등록"
                 icon="user"
               >
-                <ActionForm action={registerPassed} submitLabel="학생회에 등록">
-                  <input type="hidden" name="id" value={r.id} />
-                  <p className="text-sm">
-                    합격자가 지원한 계정(학교 이메일·학번) 그대로 {r.term?.name}{" "}
-                    학생회 등록 명단에 국원으로 넣습니다. 합격한 국과 같은
-                    이름의 부서(없으면 새로 만듦)로 들어가며, 이미 등록된 사람은
-                    건너뜁니다. 합격자가 다음에 로그인하면 바로 학생회 구성원이
-                    됩니다.
-                  </p>
-                </ActionForm>
+                <RegisterPassedForm
+                  recruitmentId={r.id}
+                  termName={r.term?.name ?? ""}
+                  groups={depts.map((d) => ({
+                    name: d.name,
+                    people: (passed ?? [])
+                      .filter((p) => p.department_id === d.id)
+                      .map((p) => ({
+                        id: p.application_id,
+                        name: p.name,
+                        studentNo: p.student_no,
+                        email: p.email,
+                        registered: p.registered,
+                      })),
+                  }))}
+                />
               </DialogButton>
             )}
             {actions.length > 0 && (

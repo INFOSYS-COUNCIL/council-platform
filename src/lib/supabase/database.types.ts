@@ -2164,6 +2164,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"recruitment_passed_list":
+{ Args: { "p_id": string }; Returns: {
+              "application_id": string,"department_id": string,"email": string,"name": string,"registered": boolean,"student_no": string
+            }[]
+                           },
 "register_approved_accounts":
 { Args: { "p_rows": Json,"p_term_id": string }; Returns: {
               "account_id": string,"email": string,"error": string,"row_no": number
@@ -2190,7 +2195,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "register_recruitment_passed":
-{ Args: { "p_id": string }; Returns: Json
+{ Args: { "p_application_ids"?: (string)[],"p_id": string }; Returns: Json
                            },
 "remove_event_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined

@@ -278,8 +278,14 @@ export async function registerPassed(
   _previous: ActionState,
   data: FormData,
 ): Promise<ActionState> {
+  // 체크한 사람만. 비어 있으면 DB 함수가 전원을 등록하므로 여기서 막는다
+  const ids = data.getAll("app").map(String).filter(Boolean);
+  if (ids.length === 0) return actionFailure("등록할 합격자를 골라 주세요.");
   const { data: counts, error } = await rpc((s) =>
-    s.rpc("register_recruitment_passed", { p_id: text(data, "id") }),
+    s.rpc("register_recruitment_passed", {
+      p_id: text(data, "id"),
+      p_application_ids: ids,
+    }),
   );
   if (error) return actionFailure(rpcErrorMessage(error));
   const c = counts as {
