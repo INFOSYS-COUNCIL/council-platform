@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
-import { submitApplication, withdrawApplication } from "../actions";
+import { submitApplication } from "../actions";
 
 export const metadata: Metadata = { title: "모집 공고" };
 
@@ -128,17 +128,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {phase === "OPEN" && (
-        <Section title={submitted ? "지원서 고치기" : "지원하기"}>
+        <Section title={submitted ? "지원서 수정" : "지원하기"}>
           <ActionForm
             key={app?.updated_at ?? "new"}
             action={submitApplication}
-            submitLabel={submitted ? "고친 내용 제출" : "지원서 제출"}
+            submitLabel={submitted ? "수정하기" : "지원서 제출"}
             className="max-w-2xl space-y-3"
           >
             <input type="hidden" name="recruitmentId" value={r.id} />
             <p className="text-sm text-muted">
               이름·학번·전화번호는 내 계정에 적은 정보로 함께 제출됩니다. 마감
-              전까지 고칠 수 있습니다.
+              전까지 수정할 수 있습니다.
             </p>
             {/* 구글 폼처럼 질문마다 카드 하나 */}
             <fieldset className={QUESTION_CARD}>
@@ -167,18 +167,6 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             </fieldset>
             <QuestionFields questions={questions} answer={answer} />
           </ActionForm>
-          {submitted && (
-            <div className="mt-6">
-              <ActionForm
-                action={withdrawApplication}
-                submitLabel="지원 취소"
-                variant="secondary"
-                confirmMessage="지원을 취소할까요? 마감 전이면 다시 지원할 수 있습니다."
-              >
-                <input type="hidden" name="recruitmentId" value={r.id} />
-              </ActionForm>
-            </div>
-          )}
         </Section>
       )}
     </div>

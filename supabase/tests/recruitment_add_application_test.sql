@@ -1,6 +1,6 @@
 -- 회장단이 지원서를 직접 추가하고, 구성원이 아닌 사람도 열람자로 지정한다. 모든 계정과 값은 가짜이며 rollback한다.
 begin;
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -62,5 +62,6 @@ select throws_ok($$ select public.add_recruitment_application((select id from id
   'test.ra.m@hanyang.ac.kr', '가짜', '2026000011', '010-0000-0011', array[(select id from ids where k = 'd')]) $$,
   '42501', null, '국원은 / 지원서를 / 추가할 수 없다');
 
+select hasnt_function('public', 'withdraw_recruitment_application', array['uuid'], '지원 취소 함수는 / 없다(수정만 한다)');
 select * from finish();
 rollback;

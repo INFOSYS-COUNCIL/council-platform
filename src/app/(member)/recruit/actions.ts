@@ -31,22 +31,7 @@ export async function submitApplication(
   });
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
-  return actionSuccess("지원서를 제출했습니다. 마감 전까지 고칠 수 있습니다.");
-}
-
-export async function withdrawApplication(
-  _previous: ActionState,
-  data: FormData,
-): Promise<ActionState> {
-  const id = String(data.get("recruitmentId") ?? "");
-  await requireUser(`/recruit/${id}`);
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("withdraw_recruitment_application", {
-    p_recruitment_id: id,
-  });
-  if (error) return actionFailure(rpcErrorMessage(error));
-  refresh();
   return actionSuccess(
-    "지원을 취소했습니다. 마감 전이면 다시 지원할 수 있습니다.",
+    "지원서를 제출했습니다. 마감 전까지 수정할 수 있습니다.",
   );
 }

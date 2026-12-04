@@ -2916,9 +2916,6 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"withdraw_recruitment_application":
-{ Args: { "p_recruitment_id": string }; Returns: undefined
-                           },
 "withdraw_suggestion":
 { Args: { "p_suggestion_id": string }; Returns: undefined
                            }
