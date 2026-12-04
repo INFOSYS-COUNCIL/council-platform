@@ -2,7 +2,12 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
+import {
+  actionFailure,
+  actionSuccess,
+  rpcErrorMessage,
+  type ActionState,
+} from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
 import { templateState } from "@/lib/meetings/ydoc";
 import { PAGE_SCOPES, parseTags, type PageScope } from "@/lib/pages/labels";
@@ -20,17 +25,32 @@ function readScope(formData: FormData) {
   return {
     scope,
     valid: PAGE_SCOPES.includes(scope),
-    departmentIds: scope === "DEPARTMENTS" ? formData.getAll("department_ids").map(String).filter(Boolean) : [],
-    userIds: scope === "USERS" ? formData.getAll("user_ids").map(String).filter(Boolean) : [],
+    departmentIds:
+      scope === "DEPARTMENTS"
+        ? formData.getAll("department_ids").map(String).filter(Boolean)
+        : [],
+    userIds:
+      scope === "USERS"
+        ? formData.getAll("user_ids").map(String).filter(Boolean)
+        : [],
   };
 }
 
-export async function createPage(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function createPage(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const membership = await requireMember("/pages/new");
   const title = text(formData, "title");
   const scope = readScope(formData);
-  if (title.length < 1 || title.length > 100) return actionFailure("입력값을 확인해 주세요.", { title: "제목은 1~100자로 입력해 주세요." });
-  if (!scope.valid) return actionFailure("입력값을 확인해 주세요.", { scope: "공개 범위를 하나 선택해 주세요." });
+  if (title.length < 1 || title.length > 100)
+    return actionFailure("입력값을 확인해 주세요.", {
+      title: "제목은 1~100자로 입력해 주세요.",
+    });
+  if (!scope.valid)
+    return actionFailure("입력값을 확인해 주세요.", {
+      scope: "공개 범위를 하나 선택해 주세요.",
+    });
 
   const initial = templateState([]);
   const supabase = await createClient();
@@ -49,7 +69,9 @@ export async function createPage(_prev: ActionState, formData: FormData): Promis
 }
 
 // 편집기의 "/페이지": 빈 페이지를 전체 공개로 만들고 id를 돌려준다(편집기가 그 자리에 링크를 넣는다)
-export async function createPageFromEditor(title: string): Promise<{ id: string } | { error: string }> {
+export async function createPageFromEditor(
+  title: string,
+): Promise<{ id: string } | { error: string }> {
   const membership = await requireMember("/pages");
   const initial = templateState([]);
   const supabase = await createClient();
@@ -63,7 +85,10 @@ export async function createPageFromEditor(title: string): Promise<{ id: string 
   return { id: data.id };
 }
 
-export async function updatePage(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function updatePage(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const pageId = text(formData, "page_id");
   await requireMember(`/pages/${pageId}`);
   const scope = readScope(formData);
@@ -82,7 +107,10 @@ export async function updatePage(_prev: ActionState, formData: FormData): Promis
   return actionSuccess("페이지 정보를 저장했습니다.");
 }
 
-export async function deletePage(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function deletePage(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const pageId = text(formData, "page_id");
   await requireMember(`/pages/${pageId}`);
   const supabase = await createClient();

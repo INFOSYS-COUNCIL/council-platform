@@ -62,11 +62,41 @@ async function PagesContent({
   const tag = typeof raw.tag === "string" ? raw.tag : "";
   const sort: "desc" | "asc" = raw.sort === "asc" ? "asc" : "desc";
   const grouped = raw.group === "tag";
+  // 국장·회장단은 기수 배지로 지난 기수 페이지를 읽는다(DB가 끝난 기수 페이지만 읽기로 연다)
+  const canBrowse =
+    membership.role === "DIRECTOR" || membership.role === "EXECUTIVE";
+  const supabase = await createClient();
+  const { data: terms } = canBrowse
+    ? await supabase
+        .from("terms")
+        .select("id, name, status, starts_on")
+        .in("status", ["ACTIVE", "CLOSED"])
+        .order("starts_on", { ascending: false, nullsFirst: false })
+        .order("generation", { ascending: false, nullsFirst: false })
+    : { data: null };
+  const termId =
+    typeof raw.term === "string" &&
+    terms?.some((t) => t.id === raw.term && t.status === "CLOSED")
+      ? raw.term
+      : membership.termId;
+  const past = termId !== membership.termId;
   const href = (
-    change: Partial<{ tag: string; sort: string; group: boolean }>,
+    change: Partial<{
+      tag: string;
+      sort: string;
+      group: boolean;
+      term: string;
+    }>,
   ) => {
-    const next = { tag, sort, group: grouped, ...change };
+    const next = {
+      tag,
+      sort,
+      group: grouped,
+      term: past ? termId : "",
+      ...change,
+    };
     const p = new URLSearchParams();
+    if (next.term && next.term !== membership.termId) p.set("term", next.term);
     if (q) p.set("q", q);
     if (next.tag) p.set("tag", next.tag);
     if (next.sort === "asc") p.set("sort", "asc");
@@ -74,11 +104,10 @@ async function PagesContent({
     return p.size ? `/pages?${p}` : "/pages";
   };
 
-  const supabase = await createClient();
   let query = supabase
     .from("meeting_minutes")
     .select("id, title, tags, meeting_at, created_by")
-    .eq("term_id", membership.termId)
+    .eq("term_id", termId)
     .eq("kind", "PAGE")
     .is("guide_department_id", null)
     .eq("is_council_guide", false);
@@ -115,7 +144,7 @@ async function PagesContent({
               ))}
             </span>
           </Link>
-          {(isExecutive || p.created_by === me) && (
+          {!past && (isExecutive || p.created_by === me) && (
             <ManageMenu
               title="페이지 관리"
               subtitle={p.title}
@@ -143,9 +172,30 @@ async function PagesContent({
 
   return (
     <div className="space-y-4">
+      {terms && terms.length > 1 && (
+        <nav aria-label="기수" className="flex flex-wrap gap-2 text-sm">
+          {terms.map((t) => (
+            <PillLink
+              variant="chip"
+              key={t.id}
+              href={href({ term: t.id, tag: "" })}
+              current={t.id === termId}
+            >
+              {(t.starts_on?.slice(0, 4) ?? t.name) +
+                (t.status === "ACTIVE" ? " (지금)" : "")}
+            </PillLink>
+          ))}
+        </nav>
+      )}
+      {past && (
+        <p className="text-sm text-muted">
+          지난 기수 페이지입니다. 읽기만 할 수 있습니다.
+        </p>
+      )}
       <div className="workspace-toolbar justify-between">
         {/* GET 폼이라 JavaScript 없이도 검색된다 */}
         <form action="/pages" role="search" className="flex items-center gap-2">
+          {past && <input type="hidden" name="term" value={termId} />}
           {tag && <input type="hidden" name="tag" value={tag} />}
           {sort === "asc" && <input type="hidden" name="sort" value="asc" />}
           {grouped && <input type="hidden" name="group" value="tag" />}
@@ -219,7 +269,11 @@ async function PagesContent({
           title={
             q || tag ? "찾는 페이지가 없습니다." : "아직 페이지가 없습니다."
           }
-          action={<LinkButton href="/pages/new">+ 페이지 만들기</LinkButton>}
+          action={
+            past ? undefined : (
+              <LinkButton href="/pages/new">+ 페이지 만들기</LinkButton>
+            )
+          }
         />
       ) : grouped ? (
         // 태그마다 접었다 펴는 묶음. 태그가 여러 개인 페이지는 각 묶음에 나온다
