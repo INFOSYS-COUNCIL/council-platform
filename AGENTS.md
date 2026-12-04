@@ -29,7 +29,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - PR 전 검사: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. DB 변경은 `npx supabase test db`도 실행한다. CI `app`·`db`가 모두 통과해야 한다. 실행하지 못한 검사는 명시한다.
 - 커밋·PR 제목: `<종류>(<영역>): <무엇을 했는지, 한국어> (INF-번호)`. PR 첫 줄: `Closes #<GitHub Issue 번호>`. 저장소 PR 템플릿을 채운다.
 - 목요일 배정 → 화요일 20:00 PR → 수요일 상호 리뷰·수정·리드 최종 리뷰·순차 Merge다. 작성자가 먼저 AI 리뷰를 반영한다. 리뷰어는 다른 팀의 같은 역할 담당자다.
-- 작업 PR은 담당자가 승인한 뒤 `dev`로 Squash Merge한다. 하나를 Merge한 뒤 남은 PR은 최신 `dev`를 반영하고 CI를 다시 확인한다. 배포는 담당자가 `dev` → `main` PR을 승인해 Merge commit으로 합친다.
+- 작업 PR은 담당자가 승인한 뒤 `dev`로 Merge commit(**Create a merge commit**)으로 합친다. 하나를 Merge한 뒤 남은 PR은 최신 `dev`를 반영하고 CI를 다시 확인한다. 배포는 담당자가 `dev` → `main` PR을 승인해 Merge commit으로 합친다.
 - Migration은 `dev`에 Merge하기 전에 council-dev에, `dev` → `main` Merge 전에 council-prod에 적용한다.
 - 30분 넘게 막히면 시도·오류·기대 결과를 Issue 댓글에 남기고 `blocked`로 공유한다.
 
