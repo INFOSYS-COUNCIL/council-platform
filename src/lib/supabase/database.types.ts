@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"council_contacts": {
                   Row: {
-                    "created_at": string,"created_by": string,"department": string,"email": string,"id": string,"memo": string,"name": string,"phone": string,"position": string,"term_id": string,"updated_at": string
+                    "created_at": string,"created_by": string,"department": string,"email": string,"id": string,"memo": string,"name": string,"phone": string,"position": string,"role": Database["public"]['Enums']["member_role"] | null,"student_no": string,"term_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name": string,"phone"?: string,"position"?: string,"term_id": string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name": string,"phone"?: string,"position"?: string,"role"?: Database["public"]['Enums']["member_role"] | null,"student_no"?: string,"term_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name"?: string,"phone"?: string,"position"?: string,"term_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string,"department"?: string,"email"?: string,"id"?: string,"memo"?: string,"name"?: string,"phone"?: string,"position"?: string,"role"?: Database["public"]['Enums']["member_role"] | null,"student_no"?: string,"term_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2111,6 +2111,11 @@ isOneToOne: false
 "import_recruitment_questions":
 { Args: { "p_recruitment_id": string,"p_source_id": string }; Returns: number
                            },
+"list_term_members":
+{ Args: { "p_term_id": string }; Returns: {
+              "department": string,"email": string,"is_active": boolean,"name": string,"position": string,"role": Database["public"]['Enums']["member_role"],"student_no": string
+            }[]
+                           },
 "mark_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -2123,7 +2128,7 @@ isOneToOne: false
 { Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
                            },
 "prepare_next_term":
-{ Args: { "p_generation"?: number,"p_name": string }; Returns: string
+{ Args: { "p_name": string }; Returns: string
                            },
 "previous_term_guides":
 { Args: Record<PropertyKey, never>; Returns: {

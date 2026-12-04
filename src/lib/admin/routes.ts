@@ -19,12 +19,6 @@ export const ADMIN_ROUTES = {
     // 모집 합격자는 자동으로 들어오므로 탭에서는 숨기고, 학생회 명단의 '직접 등록' 버튼으로만 연다(예외용)
     hideTab: true,
   },
-  contacts: {
-    href: "/admin/contacts",
-    label: "학생회 연락망",
-    group: "학생회 관리",
-    roles: ["EXECUTIVE"],
-  },
   term: {
     href: "/admin/term",
     label: "기수 관리",

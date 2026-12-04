@@ -16,7 +16,11 @@ export const metadata: Metadata = { title: "학생회 모집" };
 export default function Page() {
   return (
     <div className="space-y-6">
-      <PageHeader icon="user" title="학생회 모집" description="학생회 국원 모집 공고를 보고 지원합니다." />
+      <PageHeader
+        icon="user"
+        title="학생회 모집"
+        description="학생회 국원 모집 공고를 보고 지원합니다."
+      />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
       </Suspense>
@@ -34,14 +38,25 @@ async function Content() {
       .select("id, title, status, starts_at, ends_at, results_published_at")
       .eq("status", "PUBLISHED")
       .order("starts_at", { ascending: false }),
-    supabase.from("recruitment_applications").select("recruitment_id, status").eq("user_id", userId),
+    supabase
+      .from("recruitment_applications")
+      .select("recruitment_id, status")
+      .eq("user_id", userId),
   ]);
-  if (error) return <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
+  if (error)
+    return <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
   if (!list || list.length === 0)
-    return <EmptyState title="모집 공고가 없습니다" description="모집이 열리면 여기에 공고가 올라옵니다." />;
-  const applied = new Map((mine ?? []).map((a) => [a.recruitment_id, a.status]));
+    return (
+      <EmptyState
+        title="모집 공고가 없습니다"
+        description="모집이 열리면 여기에 공고가 올라옵니다."
+      />
+    );
+  const applied = new Map(
+    (mine ?? []).map((a) => [a.recruitment_id, a.status]),
+  );
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3">
       {list.map((r) => {
         const phase = recruitmentPhase(r);
         const my = applied.get(r.id);
