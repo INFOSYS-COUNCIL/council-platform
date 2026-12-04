@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
@@ -17,15 +18,17 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
 // 학생 화면 위쪽 메뉴: 한 줄. 왼쪽에 메뉴, 오른쪽 끝에 내 계정.
 // studentView: 학생회 구성원이 학생 페이지에 와 있으면 오른쪽에 "학생회 페이지" 버튼을 둔다(회장단이 등록한 사람에게만 보인다).
 // autoHide(메인 화면): 평소엔 숨었다가 마우스를 화면 맨 위로 올리거나 키보드로 들어오면 내려온다.
-//   마우스가 없는 기기(터치)에서는 숨길 수 없으니 그냥 보인다. 계정 버튼은 메인 화면에 따로 있어 뺀다.
+//   마우스가 없는 기기(터치)에서는 숨길 수 없으니 그냥 보인다. 계정 버튼은 end로 받아 맨 오른쪽에 둔다.
 export function StudentNav({
   loggedIn,
   studentView = false,
   autoHide = false,
+  end,
 }: {
   loggedIn: boolean;
   studentView?: boolean;
   autoHide?: boolean;
+  end?: ReactNode;
 }) {
   const path = usePathname();
   const account = loggedIn
@@ -65,6 +68,7 @@ export function StudentNav({
             {item.label}
           </Link>
         ))}
+        {end && <div className="ml-auto flex shrink-0 items-center">{end}</div>}
         {studentView && (
           // 화면 틀이 바뀌므로 새로 불러온다(Link는 레이아웃을 다시 그리지 않는다)
           <a
@@ -79,9 +83,9 @@ export function StudentNav({
     </header>
   );
   if (!autoHide) return header;
-  // 화면 맨 위 얇은 띠(h-3)에 마우스가 닿으면 메뉴가 내려오고, 메뉴 위에 있는 동안 계속 보인다
+  // 화면 맨 위 띠(h-16, 약 64px)에 마우스가 닿으면 메뉴가 내려오고, 메뉴 위에 있는 동안 계속 보인다
   return (
-    <div className="group relative z-40 [@media(hover:hover)]:fixed [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-3">
+    <div className="group relative z-40 [@media(hover:hover)]:fixed [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-16">
       {header}
     </div>
   );

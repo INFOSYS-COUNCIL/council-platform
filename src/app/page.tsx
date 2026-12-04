@@ -4,6 +4,7 @@ import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { OrgChart } from "@/components/org/org-chart";
 import { SectionPager } from "@/components/section-pager";
 import { StudentNav } from "./(member)/student-nav";
+import { Icon } from "@/components/ui/icon";
 import {
   FOCUS_RING,
   LinkButton,
@@ -174,7 +175,15 @@ function Bubble({
 export default function Home() {
   return (
     <>
-      <StudentNav loggedIn={false} autoHide />
+      <StudentNav
+        loggedIn={false}
+        autoHide
+        end={
+          <Suspense fallback={null}>
+            <AccountButton />
+          </Suspense>
+        }
+      />
       <SectionPager className="h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
         <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
           <div
@@ -185,17 +194,9 @@ export default function Home() {
               <Bubble key={index} {...bubble} />
             ))}
           </div>
-          <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-end px-5 py-5 sm:px-8">
-            <nav
-              aria-label="계정 이동"
-              className="flex items-center gap-1 text-sm"
-            >
-              <Suspense fallback={<span className="h-11 w-20" />}>
-                <RequirePrivateInfo />
-                <AccountButton />
-              </Suspense>
-            </nav>
-          </header>
+          <Suspense fallback={null}>
+            <RequirePrivateInfo />
+          </Suspense>
           <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-5 py-6 sm:px-8 md:grid-cols-[1.1fr_1fr]">
             <div className="space-y-7">
               <Suspense
@@ -350,23 +351,29 @@ async function PublicOrg() {
     </p>
   );
 }
+// 위쪽 메뉴 맨 오른쪽: 학생회 구성원에게는 학생회 페이지, 그 밖에는 내 계정·로그인
 async function AccountButton() {
   const userId = await getCurrentUserId();
   const membership = userId ? await getActiveMembership() : null;
-  // 학생회 구성원(회장단이 등록한 사람)에게만 학생회 페이지 버튼. 학생 페이지에 와 있어도 같다(화면 틀이 바뀌어 새로 불러온다)
+  // 학생회 구성원(회장단이 등록한 사람)에게만 학생회 페이지 버튼. 화면 틀이 바뀌어 새로 불러온다
   if (userId && (membership || (await getRealMembership()))) {
     return (
       <a
         href="/student-view?off"
-        className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}
+        className={`text-action text-action-primary my-2 inline-flex min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-semibold ${FOCUS_RING}`}
       >
+        <Icon name="settings" />
         학생회 페이지
       </a>
     );
   }
   return (
-    <SecondaryLinkButton href={userId ? "/suggestions" : "/login"}>
-      {userId ? "내 건의" : "로그인"}
-    </SecondaryLinkButton>
+    <Link
+      href={userId ? "/me" : "/login"}
+      className={`flex min-h-14 shrink-0 items-center gap-2 px-3 text-sm text-muted hover:text-foreground ${FOCUS_RING}`}
+    >
+      <Icon name="user" />
+      {userId ? "내 계정" : "로그인"}
+    </Link>
   );
 }
