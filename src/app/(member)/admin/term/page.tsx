@@ -8,9 +8,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { addNextExecutive, cancelNextTerm, prepareNextTerm, removeNextExecutive, setApproval, transitionTerm } from "./actions";
+import { addNextExecutive, cancelNextTerm, importPreviousTerm, prepareNextTerm, removeNextExecutive, setApproval, transitionTerm } from "./actions";
 
-export const metadata: Metadata = { title: "기수 넘기기" };
+export const metadata: Metadata = { title: "기수 관리" };
 const ROUTE = ADMIN_ROUTES.term;
 
 // term_transition_preview()가 돌려주는 모양
@@ -25,13 +25,24 @@ type Preview = {
   members: number;
 };
 
+// previous_term_summary()가 돌려주는 모양(바로 전 기수가 없으면 null)
+type Summary = Record<"departments" | "positions" | "meeting_templates" | "card_templates" | "finance_forms" | "guides", number> & { name: string };
+
+const IMPORT_CHOICES = [
+  { value: "org", label: "부서·직책", count: (s: Summary) => `부서 ${s.departments}개, 직책 ${s.positions}개 · 재무 담당 표시 포함` },
+  { value: "meeting_templates", label: "회의록 템플릿", count: (s: Summary) => `${s.meeting_templates}개` },
+  { value: "card_templates", label: "카드뉴스 틀", count: (s: Summary) => `${s.card_templates}개 · 배경·글꼴 파일 포함` },
+  { value: "finance_forms", label: "재무 양식", count: (s: Summary) => `${s.finance_forms}개 · 최신 판만` },
+  { value: "guides", label: "가이드라인", count: (s: Summary) => `${s.guides}개 · 국별 가이드는 같은 이름 국이 있어야 합니다` },
+];
+
 const box = "space-y-3 rounded-lg border border-zinc-300 p-4 dark:border-zinc-700";
 const generationLabel = (n: number | null) => (n ? `제 ${n}대` : "번호 없음");
 
 export default function Page() {
   return (
     <div className="space-y-6">
-      <PageHeader icon="org" title="기수 넘기기" description="차기 회장단을 등록하고 현재 회장단 전원이 동의하면 다음 기수로 넘깁니다." />
+      <PageHeader icon="org" title="기수 관리" description="다음 기수로 넘기고, 지난 기수의 부서·양식을 불러옵니다." />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
       </Suspense>
@@ -42,7 +53,11 @@ export default function Page() {
 async function Content() {
   await requireMember(ROUTE.href, ROUTE.roles);
   const supabase = await createClient();
-  const [{ data, error }, userId] = await Promise.all([supabase.rpc("term_transition_preview"), getCurrentUserId()]);
+  const [{ data, error }, userId, { data: summary }] = await Promise.all([
+    supabase.rpc("term_transition_preview"),
+    getCurrentUserId(),
+    supabase.rpc("previous_term_summary"),
+  ]);
   if (error || !data) return <Alert>기수 정보를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
   const p = data as unknown as Preview;
 
@@ -52,6 +67,8 @@ async function Content() {
         <h2 className="font-semibold">지금 기수</h2>
         <p>{p.active.name} · {generationLabel(p.active.generation)} · 활동 중 {p.members}명</p>
       </section>
+
+      {summary ? <ImportSection s={summary as unknown as Summary} /> : null}
 
       {!p.next ? (
         <section className={box}>
@@ -137,5 +154,29 @@ function NextTerm({ p, userId }: { p: Preview & { next: NonNullable<Preview["nex
         )}
       </section>
     </>
+  );
+}
+
+function ImportSection({ s }: { s: Summary }) {
+  return (
+    <section className={box}>
+      <h2 className="font-semibold">지난 기수에서 불러오기: {s.name}</h2>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        고른 것을 지금 기수로 복사합니다. 원본은 그대로 남고, 지금 기수에 같은 이름이 있으면 건너뜁니다.
+      </p>
+      <ActionForm action={importPreviousTerm} submitLabel="불러오기" pendingLabel="불러오는 중…">
+        <fieldset className="space-y-2">
+          <legend className="sr-only">불러올 것</legend>
+          {IMPORT_CHOICES.map((c) => (
+            <label key={c.value} className="flex items-start gap-2">
+              <input type="checkbox" name="parts" value={c.value} defaultChecked className="mt-1 size-4" />
+              <span>
+                {c.label} <span className="text-sm text-zinc-600 dark:text-zinc-400">· {c.count(s)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </ActionForm>
+    </section>
   );
 }
