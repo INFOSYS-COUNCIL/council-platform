@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import type { ActionState } from "@/lib/actions/result";
 import { Icon } from "./icon";
 
@@ -8,6 +14,7 @@ export type SortableItem = { id: string; label: string; node: ReactNode };
 
 // 순서가 있는 목록. 줄 왼쪽 ≡ 손잡이를 끌거나(마우스·터치) 손잡이에서 ↑↓ 키로 옮긴다.
 // 놓는 순간 onReorder(전체 id 순서)로 저장하고, 실패하면 원래 순서로 되돌린다.
+// 끄는 중 포인터가 화면(또는 스크롤되는 상자) 위·아래 끝에 닿으면 그쪽으로 스크롤한다.
 export function SortableList({
   items,
   onReorder,
@@ -33,8 +40,23 @@ export function SortableList({
     setOrder(ids);
   }
   // 끄는 중: 잡은 줄은 포인터를 따라가고(dy), 사이의 줄은 한 칸씩 비켜선다(to = 놓일 자리)
-  const [drag, setDrag] = useState<{ id: string; from: number; to: number; dy: number; span: number; dropping: boolean } | null>(null);
-  const start = useRef<{ y: number; tops: number[]; bottoms: number[]; centers: number[] } | null>(null);
+  const [drag, setDrag] = useState<{
+    id: string;
+    from: number;
+    to: number;
+    dy: number;
+    span: number;
+    dropping: boolean;
+  } | null>(null);
+  const start = useRef<{
+    y: number;
+    tops: number[];
+    bottoms: number[];
+    centers: number[];
+    scroller: HTMLElement | null;
+    scroll0: number;
+  } | null>(null);
+  const pointerY = useRef(0);
   // 놓은 직후 한 번은 애니메이션 없이 새 순서로 그린다(제자리 점프 방지)
   const [settling, setSettling] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +81,52 @@ export function SortableList({
     });
   };
 
+  // 끄는 동안 위치: 포인터가 움직인 만큼 + 그동안 스크롤된 만큼
+  const follow = () => {
+    const st = start.current;
+    if (!st) return;
+    const dy = pointerY.current - st.y + (scrollTop(st.scroller) - st.scroll0);
+    setDrag((d) => {
+      if (!d || d.dropping) return d;
+      // 잡은 줄 가운데가 다른 줄 가운데를 지나면 그 자리로
+      const center = st.centers[d.from] + dy;
+      const to = st.centers.filter((c, j) => j !== d.from && c < center).length;
+      return { ...d, dy, to };
+    });
+  };
+  const dragging = drag !== null && !drag.dropping;
+  useEffect(() => {
+    if (!dragging) return;
+    let frame = 0;
+    const tick = () => {
+      const st = start.current;
+      if (st) {
+        const box = st.scroller?.getBoundingClientRect() ?? {
+          top: 0,
+          bottom: window.innerHeight,
+        };
+        const edge = 72;
+        const y = pointerY.current;
+        // 끝에 가까울수록 빠르게(한 프레임 최대 18px)
+        const step =
+          y < box.top + edge
+            ? -Math.ceil(((box.top + edge - y) / edge) * 18)
+            : y > box.bottom - edge
+              ? Math.ceil(((y - box.bottom + edge) / edge) * 18)
+              : 0;
+        if (step) {
+          const before = scrollTop(st.scroller);
+          if (st.scroller) st.scroller.scrollTop += step;
+          else window.scrollBy(0, step);
+          if (scrollTop(st.scroller) !== before) follow();
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [dragging]);
+
   const rows = () => [...(listRef.current?.children ?? [])] as HTMLElement[];
   // 잡은 줄 높이(+줄 사이 간격)만큼 사이 줄을 민다
   const shiftOf = (i: number) => {
@@ -73,7 +141,10 @@ export function SortableList({
     if (!drag || !st || drag.dropping) return;
     const { id, from, to } = drag;
     // 잡은 줄이 제 자리로 미끄러져 들어간 뒤 순서를 바꾼다
-    const target = to > from ? st.bottoms[to] - st.bottoms[from] : st.tops[to] - st.tops[from];
+    const target =
+      to > from
+        ? st.bottoms[to] - st.bottoms[from]
+        : st.tops[to] - st.tops[from];
     setDrag({ ...drag, dy: target, dropping: true });
     setTimeout(() => {
       const next = moved(id, to);
@@ -95,7 +166,10 @@ export function SortableList({
               key={id}
               style={{
                 transform: `translateY(${drag?.id === id ? drag.dy : shiftOf(i)}px)${drag?.id === id && !drag.dropping ? " scale(1.01)" : ""}`,
-                transition: settling || (drag?.id === id && !drag.dropping) ? "none" : "transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms",
+                transition:
+                  settling || (drag?.id === id && !drag.dropping)
+                    ? "none"
+                    : "transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms",
               }}
               className={`flex gap-2 ${itemClassName} ${drag?.id === id ? "relative z-10 rounded-lg bg-surface shadow-lg ring-1 ring-zinc-200 dark:ring-zinc-700" : ""}`}
             >
@@ -109,23 +183,31 @@ export function SortableList({
                     if (drag) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
                     const rects = rows().map((r) => r.getBoundingClientRect());
+                    const scroller = scrollParent(listRef.current);
+                    pointerY.current = e.clientY;
                     start.current = {
+                      scroller,
+                      scroll0: scrollTop(scroller),
                       y: e.clientY,
                       tops: rects.map((r) => r.top),
                       bottoms: rects.map((r) => r.bottom),
                       centers: rects.map((r) => r.top + r.height / 2),
                     };
-                    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 0;
-                    setDrag({ id, from: i, to: i, dy: 0, span: rects[i].height + gap, dropping: false });
+                    const gap =
+                      rects.length > 1 ? rects[1].top - rects[0].bottom : 0;
+                    setDrag({
+                      id,
+                      from: i,
+                      to: i,
+                      dy: 0,
+                      span: rects[i].height + gap,
+                      dropping: false,
+                    });
                   }}
                   onPointerMove={(e) => {
-                    const st = start.current;
-                    if (drag?.id !== id || drag.dropping || !st) return;
-                    const dy = e.clientY - st.y;
-                    // 잡은 줄 가운데가 다른 줄 가운데를 지나면 그 자리로
-                    const center = st.centers[drag.from] + dy;
-                    const to = st.centers.filter((c, j) => j !== drag.from && c < center).length;
-                    setDrag({ ...drag, dy, to });
+                    if (drag?.id !== id || drag.dropping) return;
+                    pointerY.current = e.clientY;
+                    follow();
                   }}
                   onPointerUp={() => {
                     if (drag?.id === id) drop();
@@ -169,3 +251,15 @@ export function SortableList({
     </div>
   );
 }
+
+// 목록을 감싼 것 중 실제로 세로 스크롤되는 상자. 없으면 null(창 전체가 스크롤된다)
+function scrollParent(el: HTMLElement | null): HTMLElement | null {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p);
+    if (/(auto|scroll)/.test(overflowY) && p.scrollHeight > p.clientHeight)
+      return p;
+  }
+  return null;
+}
+const scrollTop = (el: HTMLElement | null) =>
+  el ? el.scrollTop : window.scrollY;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/form-field";
@@ -27,7 +27,8 @@ const KIND_OPTIONS = Object.entries(QUESTION_KIND_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
 
-// 구글 폼처럼 질문을 카드로 늘어놓고 그 자리에서 고친다. 순서는 카드 왼쪽 ≡ 손잡이를 끌어 바꾼다
+// 구글 폼처럼 질문을 카드로 늘어놓는다. 평소엔 지원자가 보는 모습이고, 누른 카드 하나만 편집 칸이 펼쳐진다.
+// 순서는 카드 왼쪽 ≡ 손잡이를 끌어 바꾼다
 export function QuestionCards({
   rid,
   questions,
@@ -37,6 +38,13 @@ export function QuestionCards({
   questions: Question[];
   editable: boolean;
 }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  // 질문을 새로 추가하면 그 질문(맨 뒤)을 바로 편다
+  const [count, setCount] = useState(questions.length);
+  if (questions.length !== count) {
+    if (questions.length > count) setOpenId(questions.at(-1)?.id ?? null);
+    setCount(questions.length);
+  }
   return (
     <div className="space-y-4">
       {questions.length === 0 && (
@@ -50,23 +58,23 @@ export function QuestionCards({
           items={questions.map((q, i) => ({
             id: q.id,
             label: q.label,
-            node: <QuestionCard rid={rid} q={q} index={i} />,
+            node: (
+              <QuestionCard
+                rid={rid}
+                q={q}
+                index={i}
+                open={openId === q.id}
+                onOpen={() => setOpenId(q.id)}
+                onClose={() => setOpenId(null)}
+              />
+            ),
           }))}
         />
       )}
       {!editable &&
         questions.map((q, i) => (
-          <div
-            key={q.id}
-            className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
-          >
-            <p className="font-medium">
-              {i + 1}. {q.label}
-            </p>
-            <p className="text-sm text-muted">
-              {QUESTION_KIND_LABELS[q.kind]} · {q.required ? "필수" : "선택"}
-              {isChoiceKind(q.kind) && ` · ${q.options.join(", ")}`}
-            </p>
+          <div key={q.id} className={PREVIEW_CARD}>
+            <QuestionPreview q={q} index={i} />
           </div>
         ))}
       {editable && (
@@ -83,130 +91,227 @@ export function QuestionCards({
   );
 }
 
+const PREVIEW_CARD =
+  "rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800";
+
+// 지원자에게 보이는 모습(입력은 안 되는 미리보기)
+function QuestionPreview({ q, index }: { q: Question; index: number }) {
+  return (
+    <span className="block space-y-3">
+      <span className="block">
+        <span className="block font-semibold">
+          {index + 1}. {q.label || "(제목 없는 질문)"}
+          {q.required && (
+            <span className="ml-1 text-red-700 dark:text-red-400">*</span>
+          )}
+          {q.kind === "MULTI" && (
+            <span className="ml-1 text-xs font-normal text-muted">
+              (여러 개 선택)
+            </span>
+          )}
+        </span>
+        {q.description && (
+          <span className="mt-1 block text-sm text-muted">{q.description}</span>
+        )}
+      </span>
+      {isChoiceKind(q.kind) ? (
+        <span className="block space-y-1.5">
+          {q.options.map((o) => (
+            <span key={o} className="flex items-center gap-3 text-sm">
+              <span
+                aria-hidden
+                className={`size-4 shrink-0 border border-zinc-400 ${q.kind === "SINGLE" ? "rounded-full" : "rounded"}`}
+              />
+              {o}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span
+          className={`block border-b border-dotted border-zinc-400 pb-1 text-sm text-muted ${q.kind === "LONG" ? "w-full pt-6" : "w-full max-w-sm"}`}
+        >
+          {q.kind === "LINK"
+            ? "https://"
+            : `${QUESTION_KIND_LABELS[q.kind]} · ${q.max_length}자까지`}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function QuestionCard({
   rid,
   q,
   index,
+  open,
+  onOpen,
+  onClose,
 }: {
   rid: string;
   q: Question;
   index: number;
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
 }) {
   const [kind, setKind] = useState<string>(q.kind);
   const [options, setOptions] = useState<string[]>(
     q.options.length > 0 ? q.options : [""],
   );
   const choice = isChoiceKind(kind);
+  // 펼치면 질문 칸으로 초점을 옮긴다(키보드로 연 사람도 바로 고친다)
+  useEffect(() => {
+    if (open) document.getElementById(`ql-${q.id}`)?.focus();
+  }, [open, q.id]);
+  // 카드 바깥을 누르면 접는다(저장 안 한 입력은 숨겨진 칸에 그대로 남는다)
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) onClose();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open, onClose]);
   return (
-    <section
-      aria-label={`${index + 1}번 질문`}
-      className="space-y-3 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 dark:border-zinc-800 dark:border-l-accent"
-    >
-      <ActionForm
-        action={saveQuestion}
-        submitLabel="저장"
-        className="space-y-3"
+    <>
+      {/* 접힌 카드: 누르면 편집. 편집 칸은 접혀도 그대로 두어 저장 안 한 입력이 사라지지 않는다 */}
+      {!open && (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`${index + 1}번 질문 "${q.label}" 고치기`}
+          className={`${PREVIEW_CARD} w-full text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-accent dark:hover:border-zinc-700 dark:hover:bg-zinc-900`}
+        >
+          <QuestionPreview q={q} index={index} />
+        </button>
+      )}
+      <section
+        ref={box}
+        aria-label={`${index + 1}번 질문 편집`}
+        hidden={!open}
+        // 입력칸·버튼이 아닌 빈 곳을 한 번 더 누르면 접는다
+        onClick={(e) => {
+          if (
+            !(e.target as HTMLElement).closest(
+              "input, select, textarea, button, label, a, fieldset, [role=alert]",
+            )
+          )
+            onClose();
+        }}
+        className="space-y-3 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 shadow-sm dark:border-zinc-800 dark:border-l-accent"
       >
-        <input type="hidden" name="recruitmentId" value={rid} />
-        <input type="hidden" name="id" value={q.id} />
-        <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+        <ActionForm
+          action={saveQuestion}
+          submitLabel="저장"
+          className="space-y-3"
+        >
+          <input type="hidden" name="recruitmentId" value={rid} />
+          <input type="hidden" name="id" value={q.id} />
+          <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+            <TextField
+              id={`ql-${q.id}`}
+              label={`${index + 1}. 질문`}
+              name="label"
+              required
+              maxLength={200}
+              defaultValue={q.label}
+            />
+            <SelectField
+              id={`qk-${q.id}`}
+              label="답 형식"
+              name="kind"
+              options={KIND_OPTIONS}
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+            />
+          </div>
           <TextField
-            id={`ql-${q.id}`}
-            label={`${index + 1}. 질문`}
-            name="label"
-            required
-            maxLength={200}
-            defaultValue={q.label}
+            id={`qd-${q.id}`}
+            label="설명 (선택)"
+            name="description"
+            maxLength={500}
+            defaultValue={q.description}
           />
-          <SelectField
-            id={`qk-${q.id}`}
-            label="답 형식"
-            name="kind"
-            options={KIND_OPTIONS}
-            value={kind}
-            onChange={(e) => setKind(e.target.value)}
-          />
-        </div>
-        <TextField
-          id={`qd-${q.id}`}
-          label="설명 (선택)"
-          name="description"
-          maxLength={500}
-          defaultValue={q.description}
-        />
-        {choice ? (
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">선택지</legend>
-            {options.map((o, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className={`size-4 shrink-0 border border-zinc-400 ${kind === "SINGLE" ? "rounded-full" : "rounded"}`}
-                />
-                <input
-                  aria-label={`선택지 ${i + 1}`}
-                  name="options"
-                  value={o}
-                  maxLength={100}
-                  onChange={(e) =>
-                    setOptions(
-                      options.map((x, j) => (j === i ? e.target.value : x)),
-                    )
-                  }
-                  className="min-h-11 flex-1 rounded-lg border border-border-input bg-surface px-3 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-accent"
-                />
+          {choice ? (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">선택지</legend>
+              {options.map((o, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className={`size-4 shrink-0 border border-zinc-400 ${kind === "SINGLE" ? "rounded-full" : "rounded"}`}
+                  />
+                  <input
+                    aria-label={`선택지 ${i + 1}`}
+                    name="options"
+                    value={o}
+                    maxLength={100}
+                    onChange={(e) =>
+                      setOptions(
+                        options.map((x, j) => (j === i ? e.target.value : x)),
+                      )
+                    }
+                    className="min-h-11 flex-1 rounded-lg border border-border-input bg-surface px-3 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-accent"
+                  />
+                  <Button
+                    variant="secondary"
+                    icon="close"
+                    aria-label={`선택지 ${i + 1} 빼기`}
+                    disabled={options.length === 1}
+                    onClick={() =>
+                      setOptions(options.filter((_, j) => j !== i))
+                    }
+                  />
+                </div>
+              ))}
+              {options.length < 20 && (
                 <Button
                   variant="secondary"
-                  icon="close"
-                  aria-label={`선택지 ${i + 1} 빼기`}
-                  disabled={options.length === 1}
-                  onClick={() => setOptions(options.filter((_, j) => j !== i))}
-                />
-              </div>
-            ))}
-            {options.length < 20 && (
-              <Button
-                variant="secondary"
-                icon="plus"
-                onClick={() => setOptions([...options, ""])}
-              >
-                선택지 추가
-              </Button>
-            )}
-          </fieldset>
-        ) : (
-          <TextField
-            id={`qm-${q.id}`}
-            label="최대 글자 수"
-            name="maxLength"
-            type="number"
-            min={1}
-            max={5000}
-            defaultValue={q.max_length}
-            className="max-w-40"
-          />
-        )}
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="required"
-            defaultChecked={q.required}
-            className="size-4 accent-accent"
-          />
-          필수
-        </label>
-      </ActionForm>
-      <div className="flex flex-wrap gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-        <ActionForm
-          action={deleteQuestion}
-          submitLabel="삭제"
-          variant="secondary"
-          className="ml-auto"
-          confirmMessage={`"${q.label}" 질문을 지울까요?`}
-        >
-          <input type="hidden" name="id" value={q.id} />
+                  icon="plus"
+                  onClick={() => setOptions([...options, ""])}
+                >
+                  선택지 추가
+                </Button>
+              )}
+            </fieldset>
+          ) : (
+            <TextField
+              id={`qm-${q.id}`}
+              label="최대 글자 수"
+              name="maxLength"
+              type="number"
+              min={1}
+              max={5000}
+              defaultValue={q.max_length}
+              className="max-w-40"
+            />
+          )}
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="required"
+              defaultChecked={q.required}
+              className="size-4 accent-accent"
+            />
+            필수
+          </label>
         </ActionForm>
-      </div>
-    </section>
+        <div className="flex flex-wrap items-start gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+          <Button variant="secondary" icon="collapse" onClick={onClose}>
+            접기
+          </Button>
+          <ActionForm
+            action={deleteQuestion}
+            submitLabel="삭제"
+            variant="secondary"
+            className="ml-auto"
+            confirmMessage={`"${q.label}" 질문을 지울까요?`}
+          >
+            <input type="hidden" name="id" value={q.id} />
+          </ActionForm>
+        </div>
+      </section>
+    </>
   );
 }
