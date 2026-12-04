@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Section } from "@/components/ui/detail";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { LinkButton } from "@/components/ui/link-button";
 import { SelectField, TextareaField, TextField } from "@/components/ui/form-field";
 import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
@@ -183,6 +184,7 @@ async function Content({
         actions={
           <>
             <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            {phase !== "DRAFT" && <LinkButton href={`/recruitment/${r.id}/interview`}>면접 관리</LinkButton>}
             {actions.length > 0 && <ManageMenu title="공고 관리" subtitle={r.title} label="관리" items={actions} />}
           </>
         }

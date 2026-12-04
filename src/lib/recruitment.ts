@@ -45,3 +45,17 @@ export const QUESTION_KIND_LABELS = {
 } as const;
 
 export const isChoiceKind = (kind: string) => kind === "SINGLE" || kind === "MULTI";
+
+// 면접 보드 칸: 결과가 있으면 합격·불합격, 없으면 면접 완료 표시로 나눈다
+export type InterviewStage = "BEFORE" | "DONE" | "PASSED" | "FAILED";
+export const INTERVIEW_STAGES: readonly { stage: InterviewStage; label: string }[] = [
+  { stage: "BEFORE", label: "면접 전" },
+  { stage: "DONE", label: "면접 완료" },
+  { stage: "PASSED", label: "합격" },
+  { stage: "FAILED", label: "불합격" },
+];
+
+export function interviewStage(result: "PASSED" | "FAILED" | null | undefined, doneAt: string | null | undefined): InterviewStage {
+  if (result) return result;
+  return doneAt ? "DONE" : "BEFORE";
+}

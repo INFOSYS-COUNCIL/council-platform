@@ -184,3 +184,69 @@ export async function removeViewer(_previous: ActionState, data: FormData): Prom
   );
   return done(error, "열람자를 뺐습니다.");
 }
+
+// ---- 면접 ----
+
+export async function saveInterviewQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_interview_question", {
+      p_recruitment_id: text(data, "recruitmentId"),
+      p_id: optionalId(data, "id"),
+      p_department_id: optionalId(data, "departmentId"),
+      p_label: text(data, "label"),
+    }),
+  );
+  return done(error, "면접 질문을 저장했습니다.");
+}
+
+export async function moveInterviewQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("move_recruitment_interview_question", { p_id: text(data, "id"), p_up: data.get("direction") === "up" }),
+  );
+  return done(error, "순서를 바꿨습니다.");
+}
+
+export async function deleteInterviewQuestion(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) => s.rpc("delete_recruitment_interview_question", { p_id: text(data, "id") }));
+  return done(error, "면접 질문을 지웠습니다.");
+}
+
+export async function importInterviewQuestions(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { data: count, error } = await rpc((s) =>
+    s.rpc("import_recruitment_interview_questions", { p_recruitment_id: text(data, "recruitmentId"), p_source_id: text(data, "sourceId") }),
+  );
+  return done(error, count ? `면접 질문 ${count}개를 불러왔습니다.` : "새로 불러올 질문이 없습니다(같은 질문·없는 국은 건너뜁니다).");
+}
+
+export async function saveInterview(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const at = text(data, "scheduledAt");
+  const scheduledAt = at ? seoulLocalToIso(at) : null;
+  if (at && !scheduledAt) return actionFailure("면접 시각을 다시 골라 주세요.");
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_interview", {
+      p_application_id: text(data, "applicationId"),
+      p_scheduled_at: scheduledAt as string,
+      p_location: text(data, "location"),
+    }),
+  );
+  return done(error, "면접 일정을 저장했습니다.");
+}
+
+export async function setInterviewDone(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const isDone = data.get("done") === "true";
+  const { error } = await rpc((s) =>
+    s.rpc("set_recruitment_interview_done", { p_application_id: text(data, "applicationId"), p_done: isDone }),
+  );
+  return done(error, isDone ? "면접 완료로 옮겼습니다." : "면접 전으로 되돌렸습니다.");
+}
+
+export async function saveInterviewNote(_previous: ActionState, data: FormData): Promise<ActionState> {
+  const { error } = await rpc((s) =>
+    s.rpc("save_recruitment_interview_note", {
+      p_application_id: text(data, "applicationId"),
+      p_question_id: text(data, "questionId"),
+      p_body: text(data, "body"),
+    }),
+  );
+  return done(error, "기록을 저장했습니다.");
+}

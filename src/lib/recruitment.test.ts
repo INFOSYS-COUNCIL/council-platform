@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recruitmentPhase } from "./recruitment";
+import { interviewStage, recruitmentPhase } from "./recruitment";
 
 const base = {
   status: "PUBLISHED" as const,
@@ -16,5 +16,16 @@ describe("recruitmentPhase", () => {
     expect(recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z" })).toBe("RESULTS");
     expect(recruitmentPhase({ ...base, status: "DRAFT" })).toBe("DRAFT");
     expect(recruitmentPhase({ ...base, status: "CANCELED" })).toBe("CANCELED");
+  });
+});
+
+describe("interviewStage", () => {
+  it("결과가 면접 완료 표시보다 앞선다", () => {
+    expect(interviewStage("PASSED", null)).toBe("PASSED");
+    expect(interviewStage("FAILED", "2026-12-05T00:00:00Z")).toBe("FAILED");
+  });
+  it("결과가 없으면 완료 표시로 나눈다", () => {
+    expect(interviewStage(null, "2026-12-05T00:00:00Z")).toBe("DONE");
+    expect(interviewStage(undefined, null)).toBe("BEFORE");
   });
 });
