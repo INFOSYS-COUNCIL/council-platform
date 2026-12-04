@@ -37,7 +37,7 @@ export const ADMIN_ROUTES = {
   },
   term: {
     href: "/admin/term",
-    label: "기수 넘기기",
+    label: "기수 관리",
     group: "조직 설정",
     roles: ["EXECUTIVE"],
   },

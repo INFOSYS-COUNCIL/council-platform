@@ -883,14 +883,14 @@ isOneToOne: false
                   ]
                 },"suggestions": {
                   Row: {
-                    "assigned_department_id": string | null,"assigned_user_id": string | null,"content": string,"created_at": string,"id": string,"resolved_at": string | null,"status": Database["public"]['Enums']["suggestion_status"],"term_id": string,"title": string,"updated_at": string,"visibility": string,"withdrawn_at": string | null
+                    "assigned_department_id": string | null,"assigned_user_id": string | null,"content": string,"created_at": string,"id": string,"previous_department_name": string | null,"resolved_at": string | null,"status": Database["public"]['Enums']["suggestion_status"],"term_id": string,"title": string,"updated_at": string,"visibility": string,"withdrawn_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_department_id"?: string | null,"assigned_user_id"?: string | null,"content": string,"created_at"?: string,"id"?: string,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["suggestion_status"],"term_id": string,"title": string,"updated_at"?: string,"visibility"?: string,"withdrawn_at"?: string | null
+                    "assigned_department_id"?: string | null,"assigned_user_id"?: string | null,"content": string,"created_at"?: string,"id"?: string,"previous_department_name"?: string | null,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["suggestion_status"],"term_id": string,"title": string,"updated_at"?: string,"visibility"?: string,"withdrawn_at"?: string | null
                   }
                   Update: {
-                    "assigned_department_id"?: string | null,"assigned_user_id"?: string | null,"content"?: string,"created_at"?: string,"id"?: string,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["suggestion_status"],"term_id"?: string,"title"?: string,"updated_at"?: string,"visibility"?: string,"withdrawn_at"?: string | null
+                    "assigned_department_id"?: string | null,"assigned_user_id"?: string | null,"content"?: string,"created_at"?: string,"id"?: string,"previous_department_name"?: string | null,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["suggestion_status"],"term_id"?: string,"title"?: string,"updated_at"?: string,"visibility"?: string,"withdrawn_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1731,6 +1731,9 @@ isOneToOne: false
 "import_finance_doc":
 { Args: { "p_base_date": string,"p_file_name": string,"p_file_path": string,"p_semester": string,"p_sensitive": boolean,"p_term_id": string,"p_title": string }; Returns: string
                            },
+"import_previous_term":
+{ Args: { "p_parts": (string)[] }; Returns: Json
+                           },
 "mark_notifications_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1741,6 +1744,14 @@ isOneToOne: false
                            },
 "prepare_next_term":
 { Args: { "p_generation"?: number,"p_name": string }; Returns: string
+                           },
+"previous_term_guides":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "department_name": string,"id": string,"is_council_guide": boolean,"snapshot": string,"tags": (string)[],"title": string,"updates": (string)[]
+            }[]
+                           },
+"previous_term_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "reactivate_membership":
 { Args: { "p_account_id": string }; Returns: {
