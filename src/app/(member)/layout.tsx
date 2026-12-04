@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { ADMIN_ROLES } from "@/lib/admin/routes";
+import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
 import { getActiveMembership, getCurrentUserId, getRealMembership } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { isStudentView } from "@/lib/auth/student-view";
@@ -20,7 +20,12 @@ type NavItem = {
   roles?: readonly MemberRole[];
   finance?: boolean;
   reviewer?: boolean;
+  also?: readonly string[];
 };
+
+// 관리 화면 묶음(사용자 관리·조직 관리)의 모든 주소. 그 묶음 메뉴가 현재로 표시되게 한다
+const adminGroup = (group: string) =>
+  Object.values(ADMIN_ROUTES).filter((r) => r.group === group).map((r) => r.href);
 
 // 학생회 구성원 화면의 공통 틀(왼쪽 사이드바). 공용 파일이므로 리드가 관리한다.
 // 로그인·권한 확인은 여기서 하지 않는다. 레이아웃은 같은 그룹 안에서 이동할 때
@@ -90,6 +95,9 @@ const NAV_GROUPS = [
     label: "회장단",
     items: [
       { href: "/recruitment", label: "모집 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"] },
+      { href: "/admin/members", label: "사용자 관리", icon: "user", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("사용자 관리") },
+      { href: "/admin/settings", label: "조직 관리", icon: "org", memberOnly: true, roles: ["EXECUTIVE"], also: adminGroup("조직 관리") },
+      // 대시보드 바로가기·회의록 템플릿
       { href: "/admin", label: "관리", icon: "settings", memberOnly: true, roles: ["EXECUTIVE"] },
     ],
   },
@@ -189,7 +197,7 @@ async function MemberSidebar({
       )
       .filter((item) => !("finance" in item) || isFinance)
       .filter((item) => !("reviewer" in item) || isReviewer)
-      .map(({ href, label, icon }) => ({ href, label, icon })),
+      .map((item) => ({ href: item.href, label: item.label, icon: item.icon, also: "also" in item ? item.also : undefined })),
   })).filter((group) => group.items.length > 0);
 
   const footer: NavGroup["items"][number][] = [];
