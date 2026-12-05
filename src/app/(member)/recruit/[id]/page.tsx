@@ -104,23 +104,26 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      <Section title="모집 국">
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {depts.map((d) => (
-            <li
-              key={d.id}
-              className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
-            >
-              <p className="font-semibold">{d.name}</p>
-              {d.description && (
-                <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
-                  {d.description}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* 결과를 공개한 뒤에는 모집 국 안내가 필요 없다 */}
+      {phase !== "RESULTS" && (
+        <Section title="모집 국">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {depts.map((d) => (
+              <li
+                key={d.id}
+                className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
+              >
+                <p className="font-semibold">{d.name}</p>
+                {d.description && (
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
+                    {d.description}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {/* 결과를 보여 줬으면 "지원서를 냈습니다"는 겹치므로 뺀다 */}
       {app && !(phase === "RESULTS" && submitted) && (
