@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PrivateInfoForm } from "@/components/account/private-info-form";
 import { CouncilLogo } from "@/components/ui/council-logo";
 import { homePathFor } from "@/lib/auth/home";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { getMyPrivateInfo } from "@/lib/auth/private-info";
 import { getRealMembership, requireUser } from "@/lib/auth/session";
 import { getCouncilProfile } from "@/lib/site";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "정보 입력" };
 
 // 처음 로그인(또는 동의 문구가 바뀐 뒤)에 이름·학번·전화번호를 넣고 동의하는 화면.
 // 다 채우기 전에는 학생·학생회 화면 어디로 가도 이리로 온다(각 화면 틀이 검사).
-export default function WelcomePage() {
+export default function WelcomePage(props: PageProps<"/welcome">) {
   return (
     <main className="relative isolate flex min-h-screen flex-1 flex-col">
       <div
@@ -23,7 +24,7 @@ export default function WelcomePage() {
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="workspace-panel w-full max-w-md space-y-6 p-6 sm:p-8">
           <Suspense fallback={<p role="status">불러오는 중…</p>}>
-            <WelcomeContent />
+            <WelcomeContent searchParams={props.searchParams} />
           </Suspense>
         </div>
       </div>
@@ -31,11 +32,17 @@ export default function WelcomePage() {
   );
 }
 
-async function WelcomeContent() {
+async function WelcomeContent({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const userId = await requireUser("/welcome");
+  const rawNext = (await searchParams).next;
+  const next = safeNextPath(typeof rawNext === "string" ? rawNext : "", "");
   const info = await getMyPrivateInfo();
   if (info && info !== "missing")
-    redirect(homePathFor(!!(await getRealMembership())));
+    redirect(next || homePathFor(!!(await getRealMembership())));
   const supabase = await createClient();
   const [{ data: profile }, { name, logoUrl }] = await Promise.all([
     supabase
@@ -58,6 +65,7 @@ async function WelcomeContent() {
       </div>
       <PrivateInfoForm
         welcome
+        next={next}
         initial={{
           name: profile?.display_name ?? "",
           studentNo: "",

@@ -29,9 +29,12 @@ function invalidMessage(message: string) {
 // 이름·학번·전화번호 입력과 개인정보 수집 동의. 처음 로그인(welcome)과 내 계정 수정에 함께 쓴다.
 export function PrivateInfoForm({
   welcome,
+  next,
   initial,
 }: {
   welcome: boolean;
+  // 저장 뒤 돌아갈 곳(첫 정보 입력에서만)
+  next?: string;
   initial: {
     name: string;
     studentNo: string;
@@ -69,6 +72,7 @@ export function PrivateInfoForm({
       }}
     >
       {welcome && <input type="hidden" name="welcome" value="1" />}
+      {welcome && next && <input type="hidden" name="next" value={next} />}
       {/* 잠긴 칸은 눌러지지 않게 disabled로 두고(disabled 칸은 제출되지 않는다) 값은 숨은 칸으로 보낸다 */}
       {locked && (
         <>

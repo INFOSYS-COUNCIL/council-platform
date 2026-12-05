@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 import { homePathFor } from "@/lib/auth/home";
+import { safeNextPath } from "@/lib/auth/redirect";
 import { PRIVACY_VERSION } from "@/lib/auth/private-info";
 import { getRealMembership, requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,8 @@ export async function savePrivateInfo(_prev: ActionState, form: FormData): Promi
     p_consent_version: PRIVACY_VERSION,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
-  if (form.get("welcome") === "1") redirect(homePathFor(!!(await getRealMembership())));
+  if (form.get("welcome") === "1")
+    redirect(safeNextPath(text(form, "next"), "") || homePathFor(!!(await getRealMembership())));
   refresh();
   return actionSuccess("저장했습니다.");
 }
