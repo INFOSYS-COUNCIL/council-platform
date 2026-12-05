@@ -8,7 +8,13 @@ import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
-import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
+import {
+  deadlineLabel,
+  PHASE_LABELS,
+  PHASE_TONES,
+  recruitmentPhase,
+  sortRecruitments,
+} from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "학생회 모집" };
@@ -57,7 +63,7 @@ async function Content() {
   );
   return (
     <ul className="grid gap-3">
-      {list.map((r) => {
+      {sortRecruitments(list).map((r) => {
         const phase = recruitmentPhase(r);
         const my = applied.get(r.id);
         return (
@@ -68,6 +74,9 @@ async function Content() {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+                {phase === "OPEN" && (
+                  <Badge tone="warning">{deadlineLabel(r.ends_at)}</Badge>
+                )}
                 {my === "SUBMITTED" && <Badge tone="success">지원함</Badge>}
                 {my === "WITHDRAWN" && <Badge>지원 취소</Badge>}
               </div>
