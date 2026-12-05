@@ -11,7 +11,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { ROLE_LABELS, ROLE_ORDER, type MemberRole } from "@/lib/auth/roles";
-import { changeRole, endMembership, updatePrivateInfo } from "./actions";
+import { endMembership, updateMember } from "./actions";
 
 // 표의 "관리" 칸: ⋯ 버튼 → 설정 창. 승인 명단 화면과 같은 방식이다.
 // 표가 가로로 스크롤되므로 떠 있는 메뉴 대신 화면 가운데 창(dialog)을 쓴다(Esc로 닫힘).
@@ -23,11 +23,13 @@ const roleOptions = ROLE_ORDER.map((role) => ({
 const MENU_ITEM =
   "block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:bg-zinc-800";
 
-type Mode = "menu" | "role" | "info" | "end";
+type Mode = "menu" | "edit" | "end";
 
 export type MemberRow = {
   id: string;
   name: string;
+  email: string;
+  memo: string;
   role: MemberRole;
   department_id: string | null;
   position_id: string | null;
@@ -45,8 +47,8 @@ export function MemberActions({
   member: MemberRow;
   departmentName: string | null;
   canChangeRole: boolean;
-  // 회장단에게만: 본인이 바꿀 수 없는 학번·전화번호를 고친다(아직 입력하지 않았으면 없음)
-  privateInfo?: { user_id: string; student_no: string; phone: string };
+  // 회장단에게만: 학번·전화번호(본인이 아직 입력하지 않았으면 없음)
+  privateInfo?: { student_no: string; phone: string };
   canEnd: boolean;
   departments: SelectOption[];
   positions: SelectOption[];
@@ -54,21 +56,14 @@ export function MemberActions({
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>("menu");
-  const [changed, change] = useActionState(changeRole, initialActionState);
+  const [saved, save] = useActionState(updateMember, initialActionState);
   const [ended, end] = useActionState(endMembership, initialActionState);
-  const [infoSaved, saveInfo] = useActionState(
-    updatePrivateInfo,
-    initialActionState,
-  );
   const [role, setRole] = useState<string>(member.role);
   const [departmentId, setDepartmentId] = useState(member.department_id ?? "");
   const [positionId, setPositionId] = useState(member.position_id ?? "");
 
   const items: { mode: Mode; label: string; danger?: boolean }[] = [
-    ...(canChangeRole ? [{ mode: "role" as const, label: "수정" }] : []),
-    ...(privateInfo
-      ? [{ mode: "info" as const, label: "학번·전화번호 수정" }]
-      : []),
+    ...(canChangeRole ? [{ mode: "edit" as const, label: "수정" }] : []),
     ...(canEnd
       ? [{ mode: "end" as const, label: "소속 종료", danger: true }]
       : []),
@@ -140,16 +135,51 @@ export function MemberActions({
           </ul>
         )}
 
-        {mode === "role" && (
-          <form action={change} className="space-y-3">
+        {mode === "edit" && (
+          <form action={save} className="space-y-3">
             <input type="hidden" name="membershipId" value={member.id} />
-            <SelectField
-              id={`${id}-role`}
-              name="role"
-              label="역할"
-              options={roleOptions}
-              value={role}
-              onChange={(event) => setRole(event.target.value)}
+            <TextField
+              id={`${id}-name`}
+              name="name"
+              label="이름"
+              required
+              maxLength={30}
+              defaultValue={member.name}
+            />
+            {privateInfo ? (
+              <>
+                <TextField
+                  id={`${id}-student-no`}
+                  name="studentNo"
+                  label="학번"
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]{10}"
+                  maxLength={10}
+                  defaultValue={privateInfo.student_no}
+                />
+                <TextField
+                  id={`${id}-phone`}
+                  name="phone"
+                  label="전화번호"
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  defaultValue={privateInfo.phone}
+                />
+              </>
+            ) : (
+              <p className="text-sm text-muted">
+                본인이 아직 학번·전화번호를 입력하지 않아 고칠 수 없습니다.
+              </p>
+            )}
+            <TextField
+              id={`${id}-email`}
+              name="email"
+              label="이메일"
+              value={member.email}
+              readOnly
+              hint="학교 Google 로그인 계정이라 바꿀 수 없습니다."
             />
             <SelectField
               id={`${id}-department`}
@@ -161,10 +191,18 @@ export function MemberActions({
               hint="회장단은 비워도 됩니다. 국장·국원은 부서가 필요합니다."
               onChange={(event) => setDepartmentId(event.target.value)}
               error={
-                changed.status === "error"
-                  ? changed.fieldErrors?.departmentId
+                saved.status === "error"
+                  ? saved.fieldErrors?.departmentId
                   : undefined
               }
+            />
+            <SelectField
+              id={`${id}-role`}
+              name="role"
+              label="역할"
+              options={roleOptions}
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
             />
             <SelectField
               id={`${id}-position`}
@@ -175,44 +213,19 @@ export function MemberActions({
               value={positionId}
               onChange={(event) => setPositionId(event.target.value)}
             />
-            <div className="flex gap-2">
-              {back}
-              <SubmitButton>변경 저장</SubmitButton>
-            </div>
-            <FormMessage state={changed} />
-          </form>
-        )}
-
-        {mode === "info" && privateInfo && (
-          <form action={saveInfo} className="space-y-3">
-            <input type="hidden" name="userId" value={privateInfo.user_id} />
-            <p className="text-sm text-muted">
-              본인은 학번·전화번호를 바꿀 수 없어 회장단이 고칩니다.
-            </p>
             <TextField
-              id={`${id}-student-no`}
-              name="studentNo"
-              label="학번"
-              required
-              inputMode="numeric"
-              pattern="[0-9]{10}"
-              maxLength={10}
-              defaultValue={privateInfo.student_no}
-            />
-            <TextField
-              id={`${id}-phone`}
-              name="phone"
-              label="전화번호"
-              type="tel"
-              required
-              inputMode="tel"
-              defaultValue={privateInfo.phone}
+              id={`${id}-memo`}
+              name="memo"
+              label="메모"
+              maxLength={200}
+              defaultValue={member.memo}
+              hint="회장단만 봅니다."
             />
             <div className="flex gap-2">
               {back}
               <SubmitButton>저장</SubmitButton>
             </div>
-            <FormMessage state={infoSaved} />
+            <FormMessage state={saved} />
           </form>
         )}
 

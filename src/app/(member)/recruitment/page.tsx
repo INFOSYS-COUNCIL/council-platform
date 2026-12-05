@@ -6,7 +6,6 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { TextareaField } from "@/components/ui/form-field";
 import { Icon } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -17,6 +16,8 @@ import { createClient } from "@/lib/supabase/server";
 import { saveRecruitment } from "./actions";
 import { RecruitmentFields } from "./recruitment-fields";
 import { termOptions } from "./terms";
+import { PeoplePicker } from "./[id]/settings/viewer-picker";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 
 export const metadata: Metadata = { title: "학생회 모집" };
 
@@ -41,7 +42,7 @@ async function Content() {
       "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_applications(count)",
     )
     .order("created_at", { ascending: false });
-  const [terms, { data: depts }] = await Promise.all([
+  const [terms, { data: depts }, { data: members }] = await Promise.all([
     isExecutive ? termOptions(supabase) : Promise.resolve([]),
     isExecutive
       ? supabase
@@ -51,7 +52,34 @@ async function Content() {
           .eq("is_active", true)
           .order("sort_order")
       : Promise.resolve({ data: [] }),
+    // 열람자 고르기 목록: 지금 기수 구성원(회장단은 언제나 보므로 뺀다)
+    isExecutive
+      ? supabase
+          .from("memberships")
+          .select(
+            "user_id, role, department_id, profile:profiles(email, display_name)",
+          )
+          .eq("term_id", membership.termId!)
+          .eq("is_active", true)
+          .neq("role", "EXECUTIVE")
+      : Promise.resolve({ data: [] }),
   ]);
+  const deptOf = new Map((depts ?? []).map((d) => [d.id, d.name]));
+  const people = (members ?? [])
+    .flatMap((m) =>
+      m.profile
+        ? [
+            {
+              email: m.profile.email,
+              name: m.profile.display_name || m.profile.email,
+              detail: [deptOf.get(m.department_id ?? ""), ROLE_LABELS[m.role]]
+                .filter(Boolean)
+                .join(" · "),
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 
   return (
     <>
@@ -88,13 +116,16 @@ async function Content() {
                     ))}
                   </div>
                 </fieldset>
-                <TextareaField
-                  id="new-viewers"
-                  label="열람자 (선택)"
-                  name="viewers"
-                  rows={2}
-                  hint="모든 지원서를 볼 면접관의 학교 이메일. 여러 명은 줄을 바꿔 적습니다. 회장단은 따로 적지 않아도 봅니다."
-                />
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold">
+                    열람자 (선택)
+                  </legend>
+                  <p className="text-xs text-muted">
+                    모든 지원서를 볼 면접관을 고릅니다. 회장단은 고르지 않아도
+                    봅니다. 학생회 밖 사람은 만든 뒤 설정에서 이메일로 넣습니다.
+                  </p>
+                  <PeoplePicker name="viewers" people={people} />
+                </fieldset>
               </ActionForm>
             </DialogButton>
           )

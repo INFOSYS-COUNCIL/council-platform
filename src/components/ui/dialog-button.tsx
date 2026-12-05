@@ -9,7 +9,7 @@ import type { IconName } from "./icon";
 export function DialogButton({
   label,
   title,
-  variant = "secondary",
+  variant,
   placement = "center",
   icon,
   children,
@@ -17,7 +17,7 @@ export function DialogButton({
   label: string;
   title?: string;
   variant?: "primary" | "secondary";
-  placement?: "center" | "side";
+  placement?: "center" | "side" | "wide";
   icon?: IconName;
   children: ReactNode;
 }) {
@@ -26,7 +26,10 @@ export function DialogButton({
   return (
     <>
       <Button
-        variant={label.startsWith("+") || icon === "plus" ? "primary" : variant}
+        variant={
+          variant ??
+          (label.startsWith("+") || icon === "plus" ? "primary" : "secondary")
+        }
         icon={icon ?? (label.startsWith("+") ? "plus" : undefined)}
         aria-haspopup="dialog"
         onClick={() => ref.current?.showModal()}
@@ -39,7 +42,7 @@ export function DialogButton({
         className={
           placement === "side"
             ? "detail-drawer"
-            : "m-auto max-h-[85dvh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-zinc-200 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/40 dark:border-zinc-800"
+            : `m-auto max-h-[85dvh] ${placement === "wide" ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(32rem,calc(100vw-2rem))]"} overflow-y-auto rounded-xl border border-zinc-200 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/40 dark:border-zinc-800`
         }
       >
         <div

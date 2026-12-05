@@ -44,7 +44,7 @@ export const matchesContact = (c: Contact, search: string) =>
 
 function ContactFields({ c, idPrefix }: { c?: Contact; idPrefix: string }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3">
       <TextField
         id={`${idPrefix}-name`}
         label="이름"
@@ -115,9 +115,11 @@ function ContactFields({ c, idPrefix }: { c?: Contact; idPrefix: string }) {
 // 기수 배지 줄 오른쪽 버튼: 지난 기수 추가, 연락처 추가(고른 기수에 직접 적기)
 export function NameListButtons({
   termId,
+  terms,
   activeGeneration,
 }: {
   termId: string;
+  terms: { value: string; label: string }[];
   activeGeneration: number | null;
 }) {
   return (
@@ -159,9 +161,17 @@ export function NameListButtons({
       <DialogButton label="+ 연락처 추가" title="연락처 추가">
         <ActionForm action={createContact} submitLabel="추가">
           <p className="text-sm text-muted">
-            계정이 없는 사람(이전 기수·졸업생 등)을 이 기수 명단에 적어 둡니다.
+            계정이 없는 사람(이전 기수·졸업생 등)을 고른 기수 명단에 적어
+            둡니다.
           </p>
-          <input type="hidden" name="termId" value={termId} />
+          <SelectField
+            id="new-term"
+            label="기수"
+            name="termId"
+            required
+            options={terms}
+            defaultValue={termId}
+          />
           <ContactFields idPrefix="new" />
         </ActionForm>
       </DialogButton>

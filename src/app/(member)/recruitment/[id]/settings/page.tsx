@@ -182,7 +182,7 @@ async function Content({
 
       <Section title="공고">
         {editable ? (
-          <ActionForm action={saveRecruitment} submitLabel="수정 저장">
+          <ActionForm action={saveRecruitment} submitLabel="수정 저장" floating>
             <RecruitmentFields terms={terms} value={r} />
           </ActionForm>
         ) : (

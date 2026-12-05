@@ -17,6 +17,7 @@ import { FormMessage } from "./form-message";
 // 브라우저 confirm 창은 막혀 있는 환경(앱 안 브라우저 등)이 있어 폼 안에서 묻는다.
 // <form action>은 제출 뒤 입력을 항상 비우므로 직접 제출해, 실패하면 입력을 그대로 두고
 // 성공했을 때만 비운다(부록 C.2 "실패하면 입력한 내용을 그대로 둔다").
+// floating: 긴 폼은 저장 버튼(과 결과 메시지)을 화면 오른쪽 아래에 띄워 어디서든 누르게 한다
 export function ActionForm({
   action,
   submitLabel,
@@ -24,6 +25,7 @@ export function ActionForm({
   variant,
   confirmMessage,
   className = "space-y-3",
+  floating = false,
   children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -32,6 +34,7 @@ export function ActionForm({
   variant?: "primary" | "secondary";
   confirmMessage?: string;
   className?: string;
+  floating?: boolean;
   children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -84,25 +87,43 @@ export function ActionForm({
           </div>
         </div>
       ) : (
-        <Button
-          type="submit"
-          icon={
-            submitLabel.includes("삭제")
-              ? "trash"
-              : submitLabel.includes("저장")
-                ? "save"
-                : /추가|만들기|등록/.test(submitLabel)
-                  ? "plus"
-                  : "check"
-          }
-          variant={variant}
-          disabled={pending}
-          aria-busy={pending}
-        >
-          {pending ? pendingLabel : submitLabel}
-        </Button>
+        <Footer floating={floating}>
+          <Button
+            type="submit"
+            icon={
+              submitLabel.includes("삭제")
+                ? "trash"
+                : submitLabel.includes("저장")
+                  ? "save"
+                  : /추가|만들기|등록/.test(submitLabel)
+                    ? "plus"
+                    : "check"
+            }
+            variant={variant}
+            disabled={pending}
+            aria-busy={pending}
+          >
+            {pending ? pendingLabel : submitLabel}
+          </Button>
+          {floating && <FormMessage state={state} />}
+        </Footer>
       )}
-      <FormMessage state={state} />
+      {!(floating && !asking) && <FormMessage state={state} />}
     </form>
+  );
+}
+
+function Footer({
+  floating,
+  children,
+}: {
+  floating: boolean;
+  children: ReactNode;
+}) {
+  if (!floating) return children;
+  return (
+    <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 sm:right-6 sm:bottom-6 [&>button]:shadow-lg">
+      {children}
+    </div>
   );
 }

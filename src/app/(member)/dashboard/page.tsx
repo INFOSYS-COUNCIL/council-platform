@@ -19,6 +19,7 @@ import {
   requireUser,
 } from "@/lib/auth/session";
 import {
+  addDays,
   formatDate,
   formatDateTime,
   isOverdue,
@@ -26,7 +27,12 @@ import {
 } from "@/lib/dates";
 import { fetchWeekSchedules } from "@/lib/schedules/queries";
 import { scheduleColor } from "@/lib/schedules/colors";
-import { groupByDay, sundayOf, timeLabel, weekDays } from "@/lib/schedules/week";
+import {
+  groupByDay,
+  sundayOf,
+  timeLabel,
+  weekDays,
+} from "@/lib/schedules/week";
 import { handlerFilter } from "@/lib/suggestions/handler";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationBell, type NotificationItem } from "./notification-bell";
@@ -36,11 +42,11 @@ export const metadata: Metadata = {
 };
 
 // 모든 요약과 위젯은 RLS로 볼 수 있는 자료만 보여 준다.
-export default function DashboardPage() {
+export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
     <div className="space-y-6">
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
+        <DashboardContent searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
@@ -71,12 +77,25 @@ const NOTIFICATION_TEXT = {
 
 // 알림은 회장단·국장에게만 온다(새 업무·새 건의·건의 배정). 제목은 RLS로 볼 수 있을 때만 붙인다.
 
-async function DashboardContent() {
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard">["searchParams"];
+}) {
   await requireUser("/dashboard");
   if (!(await getActiveMembership())) redirect("/");
   const membership = await requireMember("/dashboard");
   const me = (await getCurrentUserId())!;
   const today = todayInSeoul();
+  // 내 일정에서 보는 주(그 주 일요일). ?week=날짜 로 다른 주를 연다
+  const weekParam = (await searchParams).week;
+  const thisSunday = sundayOf(today);
+  const sunday =
+    typeof weekParam === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(weekParam) &&
+    !Number.isNaN(Date.parse(weekParam))
+      ? sundayOf(weekParam)
+      : thisSunday;
   const supabase = await createClient();
   // 업무·일정 추가와 건의 처리는 국장·회장단만(DB 함수가 다시 검사한다). 국원에게는 버튼·칸을 보이지 않는다
   const isMember = membership.role === "MEMBER";
@@ -119,7 +138,7 @@ async function DashboardContent() {
       .is("archived_at", null)
       .order("due_date", { ascending: true, nullsFirst: false })
       .limit(5),
-    fetchWeekSchedules(membership.termId, sundayOf(today)),
+    fetchWeekSchedules(membership.termId, sunday),
     supabase
       .from("dashboard_links")
       .select("id, name, url, description")
@@ -170,8 +189,10 @@ async function DashboardContent() {
     summaryTasks().eq("status", "REVIEW"),
   ]);
 
-  // 이번 주(일~토). 위에 주간 달력, 아래에 이번 주 일정 목록
-  const days = weekDays(sundayOf(today));
+  // 고른 주(일~토). 위에 주간 달력, 아래에 그 주 일정 목록
+  const days = weekDays(sunday);
+  const weekHref = (d: string) =>
+    d === thisSunday ? "/dashboard" : `/dashboard?week=${d}`;
   const byDay = groupByDay(week.data ?? [], days);
   const upcomingDays = days.filter((d) => byDay.get(d)!.length > 0);
   const upcomingCount = upcomingDays.reduce(
@@ -376,15 +397,51 @@ async function DashboardContent() {
             count={upcomingCount}
             failed={!!week.error}
             empty={upcomingDays.length === 0}
-            emptyText="이번 주에는 일정이 없습니다."
-            top={!week.error && <WeekStrip days={days} byDay={byDay} today={today} />}
+            emptyText={
+              sunday === thisSunday
+                ? "이번 주에는 일정이 없습니다."
+                : "이 주에는 일정이 없습니다."
+            }
+            top={
+              !week.error && (
+                <WeekStrip days={days} byDay={byDay} today={today} />
+              )
+            }
             action={
-              <Link
-                href="/schedule"
-                className={`text-sm text-muted ${FOCUS_RING}`}
-              >
-                달력
-              </Link>
+              <div className="flex items-center gap-1 text-sm text-muted">
+                {sunday !== thisSunday && (
+                  <Link
+                    href="/dashboard"
+                    scroll={false}
+                    className={`px-2 ${FOCUS_RING}`}
+                  >
+                    이번 주
+                  </Link>
+                )}
+                <Link
+                  href={weekHref(addDays(sunday, -7))}
+                  scroll={false}
+                  aria-label="지난주"
+                  className={`grid size-9 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    ‹
+                  </span>
+                </Link>
+                <Link
+                  href={weekHref(addDays(sunday, 7))}
+                  scroll={false}
+                  aria-label="다음 주"
+                  className={`grid size-9 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    ›
+                  </span>
+                </Link>
+                <Link href="/schedule" className={`px-2 ${FOCUS_RING}`}>
+                  달력
+                </Link>
+              </div>
             }
           >
             {upcomingDays.flatMap((day) =>
@@ -487,7 +544,9 @@ function WeekStrip({
                 </span>
               ))}
               {items.length > 2 && (
-                <span className="px-1 text-[11px] text-muted">+{items.length - 2}</span>
+                <span className="px-1 text-[11px] text-muted">
+                  +{items.length - 2}
+                </span>
               )}
             </Link>
           </li>

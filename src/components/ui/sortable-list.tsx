@@ -165,7 +165,10 @@ export function SortableList({
             <li
               key={id}
               style={{
-                transform: `translateY(${drag?.id === id ? drag.dy : shiftOf(i)}px)${drag?.id === id && !drag.dropping ? " scale(1.01)" : ""}`,
+                // 끌지 않을 때는 transform을 두지 않는다: 있으면 줄 안의 fixed 메뉴(⋯)가 화면이 아니라 줄 기준으로 떠 엉뚱한 곳에 열린다
+                transform: drag
+                  ? `translateY(${drag.id === id ? drag.dy : shiftOf(i)}px)${drag.id === id && !drag.dropping ? " scale(1.01)" : ""}`
+                  : undefined,
                 transition:
                   settling || (drag?.id === id && !drag.dropping)
                     ? "none"

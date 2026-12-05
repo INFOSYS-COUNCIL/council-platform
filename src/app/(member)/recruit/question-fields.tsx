@@ -48,7 +48,9 @@ export function QuestionFields({
             )}
           </p>
           {q.description && (
-            <p className="text-sm text-muted">{q.description}</p>
+            <p className="whitespace-pre-line text-sm text-muted">
+              {q.description}
+            </p>
           )}
         </div>
         <div className="space-y-0.5">
@@ -83,7 +85,7 @@ export function QuestionFields({
             rows={6}
             hint={[q.description, `${q.max_length}자까지`]
               .filter(Boolean)
-              .join(" · ")}
+              .join("\n")}
             defaultValue={answer(q.id)}
           />
         ) : (

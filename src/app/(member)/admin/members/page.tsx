@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ROLE_LABELS } from "@/lib/auth/roles";
@@ -20,6 +19,12 @@ import {
   readContacts,
   type Contact,
 } from "./contacts-section";
+import { DialogButton } from "@/components/ui/dialog-button";
+import {
+  APPROVED_ACCOUNTS_INTRO,
+  ApprovedAccountsContent,
+} from "../approved-accounts/content";
+import { termYear } from "@/lib/dates";
 import { MemberActions } from "./member-actions";
 import { readMembers } from "./queries";
 import { sortMembers } from "./sort";
@@ -39,12 +44,20 @@ export default function MembersPage(props: PageProps<"/admin/members">) {
         icon="user"
         title="학생회 명단"
         actions={
-          <SecondaryLinkButton
-            href={ADMIN_ROUTES.approvedAccounts.href}
+          <DialogButton
+            label="직접 등록"
+            title="학생회 등록"
             icon="plus"
+            variant="secondary"
+            placement="wide"
           >
-            직접 등록
-          </SecondaryLinkButton>
+            <div className="space-y-6">
+              <p className="text-sm text-muted">{APPROVED_ACCOUNTS_INTRO}</p>
+              <Suspense fallback={<p role="status">불러오는 중…</p>}>
+                <ApprovedAccountsContent />
+              </Suspense>
+            </div>
+          </DialogButton>
         }
       />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
@@ -77,8 +90,8 @@ async function MembersContent({
     : membership.termId;
   const activeGeneration =
     terms?.find((t) => t.status === "ACTIVE")?.generation ?? null;
-  // 배지 글자: 시작 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
-  const years = (terms ?? []).map((t) => t.starts_on?.slice(0, 4) ?? "");
+  // 배지 글자: 기수 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
+  const years = (terms ?? []).map(termYear);
   const badge = (t: NonNullable<typeof terms>[number], i: number) =>
     (years[i] && years.indexOf(years[i]) === years.lastIndexOf(years[i])
       ? years[i]
@@ -130,7 +143,14 @@ async function MembersContent({
             </Link>
           )}
         </nav>
-        <NameListButtons termId={termId} activeGeneration={activeGeneration} />
+        <NameListButtons
+          termId={termId}
+          terms={(terms ?? []).map((t) => ({
+            value: t.id,
+            label: t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name,
+          }))}
+          activeGeneration={activeGeneration}
+        />
       </div>
       {!contacts ? (
         <Alert>명단을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</Alert>
@@ -278,22 +298,30 @@ async function CurrentMembers({
   const director = isExecutive
     ? null
     : { departmentId: membership.departmentId };
-  const [members, organisation, studentNos, privateInfo] = await Promise.all([
-    readMembers(supabase, membership.termId, director),
-    readOrganisation(supabase, membership.termId),
-    // 회장단은 구성원 모두의 학번·연락처(이메일)를 본다. 학번은 승인 명단에 있고 RLS가 회장단에게만 기수 전체를 돌려준다
-    isExecutive
-      ? supabase
-          .from("approved_council_accounts")
-          .select("activated_user_id, student_no")
-          .eq("term_id", membership.termId)
-          .not("activated_user_id", "is", null)
-      : null,
-    // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
-    isExecutive
-      ? supabase.from("profile_private").select("user_id, student_no, phone")
-      : null,
-  ]);
+  const [members, organisation, studentNos, privateInfo, notes] =
+    await Promise.all([
+      readMembers(supabase, membership.termId, director),
+      readOrganisation(supabase, membership.termId),
+      // 회장단은 구성원 모두의 학번·연락처(이메일)를 본다. 학번은 승인 명단에 있고 RLS가 회장단에게만 기수 전체를 돌려준다
+      isExecutive
+        ? supabase
+            .from("approved_council_accounts")
+            .select("activated_user_id, student_no")
+            .eq("term_id", membership.termId)
+            .not("activated_user_id", "is", null)
+        : null,
+      // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
+      isExecutive
+        ? supabase.from("profile_private").select("user_id, student_no, phone")
+        : null,
+      // 구성원 메모. RLS가 그 기수 회장단에게만 돌려준다
+      isExecutive
+        ? supabase.from("member_notes").select("membership_id, memo")
+        : null,
+    ]);
+  const memoOf = new Map(
+    (notes?.data ?? []).map((n) => [n.membership_id, n.memo]),
+  );
   const phoneOf = new Map(
     (privateInfo?.data ?? []).map((p) => [p.user_id, p.phone]),
   );
@@ -320,6 +348,8 @@ async function CurrentMembers({
     members.data.map((m) => ({
       ...m,
       name: m.profile?.display_name || m.profile?.email || "(알 수 없음)",
+      email: m.profile?.email ?? "",
+      memo: memoOf.get(m.id) ?? "",
     })),
     new Map(departments.map((d) => [d.id, d.sort_order])),
   );
@@ -462,7 +492,9 @@ async function CurrentMembers({
                 {positionById.get(m.position_id ?? "")?.name ?? "—"}
               </td>
               {isExecutive && (
-                <td className="hidden px-3 py-2 text-muted md:table-cell">—</td>
+                <td className="hidden max-w-60 truncate px-3 py-2 md:table-cell">
+                  {m.memo || <span className="text-muted">—</span>}
+                </td>
               )}
               <td className="col-start-2 row-start-1 md:px-3 md:py-2">
                 <MemberActions

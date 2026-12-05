@@ -67,9 +67,7 @@ export async function saveRecruitment(
   // 새 공고: 고른 모집 국과 열람자를 바로 넣는다. 못 넣은 것은 설정 화면에서 개수로 알린다
   const supabase = await createClient();
   const depts = data.getAll("departments").map(String).filter(Boolean);
-  const emails = text(data, "viewers")
-    .split(/[\s,]+/)
-    .filter(Boolean);
+  const emails = data.getAll("viewers").map(String).filter(Boolean);
   let failed = 0;
   for (const [i, name] of depts.entries()) {
     const { error: e } = await supabase.rpc("save_recruitment_department", {
