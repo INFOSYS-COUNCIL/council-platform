@@ -31,7 +31,9 @@ export function PrivateInfoForm({
   const locked = !!initial.studentNo;
   const lockHint =
     "처음 입력한 뒤에는 바꿀 수 없습니다. 바꿔야 하면 회장단에 요청해 주세요.";
-  const lockedClass = locked ? "bg-zinc-100 dark:bg-zinc-800" : "";
+  const lockedClass = locked
+    ? "cursor-not-allowed bg-zinc-100 text-muted dark:bg-zinc-800"
+    : "";
   // 동의는 처음 입력할 때 받는다. 이미 동의했으면 내 계정에서는 다시 보이지 않는다
   const askConsent = welcome || !initial.consented;
   return (
@@ -45,6 +47,13 @@ export function PrivateInfoForm({
       }}
     >
       {welcome && <input type="hidden" name="welcome" value="1" />}
+      {/* 잠긴 칸은 눌러지지 않게 disabled로 두고(disabled 칸은 제출되지 않는다) 값은 숨은 칸으로 보낸다 */}
+      {locked && (
+        <>
+          <input type="hidden" name="full_name" value={initial.name} />
+          <input type="hidden" name="student_no" value={initial.studentNo} />
+        </>
+      )}
       {!locked && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <strong>이름과 학번은 저장한 뒤에는 수정할 수 없습니다.</strong>{" "}
@@ -58,7 +67,7 @@ export function PrivateInfoForm({
         maxLength={30}
         autoComplete="name"
         hint={locked ? lockHint : undefined}
-        readOnly={locked}
+        disabled={locked}
         className={lockedClass}
         defaultValue={initial.name}
         error={errors?.full_name}
@@ -72,7 +81,7 @@ export function PrivateInfoForm({
         maxLength={10}
         autoComplete="off"
         hint={locked ? lockHint : "숫자 10자리"}
-        readOnly={locked}
+        disabled={locked}
         className={lockedClass}
         defaultValue={initial.studentNo}
         error={errors?.student_no}
