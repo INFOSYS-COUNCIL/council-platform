@@ -184,9 +184,10 @@ async function Content({
                 <ActionForm action={addApplication} submitLabel="지원서 추가">
                   <input type="hidden" name="id" value={r.id} />
                   <p className="text-sm text-muted">
-                    접수를 놓친 사람의 지원서를 직접 넣습니다. 지원자가 학교
-                    계정으로 사이트에 한 번 로그인해 있어야 합니다(합격하면 그
-                    계정으로 학생회에 등록됩니다).
+                    접수를 놓친 사람의 지원서를 직접 넣습니다. 아직 사이트에
+                    로그인한 적 없는 사람도 학교 이메일로 넣어 두면, 그 사람이
+                    처음 로그인할 때 지원서가 계정에 이어집니다. 합격하면 이
+                    이메일로 학생회에 등록됩니다.
                   </p>
                   <TextField
                     id="add-app-email"
