@@ -179,14 +179,14 @@ export default function Home() {
       </a>
       <StudentNav
         loggedIn={false}
-        autoHide
+        overlay
         end={
           <Suspense fallback={null}>
             <AccountButton />
           </Suspense>
         }
       />
-      <SectionPager className="h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
+      <SectionPager className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
         <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
           <div
             aria-hidden="true"

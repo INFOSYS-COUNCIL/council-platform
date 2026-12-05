@@ -1,5 +1,5 @@
+import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ui/action-form";
-import { DialogButton } from "@/components/ui/dialog-button";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { ROLE_LABELS, ROLE_ORDER, type MemberRole } from "@/lib/auth/roles";
@@ -112,70 +112,87 @@ function ContactFields({ c, idPrefix }: { c?: Contact; idPrefix: string }) {
   );
 }
 
-// 기수 배지 줄 오른쪽 버튼: 지난 기수 추가, 연락처 추가(고른 기수에 직접 적기)
+// 기수 배지 줄 오른쪽 "추가" 메뉴 하나: 학생회 계정 등록, 지난 기수 기록 추가, 연락처 추가(고른 기수에 직접 적기)
 export function NameListButtons({
   termId,
   terms,
   activeGeneration,
+  accountForm,
 }: {
   termId: string;
   terms: { value: string; label: string }[];
   activeGeneration: number | null;
+  accountForm: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <DialogButton
-        label="지난 기수 추가"
-        title="지난 기수 추가"
-        variant="secondary"
-      >
-        <ActionForm action={addPastTerm} submitLabel="기수 추가">
-          <p className="text-sm text-muted">
-            이 사이트가 생기기 전 기수를 기록용으로 추가합니다. 이미 끝난 기수로
-            만들어지고, 구성원 등 다른 정보는 생기지 않습니다.
-          </p>
-          <TextField
-            id="past-name"
-            label="기수 이름"
-            name="name"
-            required
-            maxLength={50}
-            placeholder="예: 2024 학생회"
-          />
-          <TextField
-            id="past-generation"
-            label="기수 번호"
-            name="generation"
-            type="number"
-            required
-            min={1}
-            max={activeGeneration ? activeGeneration - 1 : 999}
-            hint={
-              activeGeneration
-                ? `지금 기수(제${activeGeneration}대)보다 작은 번호`
-                : "화면에 제N대로 보입니다."
-            }
-          />
-        </ActionForm>
-      </DialogButton>
-      <DialogButton label="+ 연락처 추가" title="연락처 추가">
-        <ActionForm action={createContact} submitLabel="추가">
-          <p className="text-sm text-muted">
-            계정이 없는 사람(이전 기수·졸업생 등)을 고른 기수 명단에 적어
-            둡니다.
-          </p>
-          <SelectField
-            id="new-term"
-            label="기수"
-            name="termId"
-            required
-            options={terms}
-            defaultValue={termId}
-          />
-          <ContactFields idPrefix="new" />
-        </ActionForm>
-      </DialogButton>
-    </div>
+    <ManageMenu
+      title="명단에 추가"
+      label="추가"
+      icon="plus"
+      items={[
+        {
+          key: "account",
+          label: "학생회 계정 등록",
+          wide: true,
+          content: accountForm,
+        },
+        {
+          key: "contact",
+          label: "계정 없는 사람 추가",
+          content: (
+            <ActionForm action={createContact} submitLabel="추가">
+              <p className="text-sm text-muted">
+                계정이 없는 사람(이전 기수·졸업생 등)을 고른 기수 명단에 적어
+                둡니다.
+              </p>
+              <SelectField
+                id="new-term"
+                label="기수"
+                name="termId"
+                required
+                options={terms}
+                defaultValue={termId}
+              />
+              <ContactFields idPrefix="new" />
+            </ActionForm>
+          ),
+        },
+        {
+          key: "past-term",
+          label: "지난 기수 기록 추가",
+          content: (
+            <ActionForm action={addPastTerm} submitLabel="기수 추가">
+              <p className="text-sm text-muted">
+                이 사이트가 생기기 전 기수를 기록용으로 추가합니다. 이미 끝난
+                기수로 만들어지고, 구성원 등 다른 정보는 생기지 않습니다.
+              </p>
+              <TextField
+                id="past-name"
+                label="기수 이름"
+                name="name"
+                required
+                maxLength={50}
+                placeholder="예: 2024 학생회"
+              />
+              <TextField
+                id="past-generation"
+                label="기수 번호"
+                name="generation"
+                type="number"
+                required
+                min={1}
+                max={activeGeneration ? activeGeneration - 1 : 999}
+                hint={
+                  activeGeneration
+                    ? `지금 기수(제${activeGeneration}대)보다 작은 번호`
+                    : "화면에 제N대로 보입니다."
+                }
+              />
+            </ActionForm>
+          ),
+        },
+      ]}
+    />
   );
 }
 

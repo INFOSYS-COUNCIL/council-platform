@@ -16,7 +16,10 @@ export const metadata: Metadata = { title: "정보 입력" };
 export default function WelcomePage() {
   return (
     <main className="relative isolate flex min-h-screen flex-1 flex-col">
-      <div aria-hidden="true" className="brand-gradient absolute inset-0 -z-10 opacity-10" />
+      <div
+        aria-hidden="true"
+        className="brand-gradient absolute inset-0 -z-10 opacity-10"
+      />
       <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="workspace-panel w-full max-w-md space-y-6 p-6 sm:p-8">
           <Suspense fallback={<p role="status">불러오는 중…</p>}>
@@ -31,20 +34,37 @@ export default function WelcomePage() {
 async function WelcomeContent() {
   const userId = await requireUser("/welcome");
   const info = await getMyPrivateInfo();
-  if (info && info !== "missing") redirect(homePathFor(!!(await getRealMembership())));
+  if (info && info !== "missing")
+    redirect(homePathFor(!!(await getRealMembership())));
   const supabase = await createClient();
   const [{ data: profile }, { name, logoUrl }] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", userId)
+      .maybeSingle(),
     getCouncilProfile(),
   ]);
   return (
     <>
       <div className="space-y-3">
         <CouncilLogo src={logoUrl} size={44} />
-        <h1 className="text-xl font-semibold tracking-tight">{name}에 오신 것을 환영합니다</h1>
-        <p className="text-sm text-muted">처음 한 번만 이름·학번·전화번호를 입력해 주세요. 나중에 내 계정에서 고칠 수 있습니다.</p>
+        <h1 className="text-xl font-semibold tracking-tight">
+          {name}에 오신 것을 환영합니다
+        </h1>
+        <p className="text-sm text-muted">
+          처음 한 번만 이름·학번·전화번호를 입력해 주세요.
+        </p>
       </div>
-      <PrivateInfoForm welcome initial={{ name: profile?.display_name ?? "", studentNo: "", phone: "", consented: false }} />
+      <PrivateInfoForm
+        welcome
+        initial={{
+          name: profile?.display_name ?? "",
+          studentNo: "",
+          phone: "",
+          consented: false,
+        }}
+      />
     </>
   );
 }
