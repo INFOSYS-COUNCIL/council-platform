@@ -131,7 +131,14 @@ async function MembersContent({
             </Link>
           )}
         </nav>
-        <NameListButtons termId={termId} activeGeneration={activeGeneration} />
+        <NameListButtons
+          termId={termId}
+          terms={(terms ?? []).map((t) => ({
+            value: t.id,
+            label: t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name,
+          }))}
+          activeGeneration={activeGeneration}
+        />
       </div>
       {!contacts ? (
         <Alert>명단을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</Alert>
