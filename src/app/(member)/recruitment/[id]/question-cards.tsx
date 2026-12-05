@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
-import { SelectField, TextField } from "@/components/ui/form-field";
+import {
+  SelectField,
+  TextareaField,
+  TextField,
+} from "@/components/ui/form-field";
+import { initialActionState } from "@/lib/actions/result";
 import { isChoiceKind, QUESTION_KIND_LABELS } from "@/lib/recruitment";
 import { SortableList } from "@/components/ui/sortable-list";
 import {
@@ -111,7 +116,9 @@ function QuestionPreview({ q, index }: { q: Question; index: number }) {
           )}
         </span>
         {q.description && (
-          <span className="mt-1 block text-sm text-muted">{q.description}</span>
+          <span className="mt-1 block whitespace-pre-line text-sm text-muted">
+            {q.description}
+          </span>
         )}
       </span>
       {isChoiceKind(q.kind) ? (
@@ -159,20 +166,49 @@ function QuestionCard({
     q.options.length > 0 ? q.options : [""],
   );
   const choice = isChoiceKind(kind);
+  // 저장 버튼 없이: 입력을 멈추고 0.7초 뒤(또는 접을 때) 저장한다. 저장 중에 또 고치면 끝난 뒤 한 번 더 저장한다
+  const form = useRef<HTMLFormElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [status, setStatus] = useState<"idle" | "dirty" | "saved" | string>(
+    "idle",
+  );
+  const [saving, startSaving] = useTransition();
+  const saveNow = () => {
+    clearTimeout(timer.current);
+    if (!form.current) return;
+    const data = new FormData(form.current);
+    startSaving(async () => {
+      const result = await saveQuestion(initialActionState, data);
+      setStatus(result.status === "error" ? result.message : "saved");
+    });
+  };
+  const schedule = () => {
+    setStatus("dirty");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(saveNow, 700);
+  };
+  const close = () => {
+    if (status === "dirty") saveNow();
+    onClose();
+  };
   // 펼치면 질문 칸으로 초점을 옮긴다(키보드로 연 사람도 바로 고친다)
   useEffect(() => {
     if (open) document.getElementById(`ql-${q.id}`)?.focus();
   }, [open, q.id]);
-  // 카드 바깥을 누르면 접는다(저장 안 한 입력은 숨겨진 칸에 그대로 남는다)
+  // 카드 바깥을 누르면 접는다(아직 저장 안 된 입력은 접으며 바로 저장한다)
   const box = useRef<HTMLElement>(null);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) onClose();
+      if (!box.current?.contains(e.target as Node)) closeRef.current();
     };
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
-  }, [open, onClose]);
+  }, [open]);
   return (
     <>
       {/* 접힌 카드: 누르면 편집. 편집 칸은 접혀도 그대로 두어 저장 안 한 입력이 사라지지 않는다 */}
@@ -197,13 +233,17 @@ function QuestionCard({
               "input, select, textarea, button, label, a, fieldset, [role=alert]",
             )
           )
-            onClose();
+            close();
         }}
         className="space-y-3 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 shadow-sm dark:border-zinc-800 dark:border-l-accent"
       >
-        <ActionForm
-          action={saveQuestion}
-          submitLabel="저장"
+        <form
+          ref={form}
+          onChange={schedule}
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveNow();
+          }}
           className="space-y-3"
         >
           <input type="hidden" name="recruitmentId" value={rid} />
@@ -226,10 +266,11 @@ function QuestionCard({
               onChange={(e) => setKind(e.target.value)}
             />
           </div>
-          <TextField
+          <TextareaField
             id={`qd-${q.id}`}
             label="설명 (선택)"
             name="description"
+            rows={3}
             maxLength={500}
             defaultValue={q.description}
           />
@@ -259,9 +300,10 @@ function QuestionCard({
                     icon="close"
                     aria-label={`선택지 ${i + 1} 빼기`}
                     disabled={options.length === 1}
-                    onClick={() =>
-                      setOptions(options.filter((_, j) => j !== i))
-                    }
+                    onClick={() => {
+                      setOptions(options.filter((_, j) => j !== i));
+                      schedule();
+                    }}
                   />
                 </div>
               ))}
@@ -296,9 +338,27 @@ function QuestionCard({
             />
             필수
           </label>
-        </ActionForm>
+          <p
+            role={
+              status !== "idle" && status !== "dirty" && status !== "saved"
+                ? "alert"
+                : "status"
+            }
+            className={`min-h-5 text-sm ${status !== "idle" && status !== "dirty" && status !== "saved" ? "text-danger" : "text-muted"}`}
+          >
+            {saving
+              ? "저장 중…"
+              : status === "dirty"
+                ? "고치는 중…"
+                : status === "saved"
+                  ? "자동 저장됨"
+                  : status === "idle"
+                    ? "고치면 자동으로 저장됩니다."
+                    : status}
+          </p>
+        </form>
         <div className="flex flex-wrap items-start gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-          <Button variant="secondary" icon="collapse" onClick={onClose}>
+          <Button variant="secondary" icon="collapse" onClick={close}>
             접기
           </Button>
           <ActionForm

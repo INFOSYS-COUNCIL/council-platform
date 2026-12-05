@@ -44,17 +44,25 @@ function FieldFrame({
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
         {required && (
-          <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">(필수)</span>
+          <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">
+            (필수)
+          </span>
         )}
       </label>
       {children}
       {hint && (
-        <p id={`${id}-hint`} className="text-xs text-zinc-600 dark:text-zinc-400">
+        <p
+          id={`${id}-hint`}
+          className="whitespace-pre-line text-xs text-zinc-600 dark:text-zinc-400"
+        >
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-700 dark:text-red-400">
+        <p
+          id={`${id}-error`}
+          className="text-sm text-red-700 dark:text-red-400"
+        >
           {error}
         </p>
       )}
@@ -72,7 +80,13 @@ export function TextField({
   ...props
 }: FieldProps & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "name">) {
   return (
-    <FieldFrame id={id} label={label} required={props.required} hint={hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={label}
+      required={props.required}
+      hint={hint}
+      error={error}
+    >
       <input
         id={id}
         name={name}
@@ -96,7 +110,13 @@ export function TextareaField({
 }: FieldProps &
   Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id" | "name">) {
   return (
-    <FieldFrame id={id} label={label} required={props.required} hint={hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={label}
+      required={props.required}
+      hint={hint}
+      error={error}
+    >
       <textarea
         id={id}
         name={name}
@@ -109,26 +129,55 @@ export function TextareaField({
   );
 }
 
-export type SelectOption = { value: string; label: string; };
+export type SelectOption = { value: string; label: string };
 
-export function MultiSelectField({ label, name, options, defaultValue = [], hint, error }: FieldProps & {
+export function MultiSelectField({
+  label,
+  name,
+  options,
+  defaultValue = [],
+  hint,
+  error,
+}: FieldProps & {
   options: readonly SelectOption[];
   defaultValue?: readonly string[];
 }) {
   return (
-    <fieldset className="space-y-2" aria-describedby={describedBy(name, hint, error)}>
+    <fieldset
+      className="space-y-2"
+      aria-describedby={describedBy(name, hint, error)}
+    >
       <legend className="text-sm font-medium">{label}</legend>
       <div className="max-h-48 overflow-y-auto rounded-lg border border-border-input bg-surface p-2">
-        {options.length === 0 && <p className="p-2 text-sm text-muted">선택할 구성원이 없습니다.</p>}
+        {options.length === 0 && (
+          <p className="p-2 text-sm text-muted">선택할 구성원이 없습니다.</p>
+        )}
         {options.map((option) => (
-          <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">
-            <input type="checkbox" name={name} value={option.value} defaultChecked={defaultValue.includes(option.value)} className="size-4 accent-accent focus-visible:outline-2 focus-visible:outline-accent" />
+          <label
+            key={option.value}
+            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              defaultChecked={defaultValue.includes(option.value)}
+              className="size-4 accent-accent focus-visible:outline-2 focus-visible:outline-accent"
+            />
             {option.label}
           </label>
         ))}
       </div>
-      {hint && <p id={`${name}-hint`} className="text-xs text-muted">{hint}</p>}
-      {error && <p id={`${name}-error`} className="text-sm text-danger">{error}</p>}
+      {hint && (
+        <p id={`${name}-hint`} className="text-xs text-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${name}-error`} className="text-sm text-danger">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 }
@@ -150,7 +199,13 @@ export function SelectField({
     placeholder?: string;
   }) {
   return (
-    <FieldFrame id={id} label={label} required={props.required} hint={hint} error={error}>
+    <FieldFrame
+      id={id}
+      label={label}
+      required={props.required}
+      hint={hint}
+      error={error}
+    >
       <select
         id={id}
         name={name}

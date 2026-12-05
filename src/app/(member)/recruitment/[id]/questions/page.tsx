@@ -39,7 +39,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     .maybeSingle();
   if (!r) notFound();
   // 이미 낸 지원서는 낼 때의 질문 문구를 따로 저장하므로, 회장단은 언제든 고친다(취소된 공고 제외)
-  const editable = membership.role === "EXECUTIVE" && r.status !== "CANCELED";
+  // 질문은 작성 중일 때만 고친다(게시한 뒤에는 DB 트리거도 막는다)
+  const editable = membership.role === "EXECUTIVE" && r.status === "DRAFT";
   const { data: sources } = editable
     ? await supabase
         .from("recruitments")
@@ -93,10 +94,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </>
         }
       />
-      {editable && r.status !== "DRAFT" && (
+      {membership.role === "EXECUTIVE" && r.status !== "DRAFT" && (
         <Alert tone="info">
-          이미 낸 지원서는 낼 때의 질문 그대로 남습니다. 답이 있는 질문은 지울
-          수 없습니다.
+          게시한 공고의 지원서 질문은 고칠 수 없습니다. 작성 중일 때만 고칩니다.
         </Alert>
       )}
       <div className="max-w-3xl">
