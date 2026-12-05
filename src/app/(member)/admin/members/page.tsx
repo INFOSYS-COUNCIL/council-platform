@@ -24,6 +24,7 @@ import {
   APPROVED_ACCOUNTS_INTRO,
   ApprovedAccountsContent,
 } from "../approved-accounts/content";
+import { termYear } from "@/lib/dates";
 import { MemberActions } from "./member-actions";
 import { readMembers } from "./queries";
 import { sortMembers } from "./sort";
@@ -89,8 +90,8 @@ async function MembersContent({
     : membership.termId;
   const activeGeneration =
     terms?.find((t) => t.status === "ACTIVE")?.generation ?? null;
-  // 배지 글자: 시작 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
-  const years = (terms ?? []).map((t) => t.starts_on?.slice(0, 4) ?? "");
+  // 배지 글자: 기수 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
+  const years = (terms ?? []).map(termYear);
   const badge = (t: NonNullable<typeof terms>[number], i: number) =>
     (years[i] && years.indexOf(years[i]) === years.lastIndexOf(years[i])
       ? years[i]
@@ -142,7 +143,14 @@ async function MembersContent({
             </Link>
           )}
         </nav>
-        <NameListButtons termId={termId} activeGeneration={activeGeneration} />
+        <NameListButtons
+          termId={termId}
+          terms={(terms ?? []).map((t) => ({
+            value: t.id,
+            label: t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name,
+          }))}
+          activeGeneration={activeGeneration}
+        />
       </div>
       {!contacts ? (
         <Alert>명단을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</Alert>
