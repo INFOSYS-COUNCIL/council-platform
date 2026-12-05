@@ -298,22 +298,30 @@ async function CurrentMembers({
   const director = isExecutive
     ? null
     : { departmentId: membership.departmentId };
-  const [members, organisation, studentNos, privateInfo] = await Promise.all([
-    readMembers(supabase, membership.termId, director),
-    readOrganisation(supabase, membership.termId),
-    // 회장단은 구성원 모두의 학번·연락처(이메일)를 본다. 학번은 승인 명단에 있고 RLS가 회장단에게만 기수 전체를 돌려준다
-    isExecutive
-      ? supabase
-          .from("approved_council_accounts")
-          .select("activated_user_id, student_no")
-          .eq("term_id", membership.termId)
-          .not("activated_user_id", "is", null)
-      : null,
-    // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
-    isExecutive
-      ? supabase.from("profile_private").select("user_id, student_no, phone")
-      : null,
-  ]);
+  const [members, organisation, studentNos, privateInfo, notes] =
+    await Promise.all([
+      readMembers(supabase, membership.termId, director),
+      readOrganisation(supabase, membership.termId),
+      // 회장단은 구성원 모두의 학번·연락처(이메일)를 본다. 학번은 승인 명단에 있고 RLS가 회장단에게만 기수 전체를 돌려준다
+      isExecutive
+        ? supabase
+            .from("approved_council_accounts")
+            .select("activated_user_id, student_no")
+            .eq("term_id", membership.termId)
+            .not("activated_user_id", "is", null)
+        : null,
+      // 전화번호는 본인이 입력한 profile_private에 있다. RLS가 진행 중인 기수 회장단에게만 돌려준다
+      isExecutive
+        ? supabase.from("profile_private").select("user_id, student_no, phone")
+        : null,
+      // 구성원 메모. RLS가 그 기수 회장단에게만 돌려준다
+      isExecutive
+        ? supabase.from("member_notes").select("membership_id, memo")
+        : null,
+    ]);
+  const memoOf = new Map(
+    (notes?.data ?? []).map((n) => [n.membership_id, n.memo]),
+  );
   const phoneOf = new Map(
     (privateInfo?.data ?? []).map((p) => [p.user_id, p.phone]),
   );
@@ -340,6 +348,8 @@ async function CurrentMembers({
     members.data.map((m) => ({
       ...m,
       name: m.profile?.display_name || m.profile?.email || "(알 수 없음)",
+      email: m.profile?.email ?? "",
+      memo: memoOf.get(m.id) ?? "",
     })),
     new Map(departments.map((d) => [d.id, d.sort_order])),
   );
@@ -482,7 +492,9 @@ async function CurrentMembers({
                 {positionById.get(m.position_id ?? "")?.name ?? "—"}
               </td>
               {isExecutive && (
-                <td className="hidden px-3 py-2 text-muted md:table-cell">—</td>
+                <td className="hidden max-w-60 truncate px-3 py-2 md:table-cell">
+                  {m.memo || <span className="text-muted">—</span>}
+                </td>
               )}
               <td className="col-start-2 row-start-1 md:px-3 md:py-2">
                 <MemberActions
