@@ -2,11 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 매 요청마다 만료된 인증 토큰을 갱신해 쿠키에 다시 써 준다.
-// 로그인하지 않았으면 로그인 화면과 개인정보처리방침 말고는 모두 로그인 화면으로 보낸다(학생 화면도 로그인해야 본다).
+// 로그인하지 않았으면 공개 화면(메인·학생회 모집 공고·로그인·개인정보처리방침) 말고는 로그인 화면으로 보낸다.
 // 그 밖의 권한은 여기서 보지 않는다. 실제 권한은 DB(RLS)와 서버 코드에서 검사한다.
-const PUBLIC_PATHS = ["/login", "/auth/", "/privacy"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/privacy", "/recruit"];
+const isPublic = (pathname: string) =>
+  pathname === "/" ||
+  PUBLIC_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`),
+  );
 
 export async function updateSession(request: NextRequest) {
+  // 정보 입력 화면으로 보낼 때 원래 가던 곳을 기억하게 서버 컴포넌트에 지금 경로를 알린다
+  request.headers.set(
+    "x-pathname",
+    request.nextUrl.pathname + request.nextUrl.search,
+  );
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -39,10 +49,11 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname, search } = request.nextUrl;
-  if (!data?.claims && !PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`))) {
+  if (!data?.claims && !isPublic(pathname)) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
-    login.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+    login.search =
+      pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(login);
   }
 

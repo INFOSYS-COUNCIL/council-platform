@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useState,
+  type FormEvent,
+} from "react";
 import { savePrivateInfo } from "@/app/welcome/actions";
 import { TextField } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
@@ -9,12 +14,27 @@ import { FOCUS_RING } from "@/components/ui/link-button";
 import { Button } from "@/components/ui/button";
 import { initialActionState } from "@/lib/actions/result";
 
+// 브라우저 기본 오류("요청한 형식과 일치시키세요") 대신 무엇이 틀렸는지 알려 준다
+function invalidMessage(message: string) {
+  return {
+    onInvalid: (e: FormEvent<HTMLInputElement>) =>
+      e.currentTarget.setCustomValidity(
+        e.currentTarget.validity.valueMissing ? "" : message,
+      ),
+    onInput: (e: FormEvent<HTMLInputElement>) =>
+      e.currentTarget.setCustomValidity(""),
+  };
+}
+
 // 이름·학번·전화번호 입력과 개인정보 수집 동의. 처음 로그인(welcome)과 내 계정 수정에 함께 쓴다.
 export function PrivateInfoForm({
   welcome,
+  next,
   initial,
 }: {
   welcome: boolean;
+  // 저장 뒤 돌아갈 곳(첫 정보 입력에서만)
+  next?: string;
   initial: {
     name: string;
     studentNo: string;
@@ -26,6 +46,8 @@ export function PrivateInfoForm({
     savePrivateInfo,
     initialActionState,
   );
+  // 이름·학번을 처음 저장할 때는 한 번 더 보여 주고 확인받는다(저장하면 본인이 못 바꾼다)
+  const [confirm, setConfirm] = useState<FormData | null>(null);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   // 이름·학번은 한 번 저장하면 본인이 바꿀 수 없다(회장단만 고친다. DB 함수가 막는다). 전화번호는 본인이 고친다
   const locked = !!initial.studentNo;
@@ -40,13 +62,17 @@ export function PrivateInfoForm({
     // <form action>은 제출 뒤 입력을 비우므로 직접 제출한다(실패해도 입력이 남게)
     <form
       className="space-y-4"
+      // 확인 창이 열린 뒤 칸을 고치면 확인 창을 닫는다(고친 값으로 다시 확인)
+      onInput={() => setConfirm(null)}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
-        startTransition(() => action(data));
+        if (locked) startTransition(() => action(data));
+        else setConfirm(data);
       }}
     >
       {welcome && <input type="hidden" name="welcome" value="1" />}
+      {welcome && next && <input type="hidden" name="next" value={next} />}
       {/* 잠긴 칸은 눌러지지 않게 disabled로 두고(disabled 칸은 제출되지 않는다) 값은 숨은 칸으로 보낸다 */}
       {locked && (
         <>
@@ -81,6 +107,7 @@ export function PrivateInfoForm({
         maxLength={10}
         autoComplete="off"
         hint={locked ? lockHint : "숫자 10자리"}
+        {...invalidMessage("학번은 숫자 10자리로 입력해 주세요.")}
         disabled={locked}
         className={lockedClass}
         defaultValue={initial.studentNo}
@@ -106,6 +133,12 @@ export function PrivateInfoForm({
               name="consent"
               required
               defaultChecked={initial.consented}
+              onInvalid={(e) =>
+                e.currentTarget.setCustomValidity(
+                  "개인정보 수집·이용에 동의해 주세요.",
+                )
+              }
+              onChange={(e) => e.currentTarget.setCustomValidity("")}
               className="mt-0.5 size-4 accent-accent"
               aria-describedby="consent-detail"
             />
@@ -128,9 +161,49 @@ export function PrivateInfoForm({
         </div>
       )}
       <FormMessage state={state} />
-      <Button type="submit" disabled={pending} aria-busy={pending}>
-        {pending ? "저장 중…" : welcome ? "저장하고 시작하기" : "저장"}
-      </Button>
+      {confirm ? (
+        <div
+          role="group"
+          aria-labelledby="confirm-title"
+          className="space-y-3 rounded-lg border border-accent/40 bg-accent/5 p-4 text-sm"
+        >
+          <p id="confirm-title" className="font-semibold">
+            이 정보로 저장할까요? 저장하면 이름·학번은 바꿀 수 없습니다.
+          </p>
+          <dl className="grid grid-cols-[4rem_1fr] gap-y-1">
+            <dt className="text-muted">이름</dt>
+            <dd>{String(confirm.get("full_name") ?? "")}</dd>
+            <dt className="text-muted">학번</dt>
+            <dd>{String(confirm.get("student_no") ?? "")}</dd>
+          </dl>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              autoFocus
+              disabled={pending}
+              aria-busy={pending}
+              onClick={() => {
+                const data = confirm;
+                setConfirm(null);
+                startTransition(() => action(data));
+              }}
+            >
+              확인하고 저장
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setConfirm(null)}
+            >
+              다시 고치기
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button type="submit" disabled={pending} aria-busy={pending}>
+          {pending ? "저장 중…" : welcome ? "저장하고 시작하기" : "저장"}
+        </Button>
+      )}
     </form>
   );
 }

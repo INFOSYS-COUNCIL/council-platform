@@ -6,9 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUserId } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
-import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
+import {
+  deadlineLabel,
+  PHASE_LABELS,
+  PHASE_TONES,
+  recruitmentPhase,
+  sortRecruitments,
+} from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "학생회 모집" };
@@ -29,7 +35,8 @@ export default function Page() {
 }
 
 async function Content() {
-  const userId = await requireUser("/recruit");
+  // 로그인 전에도 공고는 본다(지원 여부 표시만 빠진다)
+  const userId = await getCurrentUserId();
   const supabase = await createClient();
   // 작성 중 공고는 RLS가 학생에게 숨긴다. 취소된 공고는 여기서 뺀다
   const [{ data: list, error }, { data: mine }] = await Promise.all([
@@ -38,10 +45,12 @@ async function Content() {
       .select("id, title, status, starts_at, ends_at, results_published_at")
       .eq("status", "PUBLISHED")
       .order("starts_at", { ascending: false }),
-    supabase
-      .from("recruitment_applications")
-      .select("recruitment_id, status")
-      .eq("user_id", userId),
+    userId
+      ? supabase
+          .from("recruitment_applications")
+          .select("recruitment_id, status")
+          .eq("user_id", userId)
+      : { data: [] },
   ]);
   if (error)
     return <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
@@ -57,7 +66,7 @@ async function Content() {
   );
   return (
     <ul className="grid gap-3">
-      {list.map((r) => {
+      {sortRecruitments(list).map((r) => {
         const phase = recruitmentPhase(r);
         const my = applied.get(r.id);
         return (
@@ -68,6 +77,9 @@ async function Content() {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+                {phase === "OPEN" && (
+                  <Badge tone="warning">{deadlineLabel(r.ends_at)}</Badge>
+                )}
                 {my === "SUBMITTED" && <Badge tone="success">지원함</Badge>}
                 {my === "WITHDRAWN" && <Badge>지원 취소</Badge>}
               </div>

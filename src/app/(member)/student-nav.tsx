@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
@@ -15,22 +15,26 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/recruit", label: "학생회 모집", icon: "user" },
 ];
 
-// 학생 화면 위쪽 메뉴: 한 줄. 왼쪽에 메뉴, 오른쪽 끝에 내 계정.
-// autoHide(메인 화면): 평소엔 숨었다가 마우스를 화면 맨 위로 올리거나 키보드로 들어오면 내려온다.
-//   마우스가 없는 기기(터치)에서는 숨길 수 없으니 그냥 보인다. 계정 버튼은 end로 받아 맨 오른쪽에 둔다.
+// 폰 아래 탭바에 바로 보이는 메뉴. 나머지는 "더보기"에 넣는다.
+const PRIMARY = ["/", "/suggestions/new", "/recruit", "/photos"];
+const SHORT: Record<string, string> = { "/recruit": "모집" };
+
+// 학생 메뉴. PC(sm 이상)는 위쪽 한 줄(왼쪽 메뉴, 오른쪽 끝 내 계정), 폰은 아래 고정 탭바(+더보기).
+// overlay(메인 화면): PC에서 위쪽 메뉴를 첫 화면 위에 겹쳐 둔다. 계정 버튼은 end로 받아 맨 오른쪽(폰은 더보기 안)에 둔다.
 export function StudentNav({
   loggedIn,
-  autoHide = false,
+  overlay = false,
   reviewer = false,
   end,
 }: {
   loggedIn: boolean;
-  autoHide?: boolean;
+  overlay?: boolean;
   // 학생회가 아니지만 모집 열람자로 지정된 사람에게 지원서 검토 메뉴를 보인다
   reviewer?: boolean;
   end?: ReactNode;
 }) {
   const path = usePathname();
+  const [open, setOpen] = useState(false);
   const account = loggedIn
     ? { href: "/me", label: "내 계정", icon: "user" as IconName }
     : { href: "/login", label: "로그인", icon: "user" as IconName };
@@ -40,7 +44,7 @@ export function StudentNav({
         { href: "/recruitment", label: "지원서 검토", icon: "doc" as IconName },
       ]
     : NAV;
-  const items = autoHide ? nav : [...nav, account];
+  const items = end ? nav : [...nav, account];
   const current = items
     .filter(
       (item) =>
@@ -48,41 +52,104 @@ export function StudentNav({
         (item.href !== "/" && path.startsWith(`${item.href}/`)),
     )
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const more = items.filter((item) => !PRIMARY.includes(item.href));
+  const moreCurrent = more.some((item) => item.href === current);
   const tab = (href: string) =>
     `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-foreground"}`;
-  const header = (
-    <header
-      className={`border-b border-zinc-200 bg-surface/95 backdrop-blur-lg dark:border-zinc-800 ${
-        autoHide
-          ? "transition-transform duration-200 [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:-translate-y-full [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-hover:translate-y-0"
-          : "sticky top-0 z-30"
-      }`}
-    >
+  const bottomTab = (active: boolean) =>
+    `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${FOCUS_RING} ${active ? "font-semibold text-accent" : "text-muted"}`;
+  return (
+    <>
+      <header
+        className={`hidden border-b border-zinc-200 bg-surface/95 backdrop-blur-lg sm:block dark:border-zinc-800 ${
+          overlay ? "absolute inset-x-0 top-0 z-40" : "sticky top-0 z-30"
+        }`}
+      >
+        <nav
+          aria-label="학생 메뉴"
+          className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-7"
+        >
+          {items.map((item, i) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={false}
+              aria-current={item.href === current ? "page" : undefined}
+              className={`${tab(item.href)} ${!end && i === items.length - 1 ? "ml-auto" : ""}`}
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </Link>
+          ))}
+          {end && (
+            <div className="ml-auto flex shrink-0 items-center">{end}</div>
+          )}
+        </nav>
+      </header>
+      {/* 폰: 아래 고정 탭바. 본문은 아래 여백(pb-24)으로 가리지 않게 한다 */}
       <nav
         aria-label="학생 메뉴"
-        className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-7"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden dark:border-zinc-800"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
       >
-        {items.map((item, i) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            prefetch={false}
-            aria-current={item.href === current ? "page" : undefined}
-            className={`${tab(item.href)} ${!autoHide && i === items.length - 1 ? "ml-auto" : ""}`}
+        {/* 바깥을 누르면 닫힌다 */}
+        {open && (
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 -z-10"
+            onClick={() => setOpen(false)}
+          />
+        )}
+        {open && (
+          <div
+            id="student-more"
+            className="absolute inset-x-3 bottom-full mb-2 space-y-1 rounded-xl border border-zinc-200 bg-surface p-2 shadow-lg dark:border-zinc-800"
           >
-            <Icon name={item.icon} />
-            {item.label}
-          </Link>
-        ))}
-        {end && <div className="ml-auto flex shrink-0 items-center">{end}</div>}
+            {more.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                onClick={() => setOpen(false)}
+                aria-current={item.href === current ? "page" : undefined}
+                className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm ${FOCUS_RING} ${item.href === current ? "font-semibold text-accent" : ""}`}
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </Link>
+            ))}
+            {end && <div onClick={() => setOpen(false)}>{end}</div>}
+          </div>
+        )}
+        <div className="grid grid-cols-5">
+          {PRIMARY.map((href) => items.find((item) => item.href === href)!).map(
+            (item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                aria-current={item.href === current ? "page" : undefined}
+                className={bottomTab(item.href === current)}
+              >
+                <Icon name={item.icon} />
+                {SHORT[item.href] ?? item.label}
+              </Link>
+            ),
+          )}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="student-more"
+            onClick={() => setOpen((v) => !v)}
+            className={bottomTab(open || moreCurrent)}
+          >
+            <Icon name="menu" />
+            더보기
+          </button>
+        </div>
       </nav>
-    </header>
-  );
-  if (!autoHide) return header;
-  // 화면 맨 위 띠(h-16, 약 64px)에 마우스가 닿으면 메뉴가 내려오고, 메뉴 위에 있는 동안 계속 보인다
-  return (
-    <div className="group relative z-40 [@media(hover:hover)]:fixed [@media(hover:hover)]:inset-x-0 [@media(hover:hover)]:top-0 [@media(hover:hover)]:h-16">
-      {header}
-    </div>
+    </>
   );
 }

@@ -8,9 +8,16 @@ import { Section } from "@/components/ui/detail";
 import { SelectField } from "@/components/ui/form-field";
 import { QUESTION_CARD, QuestionFields } from "../question-fields";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUserId } from "@/lib/auth/session";
+import { LinkButton } from "@/components/ui/link-button";
 import { formatDateTime } from "@/lib/dates";
-import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
+import {
+  deadlineLabel,
+  PHASE_LABELS,
+  PHASE_TONES,
+  recruitmentPhase,
+} from "@/lib/recruitment";
+import { FormDraft } from "../form-draft";
 import { createClient } from "@/lib/supabase/server";
 import { submitApplication } from "../actions";
 
@@ -26,7 +33,8 @@ export default function Page(props: PageProps<"/recruit/[id]">) {
 
 async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const userId = await requireUser(`/recruit/${id}`);
+  // 로그인 전에도 공고는 본다. 지원할 때만 로그인한다
+  const userId = await getCurrentUserId();
   const supabase = await createClient();
   const { data: r } = await supabase
     .from("recruitments")
@@ -37,14 +45,16 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     .neq("status", "DRAFT")
     .maybeSingle();
   if (!r) notFound();
-  const { data: app } = await supabase
-    .from("recruitment_applications")
-    .select(
-      "id, status, submitted_at, updated_at, recruitment_choices(priority, department_id), recruitment_answers(question_id, answer), recruitment_results(result, department_id)",
-    )
-    .eq("recruitment_id", id)
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { data: app } = !userId
+    ? { data: null }
+    : await supabase
+        .from("recruitment_applications")
+        .select(
+          "id, status, submitted_at, updated_at, recruitment_choices(priority, department_id), recruitment_answers(question_id, answer), recruitment_results(result, department_id)",
+        )
+        .eq("recruitment_id", id)
+        .eq("user_id", userId)
+        .maybeSingle();
 
   const phase = recruitmentPhase(r);
   const depts = [...r.recruitment_departments].sort(
@@ -68,7 +78,14 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         icon="user"
         title={r.title}
         description={`${formatDateTime(r.starts_at)} ~ ${formatDateTime(r.ends_at)}`}
-        actions={<Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            {phase === "OPEN" && (
+              <Badge tone="warning">{deadlineLabel(r.ends_at)}</Badge>
+            )}
+          </div>
+        }
       />
       {phase === "CANCELED" && <Alert>취소된 모집입니다.</Alert>}
 
@@ -127,7 +144,23 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {phase === "OPEN" && (
+      {phase === "OPEN" && !userId && (
+        <Section title="지원하기">
+          <div className="space-y-3">
+            <p className="text-sm text-muted">
+              학교 Google 계정(@hanyang.ac.kr)으로 로그인하면 이 공고에 지원할
+              수 있습니다.
+            </p>
+            <LinkButton
+              href={`/login?next=${encodeURIComponent(`/recruit/${r.id}`)}`}
+            >
+              로그인하고 지원하기
+            </LinkButton>
+          </div>
+        </Section>
+      )}
+
+      {phase === "OPEN" && userId && (
         <Section title={submitted ? "지원서 수정" : "지원하기"}>
           <ActionForm
             key={app?.updated_at ?? "new"}
@@ -136,6 +169,10 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             className="max-w-2xl space-y-3"
           >
             <input type="hidden" name="recruitmentId" value={r.id} />
+            <FormDraft
+              storageKey={`recruit-draft:${r.id}`}
+              version={app?.updated_at ?? "new"}
+            />
             <p className="text-sm text-muted">
               이름·학번·전화번호는 내 계정에 적은 정보로 함께 제출됩니다. 마감
               전까지 수정할 수 있습니다.

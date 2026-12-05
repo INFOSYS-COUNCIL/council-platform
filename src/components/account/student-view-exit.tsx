@@ -10,7 +10,7 @@ export async function StudentViewExit() {
   return (
     <a
       href="/student-view?off"
-      className={`fixed right-4 bottom-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-full bg-zinc-900 px-4 text-sm font-semibold text-white shadow-lg hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 ${FOCUS_RING}`}
+      className={`fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 sm:bottom-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-zinc-900 px-4 text-sm font-semibold text-white shadow-lg hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 ${FOCUS_RING}`}
     >
       <Icon name="arrow-left" />
       학생회 페이지로 돌아가기

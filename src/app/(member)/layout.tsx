@@ -166,7 +166,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
         <StudentNav loggedIn={!!userId} reviewer={reviewer} />
         <main
           id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-5 py-6 sm:px-8 sm:py-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-24 sm:px-8 sm:py-10"
         >
           {children}
         </main>
