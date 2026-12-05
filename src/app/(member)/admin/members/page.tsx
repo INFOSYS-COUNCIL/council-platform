@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ROLE_LABELS } from "@/lib/auth/roles";
-import { requireMember } from "@/lib/auth/session";
+import { getActiveMembership, requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { readOrganisation } from "../approved-accounts/queries";
 import {
@@ -44,26 +44,41 @@ export default function MembersPage(props: PageProps<"/admin/members">) {
         icon="user"
         title="학생회 명단"
         actions={
-          <DialogButton
-            label="직접 등록"
-            title="학생회 등록"
-            icon="plus"
-            variant="secondary"
-            placement="wide"
-          >
-            <div className="space-y-6">
-              <p className="text-sm text-muted">{APPROVED_ACCOUNTS_INTRO}</p>
-              <Suspense fallback={<p role="status">불러오는 중…</p>}>
-                <ApprovedAccountsContent />
-              </Suspense>
-            </div>
-          </DialogButton>
+          // 회장단은 기수 줄의 "추가" 메뉴에 있다. 국장은 여기서 등록한다
+          <Suspense fallback={null}>
+            <DirectorRegister />
+          </Suspense>
         }
       />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <MembersContent searchParams={props.searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+const ACCOUNT_FORM = (
+  <div className="space-y-6">
+    <p className="text-sm text-muted">{APPROVED_ACCOUNTS_INTRO}</p>
+    <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <ApprovedAccountsContent />
+    </Suspense>
+  </div>
+);
+
+async function DirectorRegister() {
+  const membership = await getActiveMembership();
+  if (!membership || membership.role === "EXECUTIVE") return null;
+  return (
+    <DialogButton
+      label="학생회 계정 등록"
+      title="학생회 계정 등록"
+      icon="plus"
+      variant="secondary"
+      placement="wide"
+    >
+      {ACCOUNT_FORM}
+    </DialogButton>
   );
 }
 
@@ -150,6 +165,7 @@ async function MembersContent({
             label: t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name,
           }))}
           activeGeneration={activeGeneration}
+          accountForm={ACCOUNT_FORM}
         />
       </div>
       {!contacts ? (
