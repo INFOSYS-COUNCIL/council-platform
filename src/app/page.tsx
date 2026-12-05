@@ -171,6 +171,12 @@ function Bubble({
 export default function Home() {
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
+      >
+        본문 바로가기
+      </a>
       <StudentNav
         loggedIn={false}
         autoHide
@@ -329,7 +335,7 @@ async function Hero() {
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
           {chart!.executives.map((p, i) => (
             <span key={i}>
-              {p.position ?? "회장단"}{" "}
+              {p.position && `${p.position} `}
               <span className="font-medium text-foreground">{p.name}</span>
             </span>
           ))}
@@ -338,13 +344,13 @@ async function Hero() {
     </div>
   );
 }
-// 조직도 제목: "제 N대 정보시스템학과 학생회" / "<학생회 이름> 조직도"
+// 조직도 제목: "제N대 정보시스템학과 학생회" / "<학생회 이름> 조직도"
 async function OrgTitle() {
   const profile = await getCouncilProfile();
   return (
     <div className="space-y-2 text-center">
       <p className="text-sm font-semibold text-accent">
-        {profile.generation ? `제 ${profile.generation}대 ` : ""}정보시스템학과
+        {profile.generation ? `제${profile.generation}대 ` : ""}정보시스템학과
         학생회
       </p>
       <h2 id="org-title" className="text-3xl font-semibold tracking-tight">

@@ -67,8 +67,8 @@ export function ThemePicker() {
           { value: "light", label: "일반 모드 (라이트)" },
           { value: "dark", label: "다크 모드" },
           { value: "system", label: "기기 설정 따르기" },
-          { value: "maple", label: "메이플 (단풍 도트)" },
-          { value: "rift", label: "소환사의 협곡 (롤)" },
+          { value: "maple", label: "단풍 도트" },
+          { value: "rift", label: "협곡 (어두운 판타지)" },
         ]}
         hint="선택한 모드는 이 브라우저에 저장됩니다."
       />

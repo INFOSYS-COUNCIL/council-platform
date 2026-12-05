@@ -81,7 +81,7 @@ const IMPORT_CHOICES = [
 
 const box =
   "space-y-3 rounded-lg border border-zinc-300 p-4 dark:border-zinc-700";
-const generationLabel = (n: number | null) => (n ? `제 ${n}대` : "번호 없음");
+const generationLabel = (n: number | null) => (n ? `제${n}대` : "번호 없음");
 
 export default function Page() {
   return (

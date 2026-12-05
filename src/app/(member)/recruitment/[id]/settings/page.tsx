@@ -210,7 +210,7 @@ async function Content({
                       required
                       options={(allTerms ?? []).map((t) => ({
                         value: t.id,
-                        label: `${t.generation ? `제 ${t.generation}대 · ` : ""}${t.name}${t.status === "ACTIVE" ? " (지금)" : ""}`,
+                        label: `${t.generation ? `제${t.generation}대 · ` : ""}${t.name}${t.status === "ACTIVE" ? " (지금)" : ""}`,
                       }))}
                       defaultValue={
                         allTerms?.find((t) => t.status === "ACTIVE")?.id
