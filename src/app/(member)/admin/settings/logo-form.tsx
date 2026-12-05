@@ -67,8 +67,7 @@ export function LogoForm({ logoUrl }: { logoUrl: string }) {
       }
     });
   return (
-    <section className="workspace-panel space-y-4 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">학생회 프로필 사진</h2>
+    <div className="space-y-4">
       <p className="text-sm text-muted">
         메뉴와 로그인 화면에 공통으로 사용합니다. PNG·JPG·WebP, 최대 2MB.
       </p>
@@ -117,6 +116,6 @@ export function LogoForm({ logoUrl }: { logoUrl: string }) {
         </Button>
       </div>
       <FormMessage state={state} />
-    </section>
+    </div>
   );
 }

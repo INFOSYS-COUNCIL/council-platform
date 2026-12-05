@@ -6,7 +6,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { OrgSettings } from "../_org-settings/org-settings";
-import { createItem, deleteItem, updateItem, setItemActive } from "./actions";
+import { createItem, reorderItems, deleteItem, updateItem, setItemActive } from "./actions";
 
 export const metadata: Metadata = { title: "직책" };
 const ROUTE = ADMIN_ROUTES.positions;
@@ -36,6 +36,7 @@ async function Content() {
       label="직책"
       items={data ?? []}
       create={createItem}
+      reorder={reorderItems}
       update={updateItem}
       setActive={setItemActive}
       remove={deleteItem}

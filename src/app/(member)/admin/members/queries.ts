@@ -10,9 +10,13 @@ export function readMembers(
 ) {
   const query = supabase
     .from("memberships")
-    .select("id, user_id, role, department_id, position_id, profile:profiles(email, display_name)")
+    .select(
+      "id, user_id, role, department_id, position_id, profile:profiles(email, display_name)",
+    )
     .eq("term_id", termId)
     .eq("is_active", true);
   if (!director) return query;
-  return director.departmentId ? query.eq("department_id", director.departmentId) : query.limit(0);
+  return director.departmentId
+    ? query.eq("department_id", director.departmentId)
+    : query.limit(0);
 }

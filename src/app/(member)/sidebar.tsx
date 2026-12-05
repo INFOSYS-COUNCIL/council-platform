@@ -34,7 +34,8 @@ export type NavIcon =
 export type NavGroup = {
   label: string;
   // reload: 화면 틀이 바뀌는 이동(학생 화면 보기)은 새로 불러온다. 같은 그룹 안 이동은 레이아웃을 다시 그리지 않기 때문
-  items: readonly { href: string; label: string; icon: NavIcon; reload?: boolean }[];
+  // also: 이 메뉴의 화면으로 함께 보는 주소(조직 관리 → 부서·직책 등)
+  items: readonly { href: string; label: string; icon: NavIcon; reload?: boolean; also?: readonly string[] }[];
 };
 
 const FOCUS =
@@ -81,9 +82,9 @@ export function Sidebar({
   const pathname = usePathname();
   // "/suggestions"와 "/suggestions/public"처럼 겹치는 주소는 가장 길게 맞는 메뉴 하나만 현재로 본다
   const currentHref = [...groups.flatMap((g) => g.items), ...footer]
-    .map((item) => item.href)
-    .filter((href) => isCurrent(pathname, href))
-    .sort((a, b) => b.length - a.length)[0];
+    .flatMap((item) => [item.href, ...(item.also ?? [])].map((path) => ({ href: item.href, path })))
+    .filter(({ path }) => isCurrent(pathname, path))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.href;
   // 메뉴를 연 주소를 기억한다. 다른 화면으로 이동하면 주소가 달라져 저절로 닫힌다.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const open = openedAt === pathname;

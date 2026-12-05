@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { sortMembers } from "./sort";
 
 describe("sortMembers", () => {
-  const order = new Map([["finance", 1], ["pr", 0]]);
+  const order = new Map([
+    ["finance", 1],
+    ["pr", 0],
+  ]);
 
   it("부서 순서 → Role → 이름 순, 부서 없는 회장단이 맨 앞", () => {
     const sorted = sortMembers(
@@ -16,7 +19,9 @@ describe("sortMembers", () => {
       ],
       order,
     );
-    expect(sorted.map((m) => `${m.department_id ?? "-"}/${m.role}/${m.name}`)).toEqual([
+    expect(
+      sorted.map((m) => `${m.department_id ?? "-"}/${m.role}/${m.name}`),
+    ).toEqual([
       "-/EXECUTIVE/하",
       "pr/DIRECTOR/가",
       "pr/MEMBER/가",

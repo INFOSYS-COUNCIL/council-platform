@@ -2,12 +2,16 @@
 
 import { useActionState, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SelectField, type SelectOption } from "@/components/ui/form-field";
+import {
+  SelectField,
+  TextField,
+  type SelectOption,
+} from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { ROLE_LABELS, ROLE_ORDER, type MemberRole } from "@/lib/auth/roles";
-import { changeRole, endMembership } from "./actions";
+import { changeRole, endMembership, updatePrivateInfo } from "./actions";
 
 // 표의 "관리" 칸: ⋯ 버튼 → 설정 창. 승인 명단 화면과 같은 방식이다.
 // 표가 가로로 스크롤되므로 떠 있는 메뉴 대신 화면 가운데 창(dialog)을 쓴다(Esc로 닫힘).
@@ -19,7 +23,7 @@ const roleOptions = ROLE_ORDER.map((role) => ({
 const MENU_ITEM =
   "block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:bg-zinc-800";
 
-type Mode = "menu" | "role" | "end";
+type Mode = "menu" | "role" | "info" | "end";
 
 export type MemberRow = {
   id: string;
@@ -33,6 +37,7 @@ export function MemberActions({
   member,
   departmentName,
   canChangeRole,
+  privateInfo,
   canEnd,
   departments,
   positions,
@@ -40,6 +45,8 @@ export function MemberActions({
   member: MemberRow;
   departmentName: string | null;
   canChangeRole: boolean;
+  // 회장단에게만: 본인이 바꿀 수 없는 학번·전화번호를 고친다(아직 입력하지 않았으면 없음)
+  privateInfo?: { user_id: string; student_no: string; phone: string };
   canEnd: boolean;
   departments: SelectOption[];
   positions: SelectOption[];
@@ -49,12 +56,19 @@ export function MemberActions({
   const [mode, setMode] = useState<Mode>("menu");
   const [changed, change] = useActionState(changeRole, initialActionState);
   const [ended, end] = useActionState(endMembership, initialActionState);
+  const [infoSaved, saveInfo] = useActionState(
+    updatePrivateInfo,
+    initialActionState,
+  );
   const [role, setRole] = useState<string>(member.role);
   const [departmentId, setDepartmentId] = useState(member.department_id ?? "");
   const [positionId, setPositionId] = useState(member.position_id ?? "");
 
   const items: { mode: Mode; label: string; danger?: boolean }[] = [
     ...(canChangeRole ? [{ mode: "role" as const, label: "수정" }] : []),
+    ...(privateInfo
+      ? [{ mode: "info" as const, label: "학번·전화번호 수정" }]
+      : []),
     ...(canEnd
       ? [{ mode: "end" as const, label: "소속 종료", danger: true }]
       : []),
@@ -166,6 +180,39 @@ export function MemberActions({
               <SubmitButton>변경 저장</SubmitButton>
             </div>
             <FormMessage state={changed} />
+          </form>
+        )}
+
+        {mode === "info" && privateInfo && (
+          <form action={saveInfo} className="space-y-3">
+            <input type="hidden" name="userId" value={privateInfo.user_id} />
+            <p className="text-sm text-muted">
+              본인은 학번·전화번호를 바꿀 수 없어 회장단이 고칩니다.
+            </p>
+            <TextField
+              id={`${id}-student-no`}
+              name="studentNo"
+              label="학번"
+              required
+              inputMode="numeric"
+              pattern="[0-9]{10}"
+              maxLength={10}
+              defaultValue={privateInfo.student_no}
+            />
+            <TextField
+              id={`${id}-phone`}
+              name="phone"
+              label="전화번호"
+              type="tel"
+              required
+              inputMode="tel"
+              defaultValue={privateInfo.phone}
+            />
+            <div className="flex gap-2">
+              {back}
+              <SubmitButton>저장</SubmitButton>
+            </div>
+            <FormMessage state={infoSaved} />
           </form>
         )}
 

@@ -15,10 +15,25 @@ export function PrivateInfoForm({
   initial,
 }: {
   welcome: boolean;
-  initial: { name: string; studentNo: string; phone: string; consented: boolean };
+  initial: {
+    name: string;
+    studentNo: string;
+    phone: string;
+    consented: boolean;
+  };
 }) {
-  const [state, action, pending] = useActionState(savePrivateInfo, initialActionState);
+  const [state, action, pending] = useActionState(
+    savePrivateInfo,
+    initialActionState,
+  );
   const errors = state.status === "error" ? state.fieldErrors : undefined;
+  // 이름·학번은 한 번 저장하면 본인이 바꿀 수 없다(회장단만 고친다. DB 함수가 막는다). 전화번호는 본인이 고친다
+  const locked = !!initial.studentNo;
+  const lockHint =
+    "처음 입력한 뒤에는 바꿀 수 없습니다. 바꿔야 하면 회장단에 요청해 주세요.";
+  const lockedClass = locked ? "bg-zinc-100 dark:bg-zinc-800" : "";
+  // 동의는 처음 입력할 때 받는다. 이미 동의했으면 내 계정에서는 다시 보이지 않는다
+  const askConsent = welcome || !initial.consented;
   return (
     // <form action>은 제출 뒤 입력을 비우므로 직접 제출한다(실패해도 입력이 남게)
     <form
@@ -30,7 +45,24 @@ export function PrivateInfoForm({
       }}
     >
       {welcome && <input type="hidden" name="welcome" value="1" />}
-      <TextField label="이름" name="full_name" required maxLength={30} autoComplete="name" defaultValue={initial.name} error={errors?.full_name} />
+      {!locked && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <strong>이름과 학번은 저장한 뒤에는 수정할 수 없습니다.</strong>{" "}
+          정확히 입력해 주세요. 전화번호는 나중에 내 계정에서 바꿀 수 있습니다.
+        </p>
+      )}
+      <TextField
+        label="이름"
+        name="full_name"
+        required
+        maxLength={30}
+        autoComplete="name"
+        hint={locked ? lockHint : undefined}
+        readOnly={locked}
+        className={lockedClass}
+        defaultValue={initial.name}
+        error={errors?.full_name}
+      />
       <TextField
         label="학번"
         name="student_no"
@@ -39,7 +71,9 @@ export function PrivateInfoForm({
         pattern="[0-9]{10}"
         maxLength={10}
         autoComplete="off"
-        hint="숫자 10자리"
+        hint={locked ? lockHint : "숫자 10자리"}
+        readOnly={locked}
+        className={lockedClass}
         defaultValue={initial.studentNo}
         error={errors?.student_no}
       />
@@ -54,19 +88,36 @@ export function PrivateInfoForm({
         defaultValue={initial.phone}
         error={errors?.phone}
       />
-      <div className="space-y-1 rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
-        <label className="flex items-start gap-2 font-medium">
-          <input type="checkbox" name="consent" required defaultChecked={initial.consented} className="mt-0.5 size-4 accent-accent" aria-describedby="consent-detail" />
-          개인정보 수집·이용에 동의합니다 (필수)
-        </label>
-        <p id="consent-detail" className="pl-6 text-muted">
-          이름·학번·전화번호를 학생회 연락(건의 처리, 행사 안내)에 씁니다. 학번·전화번호는 본인과 회장단만 봅니다.{" "}
-          <Link href="/privacy" target="_blank" className={`underline ${FOCUS_RING}`}>
-            개인정보처리방침
-          </Link>
-        </p>
-        {errors?.consent && <p className="pl-6 text-danger">{errors.consent}</p>}
-      </div>
+      {!askConsent && <input type="hidden" name="consent" value="on" />}
+      {askConsent && (
+        <div className="space-y-1 rounded-lg border border-zinc-200 p-3 text-sm dark:border-zinc-800">
+          <label className="flex items-start gap-2 font-medium">
+            <input
+              type="checkbox"
+              name="consent"
+              required
+              defaultChecked={initial.consented}
+              className="mt-0.5 size-4 accent-accent"
+              aria-describedby="consent-detail"
+            />
+            개인정보 수집·이용에 동의합니다 (필수)
+          </label>
+          <p id="consent-detail" className="pl-6 text-muted">
+            이름·학번·전화번호를 학생회 연락(건의 처리, 행사 안내)에 씁니다.
+            학번·전화번호는 본인과 회장단만 봅니다.{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className={`underline ${FOCUS_RING}`}
+            >
+              개인정보처리방침
+            </Link>
+          </p>
+          {errors?.consent && (
+            <p className="pl-6 text-danger">{errors.consent}</p>
+          )}
+        </div>
+      )}
       <FormMessage state={state} />
       <Button type="submit" disabled={pending} aria-busy={pending}>
         {pending ? "저장 중…" : welcome ? "저장하고 시작하기" : "저장"}

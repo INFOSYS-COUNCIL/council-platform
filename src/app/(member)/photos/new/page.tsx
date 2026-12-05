@@ -7,7 +7,7 @@ import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { PHOTO_MANAGER_ROLES } from "@/lib/photos/content";
 import { PhotoForm } from "../photo-form";
 
-export const metadata: Metadata = { title: "과 활동 업로드" };
+export const metadata: Metadata = { title: "사진 올리기" };
 
 export default function NewPhotoPage() {
   return (
@@ -23,10 +23,10 @@ async function NewPhotoContent() {
   const postId = crypto.randomUUID();
   return (
     <div className="space-y-6">
-      <SecondaryLinkButton href="/photos">과 활동 목록으로</SecondaryLinkButton>
+      <SecondaryLinkButton href="/photos">갤러리로</SecondaryLinkButton>
       <PageHeader
         icon="image"
-        title="과 활동 업로드"
+        title="사진 올리기"
         description="함께한 순간과 짧은 이야기를 남겨주세요."
       />
       <PhotoForm key={postId} postId={postId} userId={userId} />

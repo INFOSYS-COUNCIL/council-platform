@@ -10,13 +10,10 @@ import { saveBrandColor } from "./actions";
 export function BrandForm({ initialColor }: { initialColor: string }) {
   const [color, setColor] = useState(initialColor);
   return (
-    <section className="workspace-panel space-y-5 p-5 sm:p-6">
-      <div>
-        <h2 className="text-lg font-semibold">사이트 디자인</h2>
-        <p className="mt-1 text-sm text-muted">
-          대표 색상 하나로 버튼, 메뉴와 그라데이션을 함께 바꿉니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <p className="text-sm text-muted">
+        대표 색상 하나로 버튼, 메뉴와 그라데이션을 함께 바꿉니다.
+      </p>
       <ActionForm
         action={saveBrandColor}
         submitLabel="사이트 색상 저장"
@@ -63,6 +60,6 @@ export function BrandForm({ initialColor }: { initialColor: string }) {
           </div>
         </div>
       </ActionForm>
-    </section>
+    </div>
   );
 }

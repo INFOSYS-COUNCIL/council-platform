@@ -6,7 +6,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { OrgSettings } from "../_org-settings/org-settings";
-import { createItem, deleteItem, updateItem, setItemActive } from "./actions";
+import { reorderItems, deleteItem, updateItem, setItemActive } from "./actions";
 
 export const metadata: Metadata = { title: "부서" };
 const ROUTE = ADMIN_ROUTES.departments;
@@ -35,7 +35,8 @@ async function Content() {
     <OrgSettings
       label="부서"
       items={data ?? []}
-      create={createItem}
+      emptyHint="학생회 모집에서 합격자를 학생회에 등록하면 모집 국 이름으로 부서가 만들어집니다."
+      reorder={reorderItems}
       update={updateItem}
       setActive={setItemActive}
       remove={deleteItem}

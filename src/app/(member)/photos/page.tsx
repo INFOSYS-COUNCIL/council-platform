@@ -15,7 +15,7 @@ import { getPhotoList } from "@/lib/photos/queries";
 import { PhotoListPages } from "./photo-list-pages";
 import PhotosLoading from "./loading";
 
-export const metadata: Metadata = { title: "과 활동" };
+export const metadata: Metadata = { title: "갤러리" };
 
 export default function PhotosPage({ searchParams }: PageProps<"/photos">) {
   return (
@@ -53,7 +53,7 @@ async function PhotosContent({
     <div className="space-y-8">
       <PageHeader
         icon="image"
-        title="과 활동"
+        title="갤러리"
         description="정보시스템의 활동을 만나보세요."
         actions={
           canManage ? (
@@ -66,7 +66,7 @@ async function PhotosContent({
         action="/photos"
         method="get"
         role="search"
-        aria-label="과 활동 검색"
+        aria-label="갤러리 검색"
         className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-border-input/50 bg-surface p-3 sm:gap-3 sm:p-5"
       >
         {tag && <input type="hidden" name="tag" value={tag} />}
@@ -74,7 +74,7 @@ async function PhotosContent({
           <TextField
             name="q"
             type="search"
-            label="과 활동 검색"
+            label="갤러리 검색"
             defaultValue={search}
             maxLength={100}
             placeholder="제목, 설명, 해시태그로 검색"
@@ -124,14 +124,14 @@ async function PhotosContent({
       </form>
       {tag && (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="break-all text-base font-semibold">#{tag} 과 활동</p>
+          <p className="break-all text-base font-semibold">#{tag} 사진</p>
           <PillLink href="/photos" current={false}>
             전체 보기
           </PillLink>
         </div>
       )}
       {result.error ? (
-        <Alert>과 활동을 불러오지 못했습니다. 새로고침해 주세요.</Alert>
+        <Alert>갤러리를 불러오지 못했습니다. 새로고침해 주세요.</Alert>
       ) : (
         <PhotoListPages
           posts={result.posts}

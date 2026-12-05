@@ -7,61 +7,57 @@ import type { MemberRole } from "@/lib/auth/roles";
 export const ADMIN_ROUTES = {
   members: {
     href: "/admin/members",
-    label: "활동 중인 구성원",
-    group: "사용자 관리",
+    label: "학생회 명단",
+    group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
   },
   approvedAccounts: {
     href: "/admin/approved-accounts",
-    label: "가입 승인 명단",
-    group: "사용자 관리",
+    label: "학생회 등록",
+    group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
+    // 모집 합격자는 자동으로 들어오므로 탭에서는 숨기고, 학생회 명단의 '직접 등록' 버튼으로만 연다(예외용)
+    hideTab: true,
+  },
+  term: {
+    href: "/admin/term",
+    label: "기수 관리",
+    group: "학생회 관리",
+    roles: ["EXECUTIVE"],
   },
   settings: {
     href: "/admin/settings",
     label: "학생회 설정",
-    group: "조직 관리",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   departments: {
     href: "/admin/departments",
     label: "부서",
-    group: "조직 관리",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   positions: {
     href: "/admin/positions",
     label: "직책",
-    group: "조직 관리",
-    roles: ["EXECUTIVE"],
-  },
-  term: {
-    href: "/admin/term",
-    label: "기수 관리",
-    group: "조직 관리",
-    roles: ["EXECUTIVE"],
-  },
-  contacts: {
-    href: "/admin/contacts",
-    label: "학생회 연락망",
-    group: "조직 관리",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   links: {
     href: "/admin/links",
-    label: "대시보드 바로가기",
-    group: "대시보드 바로가기",
+    label: "바로가기 설정",
+    group: "사이트 설정",
     roles: ["EXECUTIVE"],
   },
   templates: {
     href: "/admin/templates",
-    label: "회의록 템플릿",
-    group: "회의록 템플릿",
+    label: "회의록 양식",
+    group: "회의록 양식",
     roles: ["EXECUTIVE"],
   },
 } as const satisfies Record<
   string,
-  { href: string; label: string; group: string; roles: readonly MemberRole[] }
+  { href: string; label: string; group: string; roles: readonly MemberRole[]; hideTab?: boolean }
 >;
 
 export type AdminRoute = (typeof ADMIN_ROUTES)[keyof typeof ADMIN_ROUTES];

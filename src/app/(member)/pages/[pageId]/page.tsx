@@ -50,7 +50,7 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
     supabase
       .from("meeting_minutes")
       .select(
-        "id, kind, title, tags, meeting_at, created_by, status, guide_department_id, is_council_guide",
+        "id, term_id, kind, title, tags, meeting_at, created_by, status, guide_department_id, is_council_guide",
       )
       .eq("id", pageId)
       .maybeSingle(),
@@ -96,14 +96,21 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
       : scope === "USERS"
         ? userIds.map(nameOf).join(", ")
         : null;
-  const canManage = membership.role === "EXECUTIVE" || page.created_by === me;
+  // 지난 기수 페이지는 국장·회장단이 읽기만 한다(DB도 고치기를 막는다)
+  const past = page.term_id !== membership.termId;
+  const canManage =
+    !past && (membership.role === "EXECUTIVE" || page.created_by === me);
   // 국별 가이드: 회장단·그 국 국장·만든 사람만 고친다(나머지는 읽기만). DB의 can_edit_meeting과 같은 규칙
   // 학생회 전체 가이드: 회장단·만든 사람만 고친다
-  const guide = page.guide_department_id ?? (page.is_council_guide ? "council" : null);
+  const guide =
+    page.guide_department_id ?? (page.is_council_guide ? "council" : null);
   const isGuideWriter =
     canManage ||
-    (membership.role === "DIRECTOR" && membership.departmentId === page.guide_department_id);
-  const canEditBody = page.status === "DRAFT" && (!guide || isGuideWriter);
+    (!past &&
+      membership.role === "DIRECTOR" &&
+      membership.departmentId === page.guide_department_id);
+  const canEditBody =
+    !past && page.status === "DRAFT" && (!guide || isGuideWriter);
   const today = todayInSeoul();
   const hidden = <input type="hidden" name="page_id" value={page.id} />;
 

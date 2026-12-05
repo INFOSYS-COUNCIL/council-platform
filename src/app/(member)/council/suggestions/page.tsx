@@ -116,11 +116,11 @@ async function CouncilSuggestions({
 
   return (
     <>
-      <div className="workspace-toolbar justify-between">
+      <div className="workspace-toolbar">
         <form
           role="search"
           action="/council/suggestions"
-          className="flex min-w-0 flex-wrap items-center gap-2"
+          className="flex min-w-0 flex-1 items-center gap-2"
         >
           {status && <input type="hidden" name="status" value={status} />}
           <label htmlFor="suggestion-search" className="sr-only">
@@ -133,7 +133,7 @@ async function CouncilSuggestions({
             defaultValue={search}
             maxLength={80}
             placeholder="건의 제목 검색"
-            className="h-11 min-w-0 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
           />
           <Button type="submit" variant="secondary" icon="search">
             검색
@@ -151,7 +151,7 @@ async function CouncilSuggestions({
             </Link>
           )}
         </form>
-        <span className="text-xs text-muted">{count ?? 0}건</span>
+        <span className="self-center text-xs text-muted">{count ?? 0}건</span>
       </div>
       <nav aria-label="상태로 거르기" className="flex flex-wrap gap-2">
         {[null, ...SUGGESTION_STATUS_ORDER].map((s) => (
