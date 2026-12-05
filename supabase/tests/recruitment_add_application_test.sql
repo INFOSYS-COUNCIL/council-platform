@@ -1,6 +1,6 @@
 -- 회장단이 지원서를 직접 추가하고, 구성원이 아닌 사람도 열람자로 지정한다. 모든 계정과 값은 가짜이며 rollback한다.
 begin;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
@@ -24,6 +24,9 @@ insert into ids values ('r', public.save_recruitment(null, '00000000-0000-0000-0
   '가짜 지난 모집', '', now() - interval '3 day', now() - interval '1 day'));
 insert into ids select 'd', public.save_recruitment_department((select id from ids where k = 'r'), null, '사무국', '', 1);
 select public.save_recruitment_question((select id from ids where k = 'r'), null, '지원 동기', '', 'LONG', true, 100, null);
+insert into ids values ('r2', public.save_recruitment(null, '00000000-0000-0000-0000-000000000001',
+  '가짜 다른 모집', '', now() - interval '3 day', now() - interval '1 day'));
+insert into ids select 'd2', public.save_recruitment_department((select id from ids where k = 'r2'), null, '사무국', '', 1);
 
 select lives_ok($$ insert into ids select 'a', public.add_recruitment_application((select id from ids where k = 'r'),
   'TEST.RA.S@hanyang.ac.kr', '가짜 지원자', '2026000009', '010-0000-0009', array[(select id from ids where k = 'd')]) $$,
@@ -77,6 +80,19 @@ values ('b9920000-0000-0000-0000-000000000002', 'authenticated', 'authenticated'
 set local role authenticated;
 select is((select user_id from public.recruitment_applications where id = (select id from ids where k = 'p')),
   'b9920000-0000-0000-0000-000000000002'::uuid, '처음 로그인하면 / 미리 넣은 지원서가 / 그 계정에 이어진다');
+-- 본인이 로그인해 입력한 내 정보가 회장단이 적은 정보보다 우선이다
+set local request.jwt.claims = '{"sub":"b9920000-0000-0000-0000-000000000002","role":"authenticated"}';
+select public.save_my_private_info('가짜 본인이름', '2026009999', '010-9999-0000', 'test');
+set local request.jwt.claims = '{"sub":"e9920000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(
+  (select name || '/' || student_no || '/' || phone from public.recruitment_applications where id = (select id from ids where k = 'p')),
+  '가짜 본인이름/2026009999/010-9999-0000', '본인이 입력한 이름·학번·전화번호로 / 회장단이 넣은 지원서가 / 바뀐다');
+-- 이미 내 정보를 입력한 사람이면 추가할 때부터 그 정보로 들어간다
+insert into ids select 'p2', public.add_recruitment_application((select id from ids where k = 'r2'),
+  'test.ra.new@hanyang.ac.kr', '회장단이 적은 이름', '2026000014', '010-0000-0014', array[(select id from ids where k = 'd2')]);
+select is(
+  (select name || '/' || student_no from public.recruitment_applications where id = (select id from ids where k = 'p2')),
+  '가짜 본인이름/2026009999', '내 정보를 이미 입력한 사람은 / 추가할 때부터 / 그 정보로 들어간다');
 
 -- 결과를 발표하면 면접은 읽기만 한다
 insert into ids select 'iq', public.save_recruitment_interview_question((select id from ids where k = 'r'), null, null, null, '가짜 면접 질문');

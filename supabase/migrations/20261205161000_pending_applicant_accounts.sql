@@ -1,6 +1,8 @@
 -- 로그인 전 지원자(사용 피드백): 회장단이 지원서를 추가할 때 지원자가 아직 사이트에 로그인한 적 없어도 넣는다.
 --   지원서마다 학교 이메일을 둔다. 계정(user_id)은 비워 두었다가, 그 이메일로 처음 로그인해 프로필이 생기면 이어진다.
 --   합격자 목록·등록은 계정이 아니라 지원서의 이메일로 한다(로그인 여부와 상관없이 등록된다).
+--   회장단이 넣은 지원서의 이름·학번·전화번호는 그 사람이 로그인해 직접 입력한 내 정보가 우선이다(입력·수정할 때마다 맞춘다).
+--   학생이 직접 낸 지원서는 지금처럼 낼 때의 정보 그대로 둔다.
 
 alter table public.recruitment_applications add column email text;
 update public.recruitment_applications a set email = lower(p.email) from public.profiles p where p.id = a.user_id;
@@ -8,6 +10,35 @@ alter table public.recruitment_applications
   alter column email set not null,
   alter column user_id drop not null,
   add constraint recruitment_applications_email_key unique (recruitment_id, email);
+-- 회장단이 넣은 지원서: 지원자 본인이 입력한 내 정보를 따른다
+alter table public.recruitment_applications add column follows_login_info boolean not null default false;
+
+-- 그 사람이 직접 입력한 이름·학번·전화번호로 회장단이 넣은 지원서를 맞춘다(아직 입력 안 했으면 그대로)
+create function private.sync_added_applications(p_user_id uuid)
+returns void language sql volatile security definer set search_path = '' as $$
+  update public.recruitment_applications a
+  set name = coalesce(nullif(trim(p.display_name), ''), a.name),
+      student_no = pp.student_no,
+      phone = pp.phone,
+      updated_at = now()
+  from public.profile_private pp
+  join public.profiles p on p.id = pp.user_id
+  where pp.user_id = p_user_id and a.user_id = p_user_id and a.follows_login_info
+    and (a.name, a.student_no, a.phone) is distinct from (coalesce(nullif(trim(p.display_name), ''), a.name), pp.student_no, pp.phone);
+$$;
+revoke all on function private.sync_added_applications(uuid) from public;
+
+create function private.sync_added_applications_trigger()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.sync_added_applications(new.user_id);
+  return new;
+end;
+$$;
+revoke all on function private.sync_added_applications_trigger() from public;
+create trigger profile_private_sync_added_applications
+  after insert or update on public.profile_private
+  for each row execute function private.sync_added_applications_trigger();
 
 -- 학생이 직접 낸 지원서처럼 이메일을 안 넘기는 경로는 계정 이메일로 채운다
 create function private.fill_application_email()
@@ -102,8 +133,8 @@ begin
   end loop;
 
   begin
-    insert into public.recruitment_applications (recruitment_id, user_id, email, name, student_no, phone)
-    values (p_recruitment_id, v_user, v_email, trim(p_name), p_student_no, p_phone)
+    insert into public.recruitment_applications (recruitment_id, user_id, email, name, student_no, phone, follows_login_info)
+    values (p_recruitment_id, v_user, v_email, trim(p_name), p_student_no, p_phone, true)
     returning id into v_app;
   exception when unique_violation then
     raise exception '이 이메일의 지원서가 이미 있습니다.' using errcode = '23505';
@@ -111,6 +142,10 @@ begin
 
   insert into public.recruitment_choices (application_id, recruitment_id, priority, department_id)
   select v_app, p_recruitment_id, o.n, o.id from unnest(p_choices) with ordinality o(id, n);
+  -- 이미 로그인해 내 정보를 입력한 사람이면 그 정보가 우선이다
+  if v_user is not null then
+    perform private.sync_added_applications(v_user);
+  end if;
   insert into public.recruitment_answers (application_id, recruitment_id, question_id, question_label, answer)
   select v_app, p_recruitment_id, q.id, q.label, trim(coalesce(p_answers ->> q.id::text, ''))
   from public.recruitment_questions q where q.recruitment_id = p_recruitment_id;

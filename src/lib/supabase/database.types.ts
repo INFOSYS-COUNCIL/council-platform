@@ -845,14 +845,14 @@ isOneToOne: false
                   ]
                 },"recruitment_applications": {
                   Row: {
-                    "email": string,"id": string,"name": string,"phone": string,"recruitment_id": string,"status": string,"student_no": string,"submitted_at": string,"updated_at": string,"user_id": string | null
+                    "email": string,"follows_login_info": boolean,"id": string,"name": string,"phone": string,"recruitment_id": string,"status": string,"student_no": string,"submitted_at": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "email": string,"id"?: string,"name": string,"phone": string,"recruitment_id": string,"status"?: string,"student_no": string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "email": string,"follows_login_info"?: boolean,"id"?: string,"name": string,"phone": string,"recruitment_id": string,"status"?: string,"student_no": string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "email"?: string,"id"?: string,"name"?: string,"phone"?: string,"recruitment_id"?: string,"status"?: string,"student_no"?: string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "email"?: string,"follows_login_info"?: boolean,"id"?: string,"name"?: string,"phone"?: string,"recruitment_id"?: string,"status"?: string,"student_no"?: string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
