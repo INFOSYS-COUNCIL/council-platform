@@ -137,7 +137,7 @@ async function MembersContent({
               key={t.id}
               href={hrefOf(t.id, showAll ? "all=1" : "")}
               aria-current={t.id === termId ? "page" : undefined}
-              title={t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name}
+              title={t.generation ? `제${t.generation}대 · ${t.name}` : t.name}
               className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 t.id === termId
                   ? "border-foreground bg-foreground font-semibold text-background"
@@ -162,7 +162,7 @@ async function MembersContent({
           termId={termId}
           terms={(terms ?? []).map((t) => ({
             value: t.id,
-            label: t.generation ? `제 ${t.generation}대 · ${t.name}` : t.name,
+            label: t.generation ? `제${t.generation}대 · ${t.name}` : t.name,
           }))}
           activeGeneration={activeGeneration}
           accountForm={ACCOUNT_FORM}

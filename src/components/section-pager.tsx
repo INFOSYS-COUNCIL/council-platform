@@ -65,7 +65,7 @@ export function SectionPager({ className, children }: { className?: string; chil
   }, []);
 
   return (
-    <main ref={ref} className={className} tabIndex={0}>
+    <main id="main" ref={ref} className={className} tabIndex={0}>
       {children}
     </main>
   );

@@ -184,8 +184,8 @@ export function NameListButtons({
                 max={activeGeneration ? activeGeneration - 1 : 999}
                 hint={
                   activeGeneration
-                    ? `지금 기수(제 ${activeGeneration}대)보다 작은 번호`
-                    : "화면에 제 N대로 보입니다."
+                    ? `지금 기수(제${activeGeneration}대)보다 작은 번호`
+                    : "화면에 제N대로 보입니다."
                 }
               />
             </ActionForm>

@@ -40,7 +40,7 @@ function Card({ id, title, people }: { id: string; title: string; people: ChartP
           <li key={i} className={`flex items-center gap-2 py-2.5 pr-4 ${p.role === "MEMBER" ? "pl-8" : "pl-4"}`}>
             {p.role === "MEMBER" && <span aria-hidden="true" className="text-zinc-400">└</span>}
             <span className="truncate font-medium">{p.name}</span>
-            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{p.position ?? ROLE_LABELS[p.role]}</span>
+            <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{p.position ?? (p.role === "EXECUTIVE" ? "" : ROLE_LABELS[p.role])}</span>
           </li>
         ))}
       </ul>

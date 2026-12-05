@@ -43,7 +43,7 @@ async function SettingsForm() {
       <Fold title="학생회 프로필 사진" summary={logoUrl ? "등록됨" : "없음"}>
         <LogoForm logoUrl={logoUrl} />
       </Fold>
-      <Fold title="학생회 정보" summary={generation ? `${name} · 제 ${generation}대` : name}>
+      <Fold title="학생회 정보" summary={generation ? `${name} · 제${generation}대` : name}>
         <ActionForm
           action={saveCouncilName}
           submitLabel="이름 저장"
@@ -59,7 +59,7 @@ async function SettingsForm() {
           />
           <div className="space-y-1.5">
             <p className="text-sm font-medium">기수</p>
-            <p className="text-base">{generation ? `제 ${generation}대` : "표시 안 함"}</p>
+            <p className="text-base">{generation ? `제${generation}대` : "표시 안 함"}</p>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">기수는 기수 관리에서 다음 기수로 넘길 때 함께 바뀝니다.</p>
           </div>
         </ActionForm>

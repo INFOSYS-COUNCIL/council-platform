@@ -11,6 +11,6 @@ export async function termOptions(
     .order("status");
   return (data ?? []).map((t) => ({
     value: t.id,
-    label: `${t.generation ? `제 ${t.generation}대 · ` : ""}${t.name} (${t.status === "ACTIVE" ? "지금" : "준비 중"})`,
+    label: `${t.generation ? `제${t.generation}대 · ` : ""}${t.name} (${t.status === "ACTIVE" ? "지금" : "준비 중"})`,
   }));
 }
