@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-field";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { ROLE_LABELS } from "@/lib/auth/roles";
@@ -20,6 +19,11 @@ import {
   readContacts,
   type Contact,
 } from "./contacts-section";
+import { DialogButton } from "@/components/ui/dialog-button";
+import {
+  APPROVED_ACCOUNTS_INTRO,
+  ApprovedAccountsContent,
+} from "../approved-accounts/content";
 import { termYear } from "@/lib/dates";
 import { MemberActions } from "./member-actions";
 import { readMembers } from "./queries";
@@ -40,12 +44,20 @@ export default function MembersPage(props: PageProps<"/admin/members">) {
         icon="user"
         title="학생회 명단"
         actions={
-          <SecondaryLinkButton
-            href={ADMIN_ROUTES.approvedAccounts.href}
+          <DialogButton
+            label="직접 등록"
+            title="학생회 등록"
             icon="plus"
+            variant="secondary"
+            placement="wide"
           >
-            직접 등록
-          </SecondaryLinkButton>
+            <div className="space-y-6">
+              <p className="text-sm text-muted">{APPROVED_ACCOUNTS_INTRO}</p>
+              <Suspense fallback={<p role="status">불러오는 중…</p>}>
+                <ApprovedAccountsContent />
+              </Suspense>
+            </div>
+          </DialogButton>
         }
       />
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
