@@ -621,6 +621,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_notes": {
+                  Row: {
+                    "membership_id": string,"memo": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "membership_id": string,"memo"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "membership_id"?: string,"memo"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_notes_membership_id_fkey"
+      columns: ["membership_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "approved_account_id": string | null,"department_id": string | null,"id": string,"is_active": boolean,"joined_at": string,"left_at": string | null,"position_id": string | null,"role": Database["public"]['Enums']["member_role"],"term_id": string,"user_id": string
@@ -2754,6 +2774,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"update_member":
+{ Args: { "p_department_id": string,"p_display_name": string,"p_membership_id": string,"p_memo": string,"p_phone": string,"p_position_id": string,"p_role": Database["public"]['Enums']["member_role"],"p_student_no": string }; Returns: undefined
+                           },
 "update_page":
 { Args: { "p_department_ids"?: (string)[],"p_page_id": string,"p_scope": string,"p_tags": (string)[],"p_title": string,"p_user_ids"?: (string)[] }; Returns: {
               "author_id": string,
