@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUserId } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/dates";
 import {
   deadlineLabel,
@@ -35,7 +35,8 @@ export default function Page() {
 }
 
 async function Content() {
-  const userId = await requireUser("/recruit");
+  // 로그인 전에도 공고는 본다(지원 여부 표시만 빠진다)
+  const userId = await getCurrentUserId();
   const supabase = await createClient();
   // 작성 중 공고는 RLS가 학생에게 숨긴다. 취소된 공고는 여기서 뺀다
   const [{ data: list, error }, { data: mine }] = await Promise.all([
@@ -44,10 +45,12 @@ async function Content() {
       .select("id, title, status, starts_at, ends_at, results_published_at")
       .eq("status", "PUBLISHED")
       .order("starts_at", { ascending: false }),
-    supabase
-      .from("recruitment_applications")
-      .select("recruitment_id, status")
-      .eq("user_id", userId),
+    userId
+      ? supabase
+          .from("recruitment_applications")
+          .select("recruitment_id, status")
+          .eq("user_id", userId)
+      : { data: [] },
   ]);
   if (error)
     return <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
