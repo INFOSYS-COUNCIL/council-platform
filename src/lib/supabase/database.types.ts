@@ -845,14 +845,14 @@ isOneToOne: false
                   ]
                 },"recruitment_applications": {
                   Row: {
-                    "id": string,"name": string,"phone": string,"recruitment_id": string,"status": string,"student_no": string,"submitted_at": string,"updated_at": string,"user_id": string
+                    "email": string,"id": string,"name": string,"phone": string,"recruitment_id": string,"status": string,"student_no": string,"submitted_at": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"name": string,"phone": string,"recruitment_id": string,"status"?: string,"student_no": string,"submitted_at"?: string,"updated_at"?: string,"user_id": string
+                    "email": string,"id"?: string,"name": string,"phone": string,"recruitment_id": string,"status"?: string,"student_no": string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "id"?: string,"name"?: string,"phone"?: string,"recruitment_id"?: string,"status"?: string,"student_no"?: string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string
+                    "email"?: string,"id"?: string,"name"?: string,"phone"?: string,"recruitment_id"?: string,"status"?: string,"student_no"?: string,"submitted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
