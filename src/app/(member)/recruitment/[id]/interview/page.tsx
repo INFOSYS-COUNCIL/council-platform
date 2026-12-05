@@ -368,11 +368,13 @@ async function Content({
             openId={openId}
             canDecide={canDecide}
             readOnly={readOnly}
+            departments={depts}
             cards={cards.map((c) => ({
               id: c.id,
               name: c.name,
               time: c.iv?.scheduled_at ? formatDateTime(c.iv.scheduled_at) : "",
               choices: c.choices.map((d) => deptName.get(d) ?? ""),
+              firstChoiceId: c.choices[0] ?? "",
               passedDept:
                 c.res?.result === "PASSED"
                   ? (deptName.get(c.res.department_id ?? "") ?? null)
@@ -640,6 +642,8 @@ async function Content({
                     applicationId={open.id}
                     stage={open.stage}
                     canDecide={canDecide}
+                    departments={depts}
+                    firstChoiceId={open.choices[0] ?? ""}
                   />
                 </footer>
               )}
