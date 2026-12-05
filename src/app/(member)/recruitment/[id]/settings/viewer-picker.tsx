@@ -6,7 +6,7 @@ import type { ActionState } from "@/lib/actions/result";
 
 export type PickPerson = { email: string; name: string; detail: string };
 
-// 지금 학생회 구성원 중에서 눌러 고른다. 검색은 이름·부서·이메일. 검색으로 가려져도 고른 것은 그대로 남는다
+// 공고 설정 화면의 "구성원에서 고르기" 창
 export function ViewerPicker({
   recruitmentId,
   people,
@@ -15,6 +15,28 @@ export function ViewerPicker({
   recruitmentId: string;
   people: PickPerson[];
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
+}) {
+  const [count, setCount] = useState(0);
+  return (
+    <ActionForm
+      action={action}
+      submitLabel={count ? `${count}명 지정` : "지정"}
+    >
+      <input type="hidden" name="recruitmentId" value={recruitmentId} />
+      <PeoplePicker name="email" people={people} onChange={setCount} />
+    </ActionForm>
+  );
+}
+
+// 지금 학생회 구성원 중에서 눌러 고른다(폼 안에 넣어 쓴다). 검색은 이름·부서·이메일. 검색으로 가려져도 고른 것은 그대로 남는다
+export function PeoplePicker({
+  name,
+  people,
+  onChange,
+}: {
+  name: string;
+  people: PickPerson[];
+  onChange?: (count: number) => void;
 }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -25,16 +47,12 @@ export function ViewerPicker({
   const shown = people.filter(match).length;
 
   return (
-    <ActionForm
-      action={action}
-      submitLabel={picked.size ? `${picked.size}명 지정` : "지정"}
-    >
-      <input type="hidden" name="recruitmentId" value={recruitmentId} />
-      <label htmlFor="viewer-search" className="sr-only">
+    <div className="space-y-2">
+      <label htmlFor={`${name}-search`} className="sr-only">
         구성원 검색
       </label>
       <input
-        id="viewer-search"
+        id={`${name}-search`}
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -57,7 +75,7 @@ export function ViewerPicker({
             >
               <input
                 type="checkbox"
-                name="email"
+                name={name}
                 value={p.email}
                 checked={picked.has(p.email)}
                 onChange={(e) => {
@@ -65,6 +83,7 @@ export function ViewerPicker({
                   if (e.target.checked) next.add(p.email);
                   else next.delete(p.email);
                   setPicked(next);
+                  onChange?.(next.size);
                 }}
                 className="size-4 accent-accent"
               />
@@ -79,6 +98,6 @@ export function ViewerPicker({
           )}
         </fieldset>
       )}
-    </ActionForm>
+    </div>
   );
 }
