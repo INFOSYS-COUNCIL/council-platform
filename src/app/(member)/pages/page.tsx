@@ -17,7 +17,7 @@ import { ManageMenu } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { PillLink } from "@/components/ui/pagination";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
-import { formatDateTime, todayInSeoul } from "@/lib/dates";
+import { formatDateTime, termYear, todayInSeoul } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { deletePage } from "./actions";
 
@@ -181,7 +181,7 @@ async function PagesContent({
               href={href({ term: t.id, tag: "" })}
               current={t.id === termId}
             >
-              {(t.starts_on?.slice(0, 4) ?? t.name) +
+              {(termYear(t) || t.name) +
                 (t.status === "ACTIVE" ? " (지금)" : "")}
             </PillLink>
           ))}
