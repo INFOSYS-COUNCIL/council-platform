@@ -249,54 +249,66 @@ async function DashboardContent({
           }
         />
       </div>
-      {/* 처리해야 할 것만 짧게 띄운다. 0이면 안 보인다(내 업무·건의 개수는 아래 칸 제목에 있다) */}
-      {(() => {
-        const alerts = [
+      <div
+        className="grid grid-cols-2 gap-3 xl:grid-cols-5"
+        aria-label="업무 요약"
+      >
+        {[
           {
             label: "마감 지남",
             icon: "clock" as IconName,
-            count: overdue.count,
+            count: overdue.error ? null : overdue.count,
             href: `/tasks?tab=${summaryTab}&due=overdue`,
-            danger: true,
+            danger: (overdue.count ?? 0) > 0,
           },
           {
             label: "오늘 마감",
             icon: "calendar" as IconName,
-            count: dueToday.count,
+            count: dueToday.error ? null : dueToday.count,
             href: `/tasks?tab=${summaryTab}&due=today`,
             danger: false,
           },
           {
             label: "검토 대기",
             icon: "inbox" as IconName,
-            count: review.count,
+            count: review.error ? null : review.count,
             href: `/tasks?tab=${summaryTab}&status=REVIEW`,
             danger: false,
           },
-        ].filter((item) => (item.count ?? 0) > 0);
-        if (overdue.error || dueToday.error || review.error)
-          return (
-            <p role="alert" className="text-sm text-danger">
-              업무 요약을 불러오지 못했습니다. 새로고침해 주세요.
-            </p>
-          );
-        if (alerts.length === 0) return null;
-        return (
-          <nav aria-label="업무 요약" className="flex flex-wrap gap-2">
-            {alerts.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm font-medium ${FOCUS_RING} ${item.danger ? "border-transparent bg-danger-bg text-danger" : "border-zinc-200 bg-surface dark:border-zinc-800"}`}
-              >
-                <Icon name={item.icon} />
-                {item.label}
-                <span className="tabular-nums font-semibold">{item.count}</span>
-              </Link>
-            ))}
-          </nav>
-        );
-      })()}
+          {
+            label: "내 업무",
+            icon: "tasks" as IconName,
+            count: mine.error ? null : mine.count,
+            href: "/tasks?tab=mine",
+            danger: false,
+          },
+          ...(suggestions
+            ? [
+                {
+                  label: "처리할 건의",
+                  icon: "chat" as IconName,
+                  count: suggestions.error ? null : suggestions.count,
+                  href: "/council/suggestions",
+                  danger: false,
+                },
+              ]
+            : []),
+        ].map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={`rounded-xl border p-4 text-sm transition-shadow hover:shadow-sm ${FOCUS_RING} ${item.danger ? "border-transparent bg-danger-bg text-danger" : "border-zinc-200 bg-surface dark:border-zinc-800"}`}
+          >
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <Icon name={item.icon} />
+              {item.label}
+            </span>
+            <span className="mt-3 block text-2xl font-semibold tabular-nums">
+              {item.count ?? "—"}
+            </span>
+          </Link>
+        ))}
+      </div>
       {(notifications?.error || unread?.error) && (
         <p role="alert" className="text-sm text-danger">
           알림을 불러오지 못했습니다. 새로고침해 주세요.
