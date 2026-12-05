@@ -20,6 +20,7 @@ import {
   readContacts,
   type Contact,
 } from "./contacts-section";
+import { termYear } from "@/lib/dates";
 import { MemberActions } from "./member-actions";
 import { readMembers } from "./queries";
 import { sortMembers } from "./sort";
@@ -77,8 +78,8 @@ async function MembersContent({
     : membership.termId;
   const activeGeneration =
     terms?.find((t) => t.status === "ACTIVE")?.generation ?? null;
-  // 배지 글자: 시작 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
-  const years = (terms ?? []).map((t) => t.starts_on?.slice(0, 4) ?? "");
+  // 배지 글자: 기수 연도(없으면 기수 이름). 같은 연도가 둘이면 이름으로 구분한다
+  const years = (terms ?? []).map(termYear);
   const badge = (t: NonNullable<typeof terms>[number], i: number) =>
     (years[i] && years.indexOf(years[i]) === years.lastIndexOf(years[i])
       ? years[i]

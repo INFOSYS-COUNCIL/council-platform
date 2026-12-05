@@ -14,6 +14,16 @@ export function todayInSeoul(now: Date = new Date()): string {
   }).format(now);
 }
 
+// 기수 칩에 쓰는 연도. 시작일은 기수를 넘긴 날이라 앞 해일 수 있어 이름 앞 연도("2027 제17대…")를 먼저 쓴다
+export function termYear(term: {
+  name: string;
+  starts_on: string | null;
+}): string {
+  return (
+    term.name.match(/^(\d{4})(?!\d)/)?.[1] ?? term.starts_on?.slice(0, 4) ?? ""
+  );
+}
+
 // "2026-11-12" → "11월 12일 (목)". 연도가 올해와 다르면 앞에 붙인다.
 export function formatDate(
   value: string | null | undefined,
@@ -52,15 +62,23 @@ export function seoulLocalToIso(value: string): string | null {
 export function isoToSeoulLocal(iso: string | null | undefined): string {
   if (!iso) return "";
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   }).formatToParts(new Date(iso));
   const get = (type: string) => parts.find((p) => p.type === type)?.value;
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
 // "11월 12일 (목) 18:00"
-export function formatDateTime(iso: string | null | undefined, today: string = todayInSeoul()): string {
+export function formatDateTime(
+  iso: string | null | undefined,
+  today: string = todayInSeoul(),
+): string {
   if (!iso) return "";
   const local = isoToSeoulLocal(iso);
   return `${formatDate(local.slice(0, 10), today)} ${local.slice(11)}`;
