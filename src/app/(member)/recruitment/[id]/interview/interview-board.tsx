@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { INTERVIEW_STAGES, type InterviewStage } from "@/lib/recruitment";
 import { moveInterviewStage } from "../../actions";
+import { type DeptOption, PassPicker } from "./pass-picker";
 
 export type BoardCard = {
   id: string;
   name: string;
   time: string;
   choices: string[];
+  firstChoiceId: string;
   passedDept: string | null;
   stage: InterviewStage;
   noteCount: number;
@@ -20,19 +22,35 @@ export type BoardCard = {
 export function InterviewBoard({
   cards,
   openId,
+  departments,
   canDecide,
   readOnly = false,
 }: {
   cards: BoardCard[];
   openId: string;
+  departments: DeptOption[];
   canDecide: boolean;
   readOnly?: boolean;
 }) {
   const [shown, move] = useOptimistic(
     cards,
-    (list, { id, stage }: { id: string; stage: InterviewStage }) =>
-      list.map((c) => (c.id === id ? { ...c, stage } : c)),
+    (
+      list,
+      { id, stage, dept }: { id: string; stage: InterviewStage; dept?: string },
+    ) =>
+      list.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              stage,
+              passedDept: dept
+                ? (departments.find((d) => d.id === dept)?.name ?? null)
+                : c.passedDept,
+            }
+          : c,
+      ),
   );
+  const [picking, setPicking] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<InterviewStage | null>(null);
@@ -48,13 +66,14 @@ export function InterviewBoard({
     if (id) moveTo(id, stage);
   }
 
-  function moveTo(id: string, stage: InterviewStage) {
+  function moveTo(id: string, stage: InterviewStage, dept?: string) {
     if (!canDrop(stage) || shown.find((c) => c.id === id)?.stage === stage)
       return;
     setError("");
+    setPicking(null);
     startTransition(async () => {
-      move({ id, stage });
-      const result = await moveInterviewStage(id, stage);
+      move({ id, stage, dept });
+      const result = await moveInterviewStage(id, stage, dept);
       if (result.status === "error") setError(result.message);
     });
   }
@@ -155,24 +174,40 @@ export function InterviewBoard({
                             <span className="tabular-nums">{c.noteCount}</span>
                           </span>
                         </Link>
-                        {c.stage === "DONE" && canDecide && (
-                          <div className="grid grid-cols-2 gap-2 px-4 pb-4">
-                            <button
-                              type="button"
-                              onClick={() => moveTo(c.id, "PASSED")}
-                              className="text-action text-action-primary min-h-10 text-sm font-semibold"
-                            >
-                              합격
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => moveTo(c.id, "FAILED")}
-                              className="text-action text-action-secondary min-h-10 text-sm font-semibold"
-                            >
-                              불합격
-                            </button>
-                          </div>
-                        )}
+                        {c.stage === "DONE" &&
+                          canDecide &&
+                          picking === c.id && (
+                            <div className="px-4 pb-4">
+                              <PassPicker
+                                departments={departments}
+                                defaultId={c.firstChoiceId}
+                                onConfirm={(dept) =>
+                                  moveTo(c.id, "PASSED", dept)
+                                }
+                                onCancel={() => setPicking(null)}
+                              />
+                            </div>
+                          )}
+                        {c.stage === "DONE" &&
+                          canDecide &&
+                          picking !== c.id && (
+                            <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+                              <button
+                                type="button"
+                                onClick={() => setPicking(c.id)}
+                                className="text-action text-action-primary min-h-10 text-sm font-semibold"
+                              >
+                                합격
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveTo(c.id, "FAILED")}
+                                className="text-action text-action-secondary min-h-10 text-sm font-semibold"
+                              >
+                                불합격
+                              </button>
+                            </div>
+                          )}
                       </li>
                     ))}
                   </ul>

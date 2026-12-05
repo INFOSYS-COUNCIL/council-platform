@@ -487,12 +487,14 @@ export async function saveInterviewNote(
 export async function moveInterviewStage(
   applicationId: string,
   stage: string,
+  departmentId?: string,
 ): Promise<ActionState> {
   const { error } = await rpc((s) =>
     s.rpc("move_recruitment_interview_stage", {
       p_application_id: applicationId,
       p_stage: stage,
-      p_department_id: null as unknown as string,
+      // 합격 부서를 안 고르면 DB가 1지망으로 정한다
+      p_department_id: (departmentId || null) as unknown as string,
     }),
   );
   return done(error, "옮겼습니다.");
