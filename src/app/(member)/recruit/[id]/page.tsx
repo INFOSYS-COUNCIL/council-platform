@@ -18,6 +18,7 @@ import {
   recruitmentPhase,
 } from "@/lib/recruitment";
 import { FormDraft } from "../form-draft";
+import { ResultCard } from "./result-card";
 import { createClient } from "@/lib/supabase/server";
 import { submitApplication } from "../actions";
 
@@ -63,7 +64,6 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const questions = [...r.recruitment_questions].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
-  const deptName = new Map(depts.map((d) => [d.id, d.name]));
   const choice = (n: number) =>
     app?.recruitment_choices.find((c) => c.priority === n)?.department_id ?? "";
   const answer = (q: string) =>
@@ -90,22 +90,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {phase === "CANCELED" && <Alert>취소된 모집입니다.</Alert>}
 
       {phase === "RESULTS" && submitted && (
-        <Section title="결과">
-          {!result ? (
-            <p className="text-sm">
-              결과가 정해지지 않았습니다. 학생회에 문의해 주세요.
-            </p>
-          ) : result.result === "PASSED" ? (
-            <p className="text-lg font-semibold text-accent">
-              {deptName.get(result.department_id ?? "")} 합격을 축하합니다!
-            </p>
-          ) : (
-            <p className="text-sm">
-              아쉽게도 이번 모집에는 함께하지 못하게 되었습니다. 지원해 주셔서
-              감사합니다.
-            </p>
-          )}
-        </Section>
+        <ResultCard
+          result={result?.result ?? null}
+          department={depts.find((d) => d.id === result?.department_id)}
+          title={r.title}
+          publishedAt={r.results_published_at}
+        />
       )}
 
       {r.description && (
@@ -114,25 +104,29 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      <Section title="모집 국">
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {depts.map((d) => (
-            <li
-              key={d.id}
-              className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
-            >
-              <p className="font-semibold">{d.name}</p>
-              {d.description && (
-                <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
-                  {d.description}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* 결과를 공개한 뒤에는 모집 국 안내가 필요 없다 */}
+      {phase !== "RESULTS" && (
+        <Section title="모집 국">
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {depts.map((d) => (
+              <li
+                key={d.id}
+                className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
+              >
+                <p className="font-semibold">{d.name}</p>
+                {d.description && (
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
+                    {d.description}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
-      {app && (
+      {/* 결과를 보여 줬으면 "지원서를 냈습니다"는 겹치므로 뺀다 */}
+      {app && !(phase === "RESULTS" && submitted) && (
         <p className="text-sm text-muted">
           {submitted
             ? `지원서를 냈습니다 (마지막 수정 ${formatDateTime(app.updated_at)}).`
