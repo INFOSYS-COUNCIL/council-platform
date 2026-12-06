@@ -80,7 +80,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         description={`${formatDateTime(r.starts_at)} ~ ${formatDateTime(r.ends_at)}`}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            <Badge tone={PHASE_TONES[phase]}>
+              {PHASE_LABELS[phase]}
+              {phase === "SCHEDULED" &&
+                ` ${formatDateTime(r.results_published_at)}`}
+            </Badge>
             {phase === "OPEN" && (
               <Badge tone="warning">{deadlineLabel(r.ends_at)}</Badge>
             )}
@@ -134,7 +138,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           {phase !== "OPEN" &&
             submitted &&
             phase !== "RESULTS" &&
-            " 결과는 공개되면 이 화면에서 볼 수 있습니다."}
+            (phase === "SCHEDULED"
+              ? ` 결과는 ${formatDateTime(r.results_published_at)}에 이 화면에서 볼 수 있습니다.`
+              : " 결과는 공개되면 이 화면에서 볼 수 있습니다.")}
         </p>
       )}
 

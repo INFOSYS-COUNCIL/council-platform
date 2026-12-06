@@ -9,18 +9,19 @@ export type RecruitmentRow = {
   results_published_at: string | null;
 };
 
-export type RecruitmentPhase = "DRAFT" | "UPCOMING" | "OPEN" | "CLOSED" | "RESULTS" | "CANCELED";
+// SCHEDULED: 면접을 끝내고 결과 공개 시각을 정했지만 아직 그 시각 전
+export type RecruitmentPhase = "DRAFT" | "UPCOMING" | "OPEN" | "CLOSED" | "SCHEDULED" | "RESULTS" | "CANCELED";
 
 export function recruitmentPhase(r: RecruitmentRow, now: Date = new Date()): RecruitmentPhase {
   if (r.status === "DRAFT" || r.status === "CANCELED") return r.status;
-  if (r.results_published_at) return "RESULTS";
+  if (r.results_published_at) return now < new Date(r.results_published_at) ? "SCHEDULED" : "RESULTS";
   if (now < new Date(r.starts_at)) return "UPCOMING";
   if (now < new Date(r.ends_at)) return "OPEN";
   return "CLOSED";
 }
 
 // 학생 목록 순서: 지금 지원할 수 있는 공고가 맨 위. 접수 중(마감 가까운 순) → 접수 예정(시작 가까운 순) → 마감 → 결과 공개(최근 순)
-const PHASE_ORDER: RecruitmentPhase[] = ["OPEN", "UPCOMING", "CLOSED", "RESULTS", "DRAFT", "CANCELED"];
+const PHASE_ORDER: RecruitmentPhase[] = ["OPEN", "UPCOMING", "CLOSED", "SCHEDULED", "RESULTS", "DRAFT", "CANCELED"];
 export function sortRecruitments<T extends RecruitmentRow>(list: T[], now: Date = new Date()): T[] {
   const key = (r: T) => {
     const phase = recruitmentPhase(r, now);
@@ -48,6 +49,7 @@ export const PHASE_LABELS: Record<RecruitmentPhase, string> = {
   UPCOMING: "접수 예정",
   OPEN: "접수 중",
   CLOSED: "마감",
+  SCHEDULED: "결과 공개 예정",
   RESULTS: "결과 공개",
   CANCELED: "취소",
 };
@@ -57,6 +59,7 @@ export const PHASE_TONES: Record<RecruitmentPhase, BadgeTone> = {
   UPCOMING: "info",
   OPEN: "success",
   CLOSED: "warning",
+  SCHEDULED: "info",
   RESULTS: "info",
   CANCELED: "danger",
 };
