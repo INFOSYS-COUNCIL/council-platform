@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireRecruitmentAccess } from "./access";
 import { readAnswers } from "@/lib/recruitment-answers";
-import { seoulLocalToIso } from "@/lib/dates";
+import { formatDateTime, seoulLocalToIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import {
   actionFailure,
@@ -263,12 +263,21 @@ export async function publishResults(
   _previous: ActionState,
   data: FormData,
 ): Promise<ActionState> {
+  // 비우면 바로 공개한다
+  const at = text(data, "publishAt");
+  const publishAt = at ? seoulLocalToIso(at) : null;
+  if (at && !publishAt) return actionFailure("공개 시각을 다시 골라 주세요.");
   const { error } = await rpc((s) =>
-    s.rpc("publish_recruitment_results", { p_id: text(data, "id") }),
+    s.rpc("publish_recruitment_results", {
+      p_id: text(data, "id"),
+      ...(publishAt ? { p_at: publishAt } : {}),
+    }),
   );
   return done(
     error,
-    "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.",
+    publishAt && new Date(publishAt) > new Date()
+      ? `결과 공개 시각을 ${formatDateTime(publishAt)}(으)로 정했습니다.`
+      : "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.",
   );
 }
 

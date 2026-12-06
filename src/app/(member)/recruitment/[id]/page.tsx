@@ -145,7 +145,11 @@ async function Content({
         description={`${r.term?.name} · ${formatDateTime(r.starts_at)} ~ ${formatDateTime(r.ends_at)}`}
         actions={
           <>
-            <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            <Badge tone={PHASE_TONES[phase]}>
+              {PHASE_LABELS[phase]}
+              {phase === "SCHEDULED" &&
+                ` ${formatDateTime(r.results_published_at)}`}
+            </Badge>
             {isExecutive && (
               <SecondaryLinkButton
                 href={`/recruitment/${r.id}/questions`}
@@ -164,12 +168,17 @@ async function Content({
             )}
             {phase !== "DRAFT" && (
               <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">
-                {phase === "RESULTS" ? "면접 기록" : "면접 관리"}
+                {phase === "RESULTS" || phase === "SCHEDULED"
+                  ? "면접 기록"
+                  : "면접 관리"}
               </LinkButton>
             )}
-            {editable && phase === "CLOSED" && (
+            {editable && (phase === "CLOSED" || phase === "SCHEDULED") && (
               <FinishInterviewButton
                 id={r.id}
+                scheduledAt={
+                  phase === "SCHEDULED" ? r.results_published_at : null
+                }
                 undecided={
                   (apps ?? []).filter(
                     (a) =>
