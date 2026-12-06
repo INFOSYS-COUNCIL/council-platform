@@ -13,7 +13,12 @@ describe("recruitmentPhase", () => {
     expect(recruitmentPhase(base, new Date("2026-11-30T00:00:00+09:00"))).toBe("UPCOMING");
     expect(recruitmentPhase(base, new Date("2026-12-05T00:00:00+09:00"))).toBe("OPEN");
     expect(recruitmentPhase(base, new Date("2026-12-10T00:00:00+09:00"))).toBe("CLOSED");
-    expect(recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z" })).toBe("RESULTS");
+    expect(
+      recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z" }, new Date("2026-12-11T00:00:00Z")),
+    ).toBe("RESULTS");
+    expect(
+      recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z" }, new Date("2026-12-10T00:00:00Z")),
+    ).toBe("SCHEDULED");
     expect(recruitmentPhase({ ...base, status: "DRAFT" })).toBe("DRAFT");
     expect(recruitmentPhase({ ...base, status: "CANCELED" })).toBe("CANCELED");
   });

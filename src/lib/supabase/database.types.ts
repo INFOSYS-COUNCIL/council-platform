@@ -2163,7 +2163,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "publish_recruitment_results":
-{ Args: { "p_id": string }; Returns: undefined
+{ Args: { "p_at"?: string,"p_id": string }; Returns: undefined
                            },
 "reactivate_membership":
 { Args: { "p_account_id": string }; Returns: {
@@ -2231,6 +2231,9 @@ isOneToOne: false
                            },
 "remove_task_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
+                           },
+"reopen_recruitment":
+{ Args: { "p_ends_at": string,"p_id": string }; Returns: undefined
                            },
 "reorder_dashboard_links":
 { Args: { "p_ids": (string)[] }; Returns: undefined

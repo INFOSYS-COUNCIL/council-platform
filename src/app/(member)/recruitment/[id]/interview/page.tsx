@@ -116,7 +116,8 @@ async function Content({
 
   const phase = recruitmentPhase(r);
   // 결과를 발표하면 면접 기록은 읽기만 한다(DB도 막는다)
-  const readOnly = phase === "RESULTS";
+  // 면접을 끝내면(결과 공개 예정 포함) 기록은 읽기만 한다
+  const readOnly = phase === "RESULTS" || phase === "SCHEDULED";
   const editable = isExecutive && phase !== "CANCELED" && !readOnly;
   const canDecide = editable && r.status === "PUBLISHED";
   const depts = [...r.recruitment_departments].sort(
@@ -232,10 +233,17 @@ async function Content({
         description={r.title}
         actions={
           <>
-            <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
-            {editable && phase === "CLOSED" && (
+            <Badge tone={PHASE_TONES[phase]}>
+              {PHASE_LABELS[phase]}
+              {phase === "SCHEDULED" &&
+                ` ${formatDateTime(r.results_published_at)}`}
+            </Badge>
+            {isExecutive && (phase === "CLOSED" || phase === "SCHEDULED") && (
               <FinishInterviewButton
                 id={r.id}
+                scheduledAt={
+                  phase === "SCHEDULED" ? r.results_published_at : null
+                }
                 undecided={
                   (apps ?? []).filter((a) => !a.recruitment_results[0]).length
                 }

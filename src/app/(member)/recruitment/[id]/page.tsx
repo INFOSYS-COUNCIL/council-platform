@@ -22,7 +22,7 @@ import { requireRecruitmentAccess } from "../access";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
-import { addApplication, setStatus } from "../actions";
+import { addApplication, reopenRecruitment, setStatus } from "../actions";
 import { RegisterPassedForm } from "./register-passed-form";
 
 export const metadata: Metadata = { title: "지원서" };
@@ -106,7 +106,7 @@ async function Content({
   ): ManageItem => ({
     key: action,
     label,
-    danger: action === "cancel",
+    danger: action === "cancel" || action === "unpublish_results",
     content: (
       <ActionForm
         action={setStatus}
@@ -121,6 +121,10 @@ async function Content({
           {action === "close" && "마감 시각을 지금으로 당겨 접수를 끝냅니다."}
           {action === "cancel" &&
             "모집을 취소합니다. 지원서는 남지만 더 고칠 수 없고, 되돌릴 수 없습니다."}
+          {action === "unpublish" &&
+            "게시를 거두고 작성 중으로 되돌립니다. 학생에게 공고가 보이지 않습니다. 지원서가 있으면 되돌릴 수 없습니다."}
+          {action === "unpublish_results" &&
+            "결과 공개를 거두고 면접 중으로 되돌립니다. 지원자에게서 결과가 다시 숨겨지고, 결과와 면접 기록을 다시 고칠 수 있습니다. 이미 학생회에 등록한 합격자는 그대로 남습니다."}
         </p>
       </ActionForm>
     ),
@@ -129,6 +133,45 @@ async function Content({
     ? [
         ...(phase === "DRAFT" ? [statusForm("publish", "게시")] : []),
         ...(phase === "OPEN" ? [statusForm("close", "지금 마감")] : []),
+        // 한 단계씩 되돌리기
+        ...(phase === "UPCOMING" || phase === "OPEN"
+          ? [statusForm("unpublish", "작성 중으로 되돌리기")]
+          : []),
+        ...(phase === "CLOSED"
+          ? [
+              {
+                key: "reopen",
+                label: "접수 다시 열기",
+                content: (
+                  <ActionForm
+                    action={reopenRecruitment}
+                    submitLabel="접수 다시 열기"
+                  >
+                    <input type="hidden" name="id" value={r.id} />
+                    <p className="text-sm">
+                      마감을 거두고 새 마감 시각까지 다시 지원을 받습니다.
+                    </p>
+                    <TextField
+                      id={`reopen-ends-${r.id}`}
+                      label="새 마감 시각"
+                      name="endsAt"
+                      type="datetime-local"
+                      required
+                    />
+                  </ActionForm>
+                ),
+              },
+            ]
+          : []),
+        ...(phase === "RESULTS" || phase === "SCHEDULED"
+          ? [
+              statusForm(
+                "unpublish_results",
+                "결과 공개 되돌리기",
+                "결과 공개를 되돌릴까요? 지원자에게서 결과가 다시 숨겨집니다.",
+              ),
+            ]
+          : []),
         statusForm(
           "cancel",
           "모집 취소",
@@ -145,7 +188,11 @@ async function Content({
         description={`${r.term?.name} · ${formatDateTime(r.starts_at)} ~ ${formatDateTime(r.ends_at)}`}
         actions={
           <>
-            <Badge tone={PHASE_TONES[phase]}>{PHASE_LABELS[phase]}</Badge>
+            <Badge tone={PHASE_TONES[phase]}>
+              {PHASE_LABELS[phase]}
+              {phase === "SCHEDULED" &&
+                ` ${formatDateTime(r.results_published_at)}`}
+            </Badge>
             {isExecutive && (
               <SecondaryLinkButton
                 href={`/recruitment/${r.id}/questions`}
@@ -164,12 +211,17 @@ async function Content({
             )}
             {phase !== "DRAFT" && (
               <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">
-                {phase === "RESULTS" ? "면접 기록" : "면접 관리"}
+                {phase === "RESULTS" || phase === "SCHEDULED"
+                  ? "면접 기록"
+                  : "면접 관리"}
               </LinkButton>
             )}
-            {editable && phase === "CLOSED" && (
+            {editable && (phase === "CLOSED" || phase === "SCHEDULED") && (
               <FinishInterviewButton
                 id={r.id}
+                scheduledAt={
+                  phase === "SCHEDULED" ? r.results_published_at : null
+                }
                 undecided={
                   (apps ?? []).filter(
                     (a) =>

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { requireRecruitmentAccess } from "./access";
 import { readAnswers } from "@/lib/recruitment-answers";
-import { seoulLocalToIso } from "@/lib/dates";
+import { formatDateTime, seoulLocalToIso } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import {
   actionFailure,
@@ -230,7 +230,21 @@ const STATUS_MESSAGES: Record<string, string> = {
   publish: "공고를 게시했습니다. 접수 기간이 되면 학생들이 지원할 수 있습니다.",
   close: "접수를 마감했습니다.",
   cancel: "모집을 취소했습니다.",
+  unpublish: "작성 중으로 되돌렸습니다.",
+  unpublish_results: "결과 공개를 되돌렸습니다. 면접 중으로 돌아갔습니다.",
 };
+
+export async function reopenRecruitment(
+  _previous: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const endsAt = seoulLocalToIso(text(data, "endsAt"));
+  if (!endsAt) return actionFailure("새 마감 시각을 골라 주세요.");
+  const { error } = await rpc((s) =>
+    s.rpc("reopen_recruitment", { p_id: text(data, "id"), p_ends_at: endsAt }),
+  );
+  return done(error, "접수를 다시 열었습니다.");
+}
 
 export async function setStatus(
   _previous: ActionState,
@@ -263,12 +277,21 @@ export async function publishResults(
   _previous: ActionState,
   data: FormData,
 ): Promise<ActionState> {
+  // 비우면 바로 공개한다
+  const at = text(data, "publishAt");
+  const publishAt = at ? seoulLocalToIso(at) : null;
+  if (at && !publishAt) return actionFailure("공개 시각을 다시 골라 주세요.");
   const { error } = await rpc((s) =>
-    s.rpc("publish_recruitment_results", { p_id: text(data, "id") }),
+    s.rpc("publish_recruitment_results", {
+      p_id: text(data, "id"),
+      ...(publishAt ? { p_at: publishAt } : {}),
+    }),
   );
   return done(
     error,
-    "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.",
+    publishAt && new Date(publishAt) > new Date()
+      ? `결과 공개 시각을 ${formatDateTime(publishAt)}(으)로 정했습니다.`
+      : "결과를 공개했습니다. 지원자가 모집 화면에서 자기 결과를 봅니다.",
   );
 }
 
