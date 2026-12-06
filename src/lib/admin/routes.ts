@@ -11,6 +11,13 @@ export const ADMIN_ROUTES = {
     group: "학생회 관리",
     roles: ["EXECUTIVE", "DIRECTOR"],
   },
+  // 학생회 여부와 상관없이 로그인한 모든 계정. 전화번호 등이 있어 회장단만
+  accounts: {
+    href: "/admin/accounts",
+    label: "전체 계정",
+    group: "학생회 관리",
+    roles: ["EXECUTIVE"],
+  },
   approvedAccounts: {
     href: "/admin/approved-accounts",
     label: "학생회 등록",

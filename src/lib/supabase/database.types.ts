@@ -2135,6 +2135,9 @@ isOneToOne: false
 "import_recruitment_questions":
 { Args: { "p_recruitment_id": string,"p_source_id": string }; Returns: number
                            },
+"list_site_accounts":
+{ Args: { "p_filter"?: string,"p_page"?: number,"p_query"?: string }; Returns: Json
+                           },
 "list_term_members":
 { Args: { "p_term_id": string }; Returns: {
               "department": string,"email": string,"is_active": boolean,"name": string,"position": string,"role": Database["public"]['Enums']["member_role"],"student_no": string

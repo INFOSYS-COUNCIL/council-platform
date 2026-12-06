@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { ADMIN_ROLES, adminRoutesFor } from "./routes";
 
 describe("adminRoutesFor", () => {
-  it("회장단은 관리 화면 8개를 모두 본다", () => {
+  it("회장단은 관리 화면 9개를 모두 본다", () => {
     expect(adminRoutesFor("EXECUTIVE").map((r) => r.href)).toEqual([
       "/admin/members",
+      "/admin/accounts",
       "/admin/approved-accounts",
       "/admin/term",
       "/admin/settings",
