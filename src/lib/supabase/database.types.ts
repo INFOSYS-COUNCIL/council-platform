@@ -2232,6 +2232,9 @@ isOneToOne: false
 "remove_task_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
                            },
+"reopen_recruitment":
+{ Args: { "p_ends_at": string,"p_id": string }; Returns: undefined
+                           },
 "reorder_dashboard_links":
 { Args: { "p_ids": (string)[] }; Returns: undefined
                            },
