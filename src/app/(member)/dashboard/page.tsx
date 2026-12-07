@@ -71,11 +71,12 @@ const OPEN_SUGGESTION_STATUSES = ["RECEIVED", "IN_REVIEW"] as const;
 
 const NOTIFICATION_TEXT = {
   TASK_CREATED: "새 업무",
+  FINANCE_REVIEW: "재무 문서 1차 검토 요청",
   SUGGESTION_SUBMITTED: "새 건의가 접수됐습니다",
   SUGGESTION_ASSIGNED: "건의가 배정됐습니다",
 } as const;
 
-// 알림은 회장단·국장에게만 온다(새 업무·새 건의·건의 배정). 제목은 RLS로 볼 수 있을 때만 붙인다.
+// 알림은 수신자에게만 표시한다. 제목은 RLS로 볼 수 있을 때만 붙인다.
 
 async function DashboardContent({
   searchParams,
@@ -170,21 +171,10 @@ async function DashboardContent({
           return suggestionScope ? q.or(suggestionScope) : q;
         })(),
     summaryTasks().lt("due_date", today),
-    isMember
-      ? null
-      : supabase
-          .from("notifications")
-          .select(
-            "id, kind, created_at, read_at, task:tasks(id, title), suggestion:suggestions(id, title)",
-          )
-          .order("created_at", { ascending: false })
-          .limit(20),
-    isMember
-      ? null
-      : supabase
-          .from("notifications")
-          .select("id", { count: "exact", head: true })
-          .is("read_at", null),
+    supabase.from("notifications")
+      .select("id, kind, created_at, read_at, task:tasks(id, title), suggestion:suggestions(id, title)")
+      .order("created_at", { ascending: false }).limit(20),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
     summaryTasks().eq("due_date", today),
     summaryTasks().eq("status", "REVIEW"),
   ]);
@@ -239,13 +229,11 @@ async function DashboardContent({
           title="대시보드"
           description="오늘 처리할 업무와 예정된 일정을 확인하세요."
           actions={
-            !isMember && (
               <NotificationBell
                 key={`${unread?.count}:${notificationItems.map((n) => n.id).join()}`}
                 items={notificationItems}
                 unreadCount={unread?.count ?? 0}
               />
-            )
           }
         />
       </div>

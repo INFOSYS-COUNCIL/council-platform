@@ -140,14 +140,14 @@ async function FinanceContent({
     supabase
       .from("finance_forms")
       .select(
-        "id, name, sensitive, versions:finance_form_versions(version, file_path, file_name)",
+        "id, name, description, sensitive, versions:finance_form_versions(version, file_path, file_name)",
       )
       .eq("term_id", membership.termId)
       .order("created_at"),
     supabase
       .from("finance_docs")
       .select(
-        "id, title, semester, base_date, sensitive, is_reference, event_category, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id), form:finance_forms(name)",
+        "id, title, semester, base_date, sensitive, is_reference, event_category, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id)",
       )
       .eq("term_id", membership.termId)
       .order("base_date", { ascending: false })
@@ -197,7 +197,7 @@ async function FinanceContent({
             id: f.id,
             name: f.name,
             sensitive: f.sensitive,
-            version: latest.version,
+            description: f.description,
             path: latest.file_path,
             fileName: latest.file_name,
           }
@@ -218,7 +218,6 @@ async function FinanceContent({
         status,
         owner,
         author: d.first_assignee?.display_name ?? null,
-        form: [d.form].flat()[0]?.name ?? "—",
       };
     })
     .filter(
@@ -267,30 +266,13 @@ async function FinanceContent({
                   <FormPreviewButton
                     form={f}
                     canAssign={canManage}
-                    members={memberOptions}
+                    canDelete={finance.role === "DIRECTOR"}
+                    members={f.sensitive ? memberSelectOptions(finance.members.filter((m) => m.role === "DIRECTOR")) : memberOptions}
                     defaultSemester={semesterOf(today)}
                     today={today}
                   />
                 </div>
-                {canManage && (
-                  <ManageMenu
-                    title="양식 관리"
-                    subtitle={f.name}
-                    items={[
-                      {
-                        key: "version",
-                        label: "새 버전 업로드",
-                        content: (
-                          <RegisterFormButton
-                            termId={membership.termId}
-                            formId={f.id}
-                            label="새 버전 파일 고르기"
-                          />
-                        ),
-                      },
-                    ]}
-                  />
-                )}
+
               </li>
             ))}
           </ul>
@@ -310,11 +292,11 @@ async function FinanceContent({
         }
       >
         <ReferenceList
-          documents={references.map(({ id, title, sensitive, base_date }) => ({
+          documents={references.map(({ id, title, sensitive, semester }) => ({
             id,
             title,
             sensitive,
-            base_date,
+            semester,
           }))}
         />
       </Section>
@@ -419,9 +401,7 @@ async function FinanceContent({
                           </StatusMenu>
                         );
                       })()}
-                      <span>{d.form}</span>
                       {d.event_category && <span>{d.event_category}</span>}
-                      {d.author && <span>작성 {d.author}</span>}
                       {d.task &&
                         (d.owner ? (
                           <span>담당 {d.owner}</span>
@@ -429,7 +409,7 @@ async function FinanceContent({
                           <span className="font-bold text-danger">미배정</span>
                         ))}
                       <span className="tabular-nums">
-                        {d.semester} · 기준일 {d.base_date}
+                        {d.base_date}
                       </span>
                     </span>
                   </Link>
@@ -450,7 +430,7 @@ async function FinanceContent({
                               <SelectField
                                 label="담당자"
                                 name="assignee_id"
-                                options={memberOptions}
+                                options={d.sensitive ? memberSelectOptions(finance.members.filter((m) => m.role === "DIRECTOR")) : memberOptions}
                                 placeholder="미배정"
                                 defaultValue={d.task.assignee_id ?? ""}
                               />
@@ -467,7 +447,7 @@ async function FinanceContent({
         )}
         <p className="text-xs text-muted">
           일반 문서는 재무국 구성원과 회장단이 볼 수 있습니다. 민감 문서는
-          재무국장·회장단·생성자·담당자가 볼 수 있습니다.
+          재무국장과 회장단만 볼 수 있습니다.
         </p>
       </Section>
     </div>
