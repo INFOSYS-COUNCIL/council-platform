@@ -35,7 +35,7 @@ import {
 } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import type { TaskStatus } from "@/lib/tasks/labels";
-import { assignFinanceDoc, removeFinanceItem, setFinanceDepartment } from "./actions";
+import { assignFinanceDoc, setFinanceDepartment } from "./actions";
 import { ReferenceList, WorkFilters } from "./finance-list-controls";
 
 export const metadata: Metadata = {
@@ -266,21 +266,13 @@ async function FinanceContent({
                   <FormPreviewButton
                     form={f}
                     canAssign={canManage}
-                    members={memberOptions}
+                    canDelete={finance.role === "DIRECTOR"}
+                    members={f.sensitive ? memberSelectOptions(finance.members.filter((m) => m.role === "DIRECTOR")) : memberOptions}
                     defaultSemester={semesterOf(today)}
                     today={today}
                   />
                 </div>
-                {finance.role === "DIRECTOR" && (
-                  <ManageMenu title="양식 관리" subtitle={f.name} items={[{
-                    key: "delete", label: "양식 삭제", danger: true, content: (
-                      <ActionForm action={removeFinanceItem} submitLabel="양식 삭제" confirmMessage="이 양식과 원본 파일을 삭제할까요?">
-                        <input type="hidden" name="id" value={f.id} />
-                        <input type="hidden" name="kind" value="form" />
-                      </ActionForm>
-                    ),
-                  }]} />
-                )}
+
               </li>
             ))}
           </ul>
@@ -438,7 +430,7 @@ async function FinanceContent({
                               <SelectField
                                 label="담당자"
                                 name="assignee_id"
-                                options={memberOptions}
+                                options={d.sensitive ? memberSelectOptions(finance.members.filter((m) => m.role === "DIRECTOR")) : memberOptions}
                                 placeholder="미배정"
                                 defaultValue={d.task.assignee_id ?? ""}
                               />
@@ -455,7 +447,7 @@ async function FinanceContent({
         )}
         <p className="text-xs text-muted">
           일반 문서는 재무국 구성원과 회장단이 볼 수 있습니다. 민감 문서는
-          재무국장·회장단·생성자·담당자가 볼 수 있습니다.
+          재무국장과 회장단만 볼 수 있습니다.
         </p>
       </Section>
     </div>

@@ -53,7 +53,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
     supabase
       .from("finance_docs")
       .select(
-        "id, title, semester, base_date, sensitive, is_reference, event_category, created_by, reviewer_id, reviewed_version, review_result, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id, manager_id), form:finance_forms(name), formVersion:finance_form_versions(version, file_path, file_name), versions:finance_doc_versions(id, version, file_path, file_name, note, review_protected, created_at, uploaded_by, uploader:profiles(display_name, email))",
+        "id, title, semester, base_date, sensitive, is_reference, event_category, reviewer_id, reviewed_version, review_result, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id, manager_id), form:finance_forms(name), formVersion:finance_form_versions(version, file_path, file_name), versions:finance_doc_versions(id, version, file_path, file_name, note, review_protected, created_at, uploaded_by, uploader:profiles(display_name, email))",
       )
       .eq("id", docId)
       .maybeSingle(),
@@ -127,7 +127,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
                         <SelectField
                           label="담당자"
                           name="assignee_id"
-                          options={memberSelectOptions(finance.members)}
+                          options={memberSelectOptions(finance.members.filter((m) => !doc.sensitive || m.role === "DIRECTOR"))}
                           placeholder="미배정"
                           defaultValue={task.assignee_id ?? ""}
                         />
@@ -205,13 +205,13 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         </Alert>
       )}
 
-      {isDirector && task && status !== "DONE" && (
+      {isDirector && !doc.sensitive && task && status !== "DONE" && (
         <Section title="추가 검토자">
           <ActionForm action={setFinanceReviewer} submitLabel="검토자 저장">
             <input type="hidden" name="doc_id" value={doc.id} />
             <SelectField label="1차 검토자" name="reviewer_id"
               options={memberSelectOptions(finance.members.filter((m) =>
-                m.role === "MEMBER" && m.userId !== task.assignee_id && (!doc.sensitive || m.userId === doc.created_by)
+                m.role === "MEMBER" && m.userId !== task.assignee_id
               ))}
               defaultValue={doc.reviewer_id ?? ""} placeholder="지정 안 함" />
           </ActionForm>
@@ -219,13 +219,18 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
       )}
       {status === "REVIEW" && doc.reviewer_id === me && latest && (
         <Section title="1차 검토">
-          <ActionForm action={recordFinanceReview} submitLabel="검토 결과 저장">
-            <input type="hidden" name="doc_id" value={doc.id} />
-            <input type="hidden" name="version" value={latest.version} />
-            <SelectField label="검토 결과" name="result" required options={[
-              { value: "OK", label: "1차 검토 완료" }, { value: "CHANGES", label: "수정 요청" },
-            ]} placeholder="결과 선택" />
-          </ActionForm>
+          <div className="flex flex-wrap gap-2">
+            <ActionForm action={recordFinanceReview} submitLabel="수정 요청" variant="secondary">
+              <input type="hidden" name="doc_id" value={doc.id} />
+              <input type="hidden" name="version" value={latest.version} />
+              <input type="hidden" name="result" value="CHANGES" />
+            </ActionForm>
+            <ActionForm action={recordFinanceReview} submitLabel="1차 검토 완료">
+              <input type="hidden" name="doc_id" value={doc.id} />
+              <input type="hidden" name="version" value={latest.version} />
+              <input type="hidden" name="result" value="OK" />
+            </ActionForm>
+          </div>
         </Section>
       )}
       <InfoList>
@@ -239,7 +244,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         )}
         <Info label="열람 범위">
           {doc.sensitive
-            ? "회장단·재무국장·만든 사람·담당자"
+            ? "회장단·재무국장"
             : "회장단·재무국 구성원"}
         </Info>
       </InfoList>

@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FINANCE_EVENTS } from "@/lib/finance/labels";
+import { ActionForm } from "@/components/ui/action-form";
 import { XlsxPreview } from "@/components/finance/xlsx-preview";
 import { downloadFinanceFile, uploadFinanceFile } from "@/lib/finance/files";
 import {
   addFinanceDocVersion,
   createFinanceDoc,
   importFinanceDoc,
+  removeFinanceItem,
   saveFinanceForm,
 } from "@/app/(member)/finance/actions";
 
@@ -86,6 +88,7 @@ const ErrorText = ({ error }: { error: string | null }) =>
 export function FormPreviewButton({
   form,
   canAssign,
+  canDelete,
   members,
   defaultSemester,
   today,
@@ -99,6 +102,7 @@ export function FormPreviewButton({
     fileName: string;
   };
   canAssign: boolean;
+  canDelete: boolean;
   members: { value: string; label: string }[];
   defaultSemester: string;
   today: string;
@@ -240,6 +244,13 @@ export function FormPreviewButton({
               </button>
             </div>
           </form>
+          {canDelete && (
+            <ActionForm action={removeFinanceItem} submitLabel="양식 삭제" variant="secondary"
+              confirmMessage="이 양식과 원본 파일을 삭제할까요?">
+              <input type="hidden" name="id" value={form.id} />
+              <input type="hidden" name="kind" value="form" />
+            </ActionForm>
+          )}
         </Modal>
       )}
     </>
@@ -336,7 +347,7 @@ export function RegisterFormButton({
               <span>
                 민감 양식(개인정보 포함)
                 <span className="block text-xs text-muted">
-                  이 양식으로 만든 문서는 회장단·재무국장·만든 사람·담당자만
+                  이 양식으로 만든 문서는 회장단과 재무국장만
                   봅니다. 예: 학생회비 납부자 명단
                 </span>
               </span>
@@ -453,7 +464,7 @@ export function ImportDocButton({
                 type="checkbox"
                 className="size-4 accent-coral-700"
               />{" "}
-              민감 자료(국장·담당자만)
+              민감 자료(재무국장·회장단만)
             </label>
             <ErrorText error={error} />
             {registered && <p role="status" className="text-sm">참고 자료를 등록했습니다. 계속 등록할 수 있습니다.</p>}

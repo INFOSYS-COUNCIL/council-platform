@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(33);
+select plan(40);
 
 insert into public.departments (term_id, name) values
   ('00000000-0000-0000-0000-000000000001', '재무시험국'),
@@ -94,9 +94,25 @@ select lives_ok(
   $$ select public.assign_finance_doc((select id from ids where name = 'docA'), 'a6100000-0000-0000-0000-000000000001') $$,
   '재무국장은 / 국원을 / 담당자로 지정한다'
 );
--- 민감 양식 문서: 국장이 만들고 A에게 배정
-insert into ids select 'docS', public.create_finance_doc((select id from ids where name = 'secret'), '2학기 납부자 명단', '2026-2', null,
-  'a6100000-0000-0000-0000-000000000001', null);
+-- 민감 업무는 국원이 새로 배정받을 수 없다. 기존 배정 데이터도 읽을 수 없어야 한다.
+insert into ids select 'docS', public.create_finance_doc((select id from ids where name = 'secret'), '2학기 납부자 명단', '2026-2', null, null, null);
+select throws_ok(
+  $$ select public.assign_finance_doc((select id from ids where name = 'docS'), 'a6100000-0000-0000-0000-000000000001') $$,
+  '22023', null, '민감 업무의 국원 배정을 막는다'
+);
+insert into ids select 'refS', public.import_finance_doc(
+  '00000000-0000-0000-0000-000000000001', '민감 참고 자료', '2026-2', null, true,
+  '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx', '참고.xlsx');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'refS')), 1,
+  '재무국장은 민감 참고 자료를 볼 수 있다');
+insert into ids select 'taskS', task_id from public.finance_docs where id = (select id from ids where name = 'docS');
+reset role;
+update public.tasks set assignee_id = 'a6100000-0000-0000-0000-000000000001' where id = (select id from ids where name='taskS');
+update public.finance_docs set created_by = 'a6100000-0000-0000-0000-000000000001' where id = (select id from ids where name='refS');
+insert into storage.objects (bucket_id,name,owner_id) values (
+  'finance-files', '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx',
+  'a6100000-0000-0000-0000-000000000001');
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(
@@ -113,8 +129,21 @@ select results_eq(
 );
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'docS')), 1,
-  '민감 문서도 / 담당자는 / 본다');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'docS')), 0,
+  '기존에 배정된 국원도 민감 문서는 볼 수 없다');
+select is((select count(*)::int from public.tasks where id = (select id from ids where name = 'taskS')), 0,
+  '일반 업무 경로에서도 연결된 민감 업무를 볼 수 없다');
+select is((select count(*)::int from public.finance_forms where id = (select id from ids where name = 'secret')), 0,
+  '국원은 민감 양식도 볼 수 없다');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'refS')), 0,
+  '기존 등록자도 국원이면 민감 참고 자료를 볼 수 없다');
+select is((select count(*)::int from storage.objects where bucket_id = 'finance-files'
+  and name = '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx'), 0,
+  '파일 업로더였던 국원도 민감 파일에 직접 접근할 수 없다');
+select throws_ok(
+  $$ select public.create_finance_doc((select id from ids where name = 'secret'), '민감 업무', '2026-2', null, null, null) $$,
+  '42501', null, '국원은 민감 양식 ID를 알아도 업무를 만들 수 없다'
+);
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000003","role":"authenticated"}';
 select is((select count(*)::int from public.finance_docs), 0, '다른 국 사람은 / 재무 문서를 / 보지 못한다');
