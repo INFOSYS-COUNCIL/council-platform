@@ -177,15 +177,10 @@ export default function Home() {
       >
         본문 바로가기
       </a>
-      <StudentNav
-        loggedIn={false}
-        overlay
-        end={
-          <Suspense fallback={null}>
-            <AccountButton />
-          </Suspense>
-        }
-      />
+      {/* 로그인 여부를 알기 전에는 폰 탭에 갤러리를 둔다(로그인 상태와 같은 모양) */}
+      <Suspense fallback={<StudentNav loggedIn overlay end={<span />} />}>
+        <HomeNav />
+      </Suspense>
       <SectionPager className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
         <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
           <div
@@ -367,6 +362,20 @@ async function PublicOrg() {
     <p className="text-center text-sm text-muted">
       조직도를 불러오지 못했습니다.
     </p>
+  );
+}
+async function HomeNav() {
+  const userId = await getCurrentUserId();
+  return (
+    <StudentNav
+      loggedIn={!!userId}
+      overlay
+      end={
+        <Suspense fallback={null}>
+          <AccountButton />
+        </Suspense>
+      }
+    />
   );
 }
 // 위쪽 메뉴 맨 오른쪽: 학생회 구성원에게는 학생회 페이지, 그 밖에는 내 계정·로그인
