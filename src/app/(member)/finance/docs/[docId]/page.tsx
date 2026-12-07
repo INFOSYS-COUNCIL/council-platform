@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
   DownloadButton,
   UploadVersionForm,
 } from "@/components/finance/finance-dialogs";
+import { SaveToGaonDrive } from "./drive-save";
 import { XlsxPreview } from "@/components/finance/xlsx-preview";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
@@ -14,7 +14,7 @@ import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { SelectField } from "@/components/ui/form-field";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { memberSelectOptions } from "@/lib/org/options";
-import { assignFinanceDoc, deleteFinanceVersion } from "../../actions";
+import { assignFinanceDoc, deleteFinanceVersion, recordFinanceReview, removeFinanceItem, setFinanceReviewer } from "../../actions";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, todayInSeoul } from "@/lib/dates";
@@ -53,7 +53,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
     supabase
       .from("finance_docs")
       .select(
-        "id, title, semester, base_date, sensitive, is_reference, event_category, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id, manager_id), form:finance_forms(name), formVersion:finance_form_versions(version, file_path, file_name), versions:finance_doc_versions(id, version, file_path, file_name, note, created_at, uploaded_by, uploader:profiles(display_name, email))",
+        "id, title, semester, base_date, sensitive, is_reference, event_category, created_by, reviewer_id, reviewed_version, review_result, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id, manager_id), form:finance_forms(name), formVersion:finance_form_versions(version, file_path, file_name), versions:finance_doc_versions(id, version, file_path, file_name, note, review_protected, created_at, uploaded_by, uploader:profiles(display_name, email))",
       )
       .eq("id", docId)
       .maybeSingle(),
@@ -97,6 +97,9 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
       ? await supabase.rpc("deletable_finance_versions", { p_doc_id: doc.id })
       : { data: [], error: null };
   const removableIds = new Set<string>(removable ?? []);
+  const isDirector = finance.role === "DIRECTOR";
+  const reviewerName = finance.members.find((m) => m.userId === doc.reviewer_id)?.name;
+  const reviewed = doc.reviewed_version === latest?.version && doc.reviewer_id !== task?.assignee_id ? doc.review_result : null;
   const hidden = task && <input type="hidden" name="task_id" value={task.id} />;
 
   return (
@@ -104,7 +107,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
       <PageHeader
         icon="wallet"
         title={doc.title}
-        description={`${[doc.form].flat()[0]?.name ?? (doc.is_reference ? "참고 자료" : "업무 파일")}${formVersion ? ` v${formVersion.version}` : ""} · ${doc.semester} · 기준일 ${doc.base_date}`}
+        description={doc.is_reference ? `참고 자료 · ${doc.semester}학기` : `업무 파일 · ${doc.base_date}`}
         actions={
           <span className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-bold dark:bg-zinc-800">
@@ -178,10 +181,12 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
             하도록 돌려보내 주세요.
           </p>
           <div className="flex flex-wrap gap-2">
+            {(!doc.reviewer_id || reviewed === "OK") ? (
             <ActionForm action={changeTaskStatus} submitLabel="승인 (완료)">
               {hidden}
               <input type="hidden" name="status" value="DONE" />
             </ActionForm>
+            ) : <p className="text-sm">최신 파일의 1차 검토가 완료되면 승인할 수 있습니다.</p>}
             <ActionForm
               action={changeTaskStatus}
               submitLabel="다시 하기"
@@ -200,32 +205,38 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         </Alert>
       )}
 
+      {isDirector && task && status !== "DONE" && (
+        <Section title="추가 검토자">
+          <ActionForm action={setFinanceReviewer} submitLabel="검토자 저장">
+            <input type="hidden" name="doc_id" value={doc.id} />
+            <SelectField label="1차 검토자" name="reviewer_id"
+              options={memberSelectOptions(finance.members.filter((m) =>
+                m.role === "MEMBER" && m.userId !== task.assignee_id && (!doc.sensitive || m.userId === doc.created_by)
+              ))}
+              defaultValue={doc.reviewer_id ?? ""} placeholder="지정 안 함" />
+          </ActionForm>
+        </Section>
+      )}
+      {status === "REVIEW" && doc.reviewer_id === me && latest && (
+        <Section title="1차 검토">
+          <ActionForm action={recordFinanceReview} submitLabel="검토 결과 저장">
+            <input type="hidden" name="doc_id" value={doc.id} />
+            <input type="hidden" name="version" value={latest.version} />
+            <SelectField label="검토 결과" name="result" required options={[
+              { value: "OK", label: "1차 검토 완료" }, { value: "CHANGES", label: "수정 요청" },
+            ]} placeholder="결과 선택" />
+          </ActionForm>
+        </Section>
+      )}
       <InfoList>
-        <Info label="담당자">
-          {task
-            ? (ownerName ?? (
-                <span className="font-bold text-danger">미배정</span>
-              ))
-            : "—"}
-        </Info>
-        {author && <Info label="작성자">{author}</Info>}
-        {doc.event_category && <Info label="행사">{doc.event_category}</Info>}
-        <Info label="연결 업무">
-          {task ? (
-            <Link href={`/tasks/${task.id}`} className="underline">
-              업무 보기
-            </Link>
-          ) : (
-            "없음"
-          )}
-        </Info>
-        <Info label="최신 파일">
-          {latest
-            ? `v${latest.version} · ${latest.file_name}`
-            : formVersion
-              ? `원본 양식 v${formVersion.version}`
-              : "없음"}
-        </Info>
+        {!doc.is_reference && (
+          <>
+            <Info label="담당자">{ownerName ?? "미배정"}</Info>
+            {author && <Info label="작성자">{author}</Info>}
+            {doc.event_category && <Info label="행사">{doc.event_category}</Info>}
+            {doc.reviewer_id && <Info label="1차 검토">{reviewerName ?? "지정됨"} · {reviewed === "OK" ? "완료" : reviewed === "CHANGES" ? "수정 요청" : "대기"}</Info>}
+          </>
+        )}
         <Info label="열람 범위">
           {doc.sensitive
             ? "회장단·재무국장·만든 사람·담당자"
@@ -263,6 +274,10 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         )}
       </div>
 
+      {!doc.is_reference && !doc.sensitive && status === "DONE" && canManage && latest && (
+        <SaveToGaonDrive path={latest.file_path} fileName={downloadName(doc.title, doc.base_date, author ?? "미배정")} />
+      )}
+
       {source && (
         <Section title="파일 미리보기">
           <XlsxPreview key={source.file_path} path={source.file_path} />
@@ -290,6 +305,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
                   <span className="min-w-0">
                     <span className="block font-semibold">
                       v{v.version} · {v.file_name}
+                      {v.id === latest?.id ? " · 최신본" : v.review_protected ? " · 검토·승인에 사용됨" : ""}
                     </span>
                     <span className="block text-sm text-muted">
                       {nameOf(v.uploader)} ·{" "}
@@ -321,6 +337,15 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
               ))}
             </ul>
           )}
+        </Section>
+      )}
+      {isDirector && (
+        <Section title="삭제">
+          <ActionForm action={removeFinanceItem} variant="secondary" submitLabel={doc.is_reference ? "참고 자료 삭제" : "재무 업무 삭제"}
+            confirmMessage={doc.is_reference ? "이 참고 자료와 파일을 삭제할까요?" : "재무 문서와 버전을 삭제하고 일반 업무 목록에서도 제거할까요?"}>
+            <input type="hidden" name="id" value={doc.id} />
+            <input type="hidden" name="from_detail" value="yes" />
+          </ActionForm>
         </Section>
       )}
     </div>

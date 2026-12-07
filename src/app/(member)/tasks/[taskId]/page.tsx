@@ -1,6 +1,6 @@
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
@@ -110,7 +110,7 @@ async function TaskDetail({
   const me = (await getCurrentUserId())!;
 
   const supabase = await createClient();
-  const [taskResult, rulesResult, logsResult, org] = await Promise.all([
+  const [taskResult, rulesResult, logsResult, org, financeDoc] = await Promise.all([
     supabase
       .from("tasks")
       .select(
@@ -133,7 +133,10 @@ async function TaskDetail({
       .order("created_at", { ascending: false })
       .limit(30),
     getTermOrgOptions(membership.termId),
+    supabase.from("finance_docs").select("id").eq("task_id", taskId).maybeSingle(),
   ]);
+
+  if (financeDoc.data) redirect(`/finance/docs/${financeDoc.data.id}`);
 
   if (taskResult.error) {
     return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;

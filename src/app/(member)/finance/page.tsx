@@ -35,7 +35,7 @@ import {
 } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import type { TaskStatus } from "@/lib/tasks/labels";
-import { assignFinanceDoc, setFinanceDepartment } from "./actions";
+import { assignFinanceDoc, removeFinanceItem, setFinanceDepartment } from "./actions";
 import { ReferenceList, WorkFilters } from "./finance-list-controls";
 
 export const metadata: Metadata = {
@@ -140,14 +140,14 @@ async function FinanceContent({
     supabase
       .from("finance_forms")
       .select(
-        "id, name, sensitive, versions:finance_form_versions(version, file_path, file_name)",
+        "id, name, description, sensitive, versions:finance_form_versions(version, file_path, file_name)",
       )
       .eq("term_id", membership.termId)
       .order("created_at"),
     supabase
       .from("finance_docs")
       .select(
-        "id, title, semester, base_date, sensitive, is_reference, event_category, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id), form:finance_forms(name)",
+        "id, title, semester, base_date, sensitive, is_reference, event_category, first_assignee:profiles!finance_docs_first_assignee_id_fkey(display_name), task:tasks(id, status, assignee_id)",
       )
       .eq("term_id", membership.termId)
       .order("base_date", { ascending: false })
@@ -197,7 +197,7 @@ async function FinanceContent({
             id: f.id,
             name: f.name,
             sensitive: f.sensitive,
-            version: latest.version,
+            description: f.description,
             path: latest.file_path,
             fileName: latest.file_name,
           }
@@ -218,7 +218,6 @@ async function FinanceContent({
         status,
         owner,
         author: d.first_assignee?.display_name ?? null,
-        form: [d.form].flat()[0]?.name ?? "—",
       };
     })
     .filter(
@@ -272,24 +271,15 @@ async function FinanceContent({
                     today={today}
                   />
                 </div>
-                {canManage && (
-                  <ManageMenu
-                    title="양식 관리"
-                    subtitle={f.name}
-                    items={[
-                      {
-                        key: "version",
-                        label: "새 버전 업로드",
-                        content: (
-                          <RegisterFormButton
-                            termId={membership.termId}
-                            formId={f.id}
-                            label="새 버전 파일 고르기"
-                          />
-                        ),
-                      },
-                    ]}
-                  />
+                {finance.role === "DIRECTOR" && (
+                  <ManageMenu title="양식 관리" subtitle={f.name} items={[{
+                    key: "delete", label: "양식 삭제", danger: true, content: (
+                      <ActionForm action={removeFinanceItem} submitLabel="양식 삭제" confirmMessage="이 양식과 원본 파일을 삭제할까요?">
+                        <input type="hidden" name="id" value={f.id} />
+                        <input type="hidden" name="kind" value="form" />
+                      </ActionForm>
+                    ),
+                  }]} />
                 )}
               </li>
             ))}
@@ -310,11 +300,11 @@ async function FinanceContent({
         }
       >
         <ReferenceList
-          documents={references.map(({ id, title, sensitive, base_date }) => ({
+          documents={references.map(({ id, title, sensitive, semester }) => ({
             id,
             title,
             sensitive,
-            base_date,
+            semester,
           }))}
         />
       </Section>
@@ -419,9 +409,7 @@ async function FinanceContent({
                           </StatusMenu>
                         );
                       })()}
-                      <span>{d.form}</span>
                       {d.event_category && <span>{d.event_category}</span>}
-                      {d.author && <span>작성 {d.author}</span>}
                       {d.task &&
                         (d.owner ? (
                           <span>담당 {d.owner}</span>
@@ -429,7 +417,7 @@ async function FinanceContent({
                           <span className="font-bold text-danger">미배정</span>
                         ))}
                       <span className="tabular-nums">
-                        {d.semester} · 기준일 {d.base_date}
+                        {d.base_date}
                       </span>
                     </span>
                   </Link>
