@@ -2331,6 +2331,9 @@ isOneToOne: false
 "save_finance_web_version":
 { Args: { "p_doc_id": string,"p_expected_version": number,"p_file_name": string,"p_file_path": string }; Returns: number
                            },
+"save_meeting_snapshot":
+{ Args: { "p_last_sequence_no": number,"p_meeting_id": string,"p_state": string,"p_state_vector": string }; Returns: undefined
+                           },
 "save_meeting_update":
 { Args: { "p_client_update_id": string,"p_meeting_id": string,"p_update": string }; Returns: number
                            },
