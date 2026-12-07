@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(24);
+select plan(40);
 
 insert into public.departments (term_id, name) values
   ('00000000-0000-0000-0000-000000000001', '재무시험국'),
@@ -94,9 +94,25 @@ select lives_ok(
   $$ select public.assign_finance_doc((select id from ids where name = 'docA'), 'a6100000-0000-0000-0000-000000000001') $$,
   '재무국장은 / 국원을 / 담당자로 지정한다'
 );
--- 민감 양식 문서: 국장이 만들고 A에게 배정
-insert into ids select 'docS', public.create_finance_doc((select id from ids where name = 'secret'), '2학기 납부자 명단', '2026-2', null,
-  'a6100000-0000-0000-0000-000000000001', null);
+-- 민감 업무는 국원이 새로 배정받을 수 없다. 기존 배정 데이터도 읽을 수 없어야 한다.
+insert into ids select 'docS', public.create_finance_doc((select id from ids where name = 'secret'), '2학기 납부자 명단', '2026-2', null, null, null);
+select throws_ok(
+  $$ select public.assign_finance_doc((select id from ids where name = 'docS'), 'a6100000-0000-0000-0000-000000000001') $$,
+  '22023', null, '민감 업무의 국원 배정을 막는다'
+);
+insert into ids select 'refS', public.import_finance_doc(
+  '00000000-0000-0000-0000-000000000001', '민감 참고 자료', '2026-2', null, true,
+  '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx', '참고.xlsx');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'refS')), 1,
+  '재무국장은 민감 참고 자료를 볼 수 있다');
+insert into ids select 'taskS', task_id from public.finance_docs where id = (select id from ids where name = 'docS');
+reset role;
+update public.tasks set assignee_id = 'a6100000-0000-0000-0000-000000000001' where id = (select id from ids where name='taskS');
+update public.finance_docs set created_by = 'a6100000-0000-0000-0000-000000000001' where id = (select id from ids where name='refS');
+insert into storage.objects (bucket_id,name,owner_id) values (
+  'finance-files', '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx',
+  'a6100000-0000-0000-0000-000000000001');
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(
@@ -113,8 +129,21 @@ select results_eq(
 );
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'docS')), 1,
-  '민감 문서도 / 담당자는 / 본다');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'docS')), 0,
+  '기존에 배정된 국원도 민감 문서는 볼 수 없다');
+select is((select count(*)::int from public.tasks where id = (select id from ids where name = 'taskS')), 0,
+  '일반 업무 경로에서도 연결된 민감 업무를 볼 수 없다');
+select is((select count(*)::int from public.finance_forms where id = (select id from ids where name = 'secret')), 0,
+  '국원은 민감 양식도 볼 수 없다');
+select is((select count(*)::int from public.finance_docs where id = (select id from ids where name = 'refS')), 0,
+  '기존 등록자도 국원이면 민감 참고 자료를 볼 수 없다');
+select is((select count(*)::int from storage.objects where bucket_id = 'finance-files'
+  and name = '00000000-0000-0000-0000-000000000001/66666666-6666-6666-6666-666666666666.xlsx'), 0,
+  '파일 업로더였던 국원도 민감 파일에 직접 접근할 수 없다');
+select throws_ok(
+  $$ select public.create_finance_doc((select id from ids where name = 'secret'), '민감 업무', '2026-2', null, null, null) $$,
+  '42501', null, '국원은 민감 양식 ID를 알아도 업무를 만들 수 없다'
+);
 
 set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000003","role":"authenticated"}';
 select is((select count(*)::int from public.finance_docs), 0, '다른 국 사람은 / 재무 문서를 / 보지 못한다');
@@ -139,7 +168,7 @@ select is((select first_assignee_id from public.finance_docs where id = (select 
 select is((select is_reference from public.finance_docs where id = (select id from ids where name = 'docA')),
   false, '양식에서 시작한 문서는 업무 파일이다');
 
--- v2 is under review in the audit history and v3 is the current version.
+-- Request review while v2 is latest, then upload v3 after returning the task.
 insert into ids select 'v2', gen_random_uuid();
 reset role;
 update public.finance_doc_versions set created_at = now() - interval '3 days'
@@ -148,13 +177,31 @@ insert into public.finance_doc_versions (id, doc_id, version, file_path, file_na
 select (select id from ids where name = 'v2'), id, 2,
   '00000000-0000-0000-0000-000000000001/44444444-4444-4444-4444-444444444444.xlsx', 'v2.xlsx',
   created_by, now() - interval '2 days' from public.finance_docs where id = (select id from ids where name = 'docA');
+insert into ids select 'taskA', task_id from public.finance_docs where id = (select id from ids where name = 'docA');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"d6100000-0000-0000-0000-000000000001","role":"authenticated"}';
+select lives_ok($$ select public.set_finance_reviewer((select id from ids where name = 'docA'),
+  'a6100000-0000-0000-0000-000000000001') $$, '국장이 추가 검토자를 지정한다');
+select lives_ok($$ select public.change_task_status((select id from ids where name = 'taskA'), 'REVIEW') $$,
+  'v2를 검토 요청한다');
+select throws_ok($$ select public.change_task_status((select id from ids where name = 'taskA'), 'DONE') $$,
+  '55000', null, '검토자가 지정됐으면 1차 검토 전에 승인할 수 없다');
+select is((select review_protected from public.finance_doc_versions
+  where doc_id = (select id from ids where name = 'docA') and version = 1), false, '검토 대상이 아닌 v1은 보호되지 않는다');
+set local request.jwt.claims = '{"sub":"a6100000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is((select count(*)::int from public.notifications where kind = 'FINANCE_REVIEW'
+  and task_id = (select id from ids where name = 'taskA')), 1, '지정된 국원에게 검토 알림이 간다');
+select lives_ok($$ select public.record_finance_review((select id from ids where name = 'docA'),2,'OK') $$,
+  '지정된 국원이 v2 1차 검토를 완료한다');
+set local request.jwt.claims = '{"sub":"d6100000-0000-0000-0000-000000000001","role":"authenticated"}';
+select lives_ok($$ select public.change_task_status((select id from ids where name = 'taskA'), 'DONE') $$,
+  'v2 1차 검토 후 국장이 최종 승인한다');
+select public.change_task_status((select id from ids where name = 'taskA'), 'IN_PROGRESS');
+reset role;
 insert into public.finance_doc_versions (doc_id, version, file_path, file_name, uploaded_by, created_at)
 select id, 3,
   '00000000-0000-0000-0000-000000000001/55555555-5555-5555-5555-555555555555.xlsx', 'v3.xlsx',
   created_by, now() from public.finance_docs where id = (select id from ids where name = 'docA');
-insert into public.activity_logs (term_id, resource_type, resource_id, action, after_summary, created_at)
-select term_id, 'TASK', task_id, 'REVIEW_REQUEST', '{"status":"REVIEW"}', now() - interval '1 day'
-from public.finance_docs where id = (select id from ids where name = 'docA');
 insert into storage.objects (bucket_id, name)
 select 'finance-files', file_path from public.finance_doc_versions where doc_id = (select id from ids where name = 'docA');
 
@@ -177,6 +224,11 @@ select is(
   (select count(*)::int from public.finance_doc_versions
    where doc_id = (select id from ids where name = 'docA') and version = 1),
   0, '저장소 삭제와 함께 버전 기록도 제거한다');
+
+select lives_ok($$ select public.remove_finance_item((select id from ids where name = 'docA'),false) $$,
+  '국장이 재무 문서와 연결 업무를 삭제한다');
+select is((select count(*)::int from public.tasks where id = (select id from ids where name = 'taskA')),0,
+  '일반 업무에서도 사라진다');
 
 select * from finish();
 rollback;

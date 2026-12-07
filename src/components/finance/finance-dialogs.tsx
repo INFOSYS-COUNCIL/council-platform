@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FINANCE_EVENTS } from "@/lib/finance/labels";
+import { ActionForm } from "@/components/ui/action-form";
 import { XlsxPreview } from "@/components/finance/xlsx-preview";
 import { downloadFinanceFile, uploadFinanceFile } from "@/lib/finance/files";
 import {
   addFinanceDocVersion,
   createFinanceDoc,
   importFinanceDoc,
+  removeFinanceItem,
   saveFinanceForm,
 } from "@/app/(member)/finance/actions";
 
@@ -86,6 +88,7 @@ const ErrorText = ({ error }: { error: string | null }) =>
 export function FormPreviewButton({
   form,
   canAssign,
+  canDelete,
   members,
   defaultSemester,
   today,
@@ -94,11 +97,12 @@ export function FormPreviewButton({
     id: string;
     name: string;
     sensitive: boolean;
-    version: number;
+    description: string;
     path: string;
     fileName: string;
   };
   canAssign: boolean;
+  canDelete: boolean;
   members: { value: string; label: string }[];
   defaultSemester: string;
   today: string;
@@ -129,8 +133,7 @@ export function FormPreviewButton({
         <span className="min-w-0">
           <span className="block truncate font-semibold">{form.name}</span>
           <span className="text-xs text-muted">
-            v{form.version}
-            {form.sensitive && " · 민감(국장·담당자만)"}
+            {[form.description, form.sensitive && "민감"].filter(Boolean).join(" · ")}
           </span>
         </span>
       </button>
@@ -138,7 +141,7 @@ export function FormPreviewButton({
         <Modal
           wide
           title={form.name}
-          subtitle={`원본 양식 v${form.version} · 읽기 전용 미리보기(아직 업무가 만들어지지 않습니다)`}
+          subtitle={form.description || "원본 양식 · 읽기 전용 미리보기"}
           onClose={() => setOpen(false)}
         >
           <XlsxPreview path={form.path} />
@@ -241,6 +244,13 @@ export function FormPreviewButton({
               </button>
             </div>
           </form>
+          {canDelete && (
+            <ActionForm action={removeFinanceItem} submitLabel="양식 삭제" variant="secondary"
+              confirmMessage="이 양식과 원본 파일을 삭제할까요?">
+              <input type="hidden" name="id" value={form.id} />
+              <input type="hidden" name="kind" value="form" />
+            </ActionForm>
+          )}
         </Modal>
       )}
     </>
@@ -263,14 +273,12 @@ function FileField({ label = ".xlsx 파일" }: { label?: string }) {
   );
 }
 
-// 양식 등록(재무국장·회장단). formId를 주면 새 버전 업로드
+// 양식 등록(재무국장·회장단)
 export function RegisterFormButton({
   termId,
-  formId,
   label,
 }: {
   termId: string;
-  formId?: string;
   label: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -287,7 +295,7 @@ export function RegisterFormButton({
       </button>
       {open && (
         <Modal
-          title={formId ? "양식 새 버전 업로드" : "양식 등록"}
+          title="양식 등록"
           onClose={() => setOpen(false)}
         >
           <form
@@ -303,7 +311,7 @@ export function RegisterFormButton({
                   f.get("file") as File,
                 );
                 const result = await saveFinanceForm({
-                  id: formId,
+                  description: String(f.get("description") ?? ""),
                   name: String(f.get("name") ?? ""),
                   sensitive: f.get("sensitive") === "on",
                   filePath: file.path,
@@ -328,6 +336,7 @@ export function RegisterFormButton({
                 placeholder="예: 회계장부"
               />
             </label>
+            <label className={LABEL}>설명 (선택)<textarea name="description" maxLength={300} className="w-full rounded-lg border border-border-input bg-surface p-3" /></label>
             <FileField />
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -338,7 +347,7 @@ export function RegisterFormButton({
               <span>
                 민감 양식(개인정보 포함)
                 <span className="block text-xs text-muted">
-                  이 양식으로 만든 문서는 회장단·재무국장·만든 사람·담당자만
+                  이 양식으로 만든 문서는 회장단과 재무국장만
                   봅니다. 예: 학생회비 납부자 명단
                 </span>
               </span>
@@ -370,7 +379,7 @@ export function ImportDocButton({
   defaultSemester: string;
   today: string;
 }) {
-  const router = useRouter();
+  const [registered, setRegistered] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -393,7 +402,9 @@ export function ImportDocButton({
             className="space-y-3"
             onSubmit={async (e) => {
               e.preventDefault();
-              const f = new FormData(e.currentTarget);
+              const form = e.currentTarget;
+              const f = new FormData(form);
+              setRegistered(false);
               setBusy(true);
               setError(null);
               try {
@@ -410,9 +421,11 @@ export function ImportDocButton({
                   fileName: file.name,
                 });
                 if (result.error) throw new Error(result.error);
-                router.push(`/finance/docs/${result.id}`);
+                form.reset();
+                setRegistered(true);
               } catch (err) {
                 setError((err as Error).message);
+              } finally {
                 setBusy(false);
               }
             }}
@@ -451,9 +464,10 @@ export function ImportDocButton({
                 type="checkbox"
                 className="size-4 accent-coral-700"
               />{" "}
-              민감 자료(국장·담당자만)
+              민감 자료(재무국장·회장단만)
             </label>
             <ErrorText error={error} />
+            {registered && <p role="status" className="text-sm">참고 자료를 등록했습니다. 계속 등록할 수 있습니다.</p>}
             <div className="flex justify-end">
               <button
                 type="submit"

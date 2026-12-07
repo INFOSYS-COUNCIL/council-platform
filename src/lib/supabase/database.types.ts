@@ -297,14 +297,14 @@ isOneToOne: false
                   ]
                 },"finance_doc_versions": {
                   Row: {
-                    "created_at": string,"doc_id": string,"file_name": string,"file_path": string,"id": string,"note": string,"uploaded_by": string,"version": number
+                    "created_at": string,"doc_id": string,"file_name": string,"file_path": string,"id": string,"note": string,"review_protected": boolean,"uploaded_by": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"doc_id": string,"file_name": string,"file_path": string,"id"?: string,"note"?: string,"uploaded_by": string,"version": number
+                    "created_at"?: string,"doc_id": string,"file_name": string,"file_path": string,"id"?: string,"note"?: string,"review_protected"?: boolean,"uploaded_by": string,"version": number
                   }
                   Update: {
-                    "created_at"?: string,"doc_id"?: string,"file_name"?: string,"file_path"?: string,"id"?: string,"note"?: string,"uploaded_by"?: string,"version"?: number
+                    "created_at"?: string,"doc_id"?: string,"file_name"?: string,"file_path"?: string,"id"?: string,"note"?: string,"review_protected"?: boolean,"uploaded_by"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -323,14 +323,14 @@ isOneToOne: false
                   ]
                 },"finance_docs": {
                   Row: {
-                    "base_date": string,"created_at": string,"created_by": string,"event_category": string | null,"first_assignee_id": string | null,"form_id": string | null,"form_version_id": string | null,"id": string,"is_reference": boolean,"request_id": string | null,"semester": string,"sensitive": boolean,"task_id": string | null,"term_id": string,"title": string
+                    "base_date": string,"created_at": string,"created_by": string,"event_category": string | null,"first_assignee_id": string | null,"form_id": string | null,"form_version_id": string | null,"id": string,"is_reference": boolean,"request_id": string | null,"review_result": string | null,"reviewed_version": number | null,"reviewer_id": string | null,"semester": string,"sensitive": boolean,"task_id": string | null,"term_id": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_date"?: string,"created_at"?: string,"created_by": string,"event_category"?: string | null,"first_assignee_id"?: string | null,"form_id"?: string | null,"form_version_id"?: string | null,"id"?: string,"is_reference"?: boolean,"request_id"?: string | null,"semester": string,"sensitive"?: boolean,"task_id"?: string | null,"term_id": string,"title": string
+                    "base_date"?: string,"created_at"?: string,"created_by": string,"event_category"?: string | null,"first_assignee_id"?: string | null,"form_id"?: string | null,"form_version_id"?: string | null,"id"?: string,"is_reference"?: boolean,"request_id"?: string | null,"review_result"?: string | null,"reviewed_version"?: number | null,"reviewer_id"?: string | null,"semester": string,"sensitive"?: boolean,"task_id"?: string | null,"term_id": string,"title": string
                   }
                   Update: {
-                    "base_date"?: string,"created_at"?: string,"created_by"?: string,"event_category"?: string | null,"first_assignee_id"?: string | null,"form_id"?: string | null,"form_version_id"?: string | null,"id"?: string,"is_reference"?: boolean,"request_id"?: string | null,"semester"?: string,"sensitive"?: boolean,"task_id"?: string | null,"term_id"?: string,"title"?: string
+                    "base_date"?: string,"created_at"?: string,"created_by"?: string,"event_category"?: string | null,"first_assignee_id"?: string | null,"form_id"?: string | null,"form_version_id"?: string | null,"id"?: string,"is_reference"?: boolean,"request_id"?: string | null,"review_result"?: string | null,"reviewed_version"?: number | null,"reviewer_id"?: string | null,"semester"?: string,"sensitive"?: boolean,"task_id"?: string | null,"term_id"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -358,6 +358,12 @@ isOneToOne: false
       referencedRelation: "finance_form_versions"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "finance_docs_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "finance_docs_task_id_fkey"
       columns: ["task_id"]
 isOneToOne: true
@@ -365,6 +371,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     },{
       foreignKeyName: "finance_docs_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"finance_file_cleanup": {
+                  Row: {
+                    "file_path": string,"term_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "file_path": string,"term_id": string
+                  }
+                  Update: {
+                    "file_path"?: string,"term_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "finance_file_cleanup_term_id_fkey"
       columns: ["term_id"]
 isOneToOne: false
       referencedRelation: "terms"
@@ -399,14 +425,14 @@ isOneToOne: false
                   ]
                 },"finance_forms": {
                   Row: {
-                    "created_at": string,"created_by": string,"id": string,"name": string,"sensitive": boolean,"term_id": string
+                    "created_at": string,"created_by": string,"description": string,"id": string,"name": string,"sensitive": boolean,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"id"?: string,"name": string,"sensitive"?: boolean,"term_id": string
+                    "created_at"?: string,"created_by": string,"description"?: string,"id"?: string,"name": string,"sensitive"?: boolean,"term_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string,"sensitive"?: boolean,"term_id"?: string
+                    "created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"name"?: string,"sensitive"?: boolean,"term_id"?: string
                   }
                   Relationships: [
                     {
@@ -2187,6 +2213,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_finance_review":
+{ Args: { "p_doc_id": string,"p_result": string,"p_version": number }; Returns: undefined
+                           },
 "recruitment_passed_list":
 { Args: { "p_id": string }; Returns: {
               "application_id": string,"department_id": string,"email": string,"name": string,"registered": boolean,"student_no": string
@@ -2217,11 +2246,17 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"register_finance_form":
+{ Args: { "p_description": string,"p_file_name": string,"p_file_path": string,"p_name": string,"p_sensitive": boolean,"p_term_id": string }; Returns: string
+                           },
 "register_recruitment_passed":
 { Args: { "p_application_ids"?: (string)[],"p_id": string }; Returns: Json
                            },
 "remove_event_access_rule":
 { Args: { "p_rule_id": string }; Returns: undefined
+                           },
+"remove_finance_item":
+{ Args: { "p_form": boolean,"p_id": string }; Returns: string[]
                            },
 "remove_meeting_editor":
 { Args: { "p_meeting_id": string,"p_user_id": string }; Returns: undefined
@@ -2432,6 +2467,9 @@ isOneToOne: false
       } },
 "set_finance_department":
 { Args: { "p_department_id": string }; Returns: undefined
+                           },
+"set_finance_reviewer":
+{ Args: { "p_doc_id": string,"p_reviewer_id": string }; Returns: undefined
                            },
 "set_meeting_author":
 { Args: { "p_author_id": string,"p_meeting_id": string }; Returns: {

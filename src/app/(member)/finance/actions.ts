@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
@@ -21,12 +22,12 @@ export async function setFinanceDepartment(_prev: ActionState, formData: FormDat
   return actionSuccess("재무 담당 부서를 저장했습니다.");
 }
 
-export async function saveFinanceForm(input: { id?: string; name: string; sensitive: boolean; filePath?: string; fileName?: string }): Promise<Result> {
+export async function saveFinanceForm(input: { name: string; description: string; sensitive: boolean; filePath?: string; fileName?: string }): Promise<Result> {
   const membership = await requireMember("/finance");
   if (input.name.trim().length < 1 || input.name.trim().length > 80) return { error: "양식 이름은 1~80자로 입력해 주세요." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("save_finance_form", {
-    p_id: input.id ?? none,
+  const { data, error } = await supabase.rpc("register_finance_form", {
+    p_description: input.description,
     p_term_id: membership.termId,
     p_name: input.name,
     p_sensitive: input.sensitive,
@@ -130,4 +131,46 @@ export async function deleteFinanceVersion(_prev: ActionState, formData: FormDat
   if (verifyError || remaining) return actionFailure("버전 삭제를 확인하지 못했습니다.");
   refresh();
   return actionSuccess("이전 버전을 삭제했습니다.");
+}
+
+
+export async function removeFinanceItem(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireMember("/finance", ["DIRECTOR"]);
+  const supabase = await createClient();
+  const { data: paths, error } = await supabase.rpc("remove_finance_item", {
+    p_id: text(formData, "id"), p_form: text(formData, "kind") === "form",
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  if (paths?.length) {
+    const { data: removed, error: cleanupError } = await supabase.storage.from("finance-files").remove(paths);
+    if (cleanupError || removed.length !== paths.length) {
+      refresh();
+      return actionSuccess("항목을 삭제했습니다. 남은 파일 정리는 다음 삭제 때 다시 시도합니다.");
+    }
+  }
+  if (text(formData, "from_detail") === "yes") redirect("/finance");
+  refresh();
+  return actionSuccess("항목을 삭제했습니다.");
+}
+
+export async function setFinanceReviewer(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireMember("/finance", ["DIRECTOR"]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_finance_reviewer", {
+    p_doc_id: text(formData, "doc_id"), p_reviewer_id: text(formData, "reviewer_id") || none,
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("추가 검토자를 저장했습니다.");
+}
+
+export async function recordFinanceReview(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireMember("/finance");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_finance_review", {
+    p_doc_id: text(formData, "doc_id"), p_version: Number(text(formData, "version")), p_result: text(formData, "result"),
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("1차 검토 결과를 저장했습니다.");
 }

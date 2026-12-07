@@ -76,7 +76,7 @@ export function ReferenceList({
     id: string;
     title: string;
     sensitive: boolean;
-    base_date: string;
+    semester: string;
   }[];
 }) {
   const [query, setQuery] = useState("");
@@ -114,7 +114,7 @@ export function ReferenceList({
                   <span className="ml-2 text-xs text-muted">민감</span>
                 )}
                 <span className="ml-2 text-sm text-muted">
-                  {document.base_date}
+                  {document.semester}
                 </span>
               </Link>
             </li>
