@@ -35,8 +35,21 @@ export async function fetchMeetingState(supabase: ServerClient, meetingId: strin
     if (data.length < 500) break;
   }
 
-  return { ...mergedState(fromBytea(snapshot.state_bytes), updates), lastSeq };
+  const merged = mergedState(fromBytea(snapshot.state_bytes), updates);
+  // 쌓인 Update가 많으면 합친 상태를 새 Snapshot으로 남겨 다음 열기를 빠르게 한다.
+  // 편집자가 아니거나 확정된 회의록이면 DB가 거부하는데, 보기에는 영향이 없으므로 결과를 무시한다.
+  if (updates.length >= SNAPSHOT_AFTER_UPDATES) {
+    await supabase.rpc("save_meeting_snapshot", {
+      p_meeting_id: meetingId,
+      p_state: merged.state,
+      p_state_vector: merged.vector,
+      p_last_sequence_no: lastSeq,
+    });
+  }
+  return { ...merged, lastSeq };
 }
+
+const SNAPSHOT_AFTER_UPDATES = 200;
 
 // 편집자별 수정량: 저장된 Update 전체를 보낸 사람별로 센다(읽기 권한은 RLS)
 export async function fetchEditStats(supabase: ServerClient, meetingId: string) {
