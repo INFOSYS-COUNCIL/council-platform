@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(40);
+select plan(43);
 
 insert into public.departments (term_id, name) values
   ('00000000-0000-0000-0000-000000000001', '재무시험국'),
@@ -224,6 +224,17 @@ select is(
   (select count(*)::int from public.finance_doc_versions
    where doc_id = (select id from ids where name = 'docA') and version = 1),
   0, '저장소 삭제와 함께 버전 기록도 제거한다');
+
+-- 1차 검토자를 담당자로 바꾸면 검토자 지정이 풀려 승인이 막히지 않는다
+select public.assign_finance_doc((select id from ids where name = 'docA'), 'a6100000-0000-0000-0000-000000000001');
+select public.set_finance_reviewer((select id from ids where name = 'docA'), 'a6100000-0000-0000-0000-000000000002');
+select lives_ok($$ select public.assign_finance_doc((select id from ids where name = 'docA'), 'a6100000-0000-0000-0000-000000000002') $$,
+  '검토자를 담당자로 바꾼다');
+select is((select reviewer_id from public.finance_docs where id = (select id from ids where name = 'docA')), null,
+  '담당자가 된 검토자는 검토자 지정에서 빠진다');
+-- 파일을 올리지 않은 업무도 검토자가 없으면 검토 요청할 수 있다
+select lives_ok($$ select public.change_task_status((select id from ids where name = 'taskS'), 'REVIEW') $$,
+  '파일 없는 재무 업무도 검토 요청할 수 있다');
 
 select lives_ok($$ select public.remove_finance_item((select id from ids where name = 'docA'),false) $$,
   '국장이 재무 문서와 연결 업무를 삭제한다');

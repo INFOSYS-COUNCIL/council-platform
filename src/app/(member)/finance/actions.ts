@@ -25,6 +25,7 @@ export async function setFinanceDepartment(_prev: ActionState, formData: FormDat
 export async function saveFinanceForm(input: { name: string; description: string; sensitive: boolean; filePath?: string; fileName?: string }): Promise<Result> {
   const membership = await requireMember("/finance");
   if (input.name.trim().length < 1 || input.name.trim().length > 80) return { error: "양식 이름은 1~80자로 입력해 주세요." };
+  if (input.description.trim().length > 300) return { error: "설명은 300자까지 쓸 수 있습니다." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("register_finance_form", {
     p_description: input.description,
@@ -141,13 +142,8 @@ export async function removeFinanceItem(_prev: ActionState, formData: FormData):
     p_id: text(formData, "id"), p_form: text(formData, "kind") === "form",
   });
   if (error) return actionFailure(rpcErrorMessage(error));
-  if (paths?.length) {
-    const { data: removed, error: cleanupError } = await supabase.storage.from("finance-files").remove(paths);
-    if (cleanupError || removed.length !== paths.length) {
-      refresh();
-      return actionSuccess("항목을 삭제했습니다. 남은 파일 정리는 다음 삭제 때 다시 시도합니다.");
-    }
-  }
+  // 파일 정리가 일부 실패해도 항목은 지워졌으니 상세 화면에서는 목록으로 보낸다(정리는 다음 삭제 때 다시 시도)
+  if (paths?.length) await supabase.storage.from("finance-files").remove(paths);
   if (text(formData, "from_detail") === "yes") redirect("/finance");
   refresh();
   return actionSuccess("항목을 삭제했습니다.");
