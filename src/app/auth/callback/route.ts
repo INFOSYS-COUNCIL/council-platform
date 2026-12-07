@@ -9,21 +9,27 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const requestedNext = searchParams.get("next");
+  // 실패해 로그인 화면으로 돌아가도 다시 시도하면 가려던 곳으로 가게 next를 넘긴다.
+  const safeNext = requestedNext ? safeNextPath(requestedNext, "") : "";
+  const loginError = (reason: string) =>
+    NextResponse.redirect(
+      `${origin}/login?error=${reason}${safeNext ? `&next=${encodeURIComponent(safeNext)}` : ""}`,
+    );
 
   // Auth Hook이 학교 외 계정을 거부하면 error가 붙어서 돌아온다.
   if (searchParams.get("error")) {
-    return NextResponse.redirect(`${origin}/login?error=access_denied`);
+    return loginError("access_denied");
   }
 
   const code = searchParams.get("code");
   if (!code) {
-    return NextResponse.redirect(`${origin}/login?error=missing_code`);
+    return loginError("missing_code");
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=exchange_failed`);
+    return loginError("exchange_failed");
   }
 
   // 승인 명단에 있으면 Membership이 생기고, 없으면 일반 학생으로 남는다.

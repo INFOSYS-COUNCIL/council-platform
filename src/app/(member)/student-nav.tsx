@@ -16,7 +16,9 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
 ];
 
 // 폰 아래 탭바에 바로 보이는 메뉴. 나머지는 "더보기"에 넣는다.
+// 로그인 전에는 갤러리 대신 로그인을 둔다(더보기 안에만 있으면 찾기 어렵다).
 const PRIMARY = ["/", "/suggestions/new", "/recruit", "/photos"];
+const PRIMARY_LOGGED_OUT = ["/", "/suggestions/new", "/recruit", "/login"];
 const SHORT: Record<string, string> = { "/recruit": "모집" };
 
 // 학생 메뉴. PC(sm 이상)는 위쪽 한 줄(왼쪽 메뉴, 오른쪽 끝 내 계정), 폰은 아래 고정 탭바(+더보기).
@@ -52,7 +54,8 @@ export function StudentNav({
         (item.href !== "/" && path.startsWith(`${item.href}/`)),
     )
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
-  const more = items.filter((item) => !PRIMARY.includes(item.href));
+  const primary = loggedIn ? PRIMARY : PRIMARY_LOGGED_OUT;
+  const more = items.filter((item) => !primary.includes(item.href));
   const moreCurrent = more.some((item) => item.href === current);
   const tab = (href: string) =>
     `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-foreground"}`;
@@ -124,8 +127,9 @@ export function StudentNav({
           </div>
         )}
         <div className="grid grid-cols-5">
-          {PRIMARY.map((href) => items.find((item) => item.href === href)!).map(
-            (item) => (
+          {primary
+            .map((href) => [...items, account].find((i) => i.href === href)!)
+            .map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -136,8 +140,7 @@ export function StudentNav({
                 <Icon name={item.icon} />
                 {SHORT[item.href] ?? item.label}
               </Link>
-            ),
-          )}
+            ))}
           <button
             type="button"
             aria-expanded={open}
