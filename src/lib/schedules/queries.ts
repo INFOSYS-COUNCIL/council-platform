@@ -49,4 +49,4 @@ export async function fetchTaskSchedules(termId: string, first: string, last: st
 }
 
 // 업무 상태 배지와 같은 계열의 달력 색
-const TASK_STATUS_COLORS = { TODO: "violet", IN_PROGRESS: "blue", REVIEW: "orange", DONE: "green" } as const;
+export const TASK_STATUS_COLORS = { TODO: "violet", IN_PROGRESS: "blue", REVIEW: "orange", DONE: "green" } as const;
