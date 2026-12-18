@@ -28,6 +28,7 @@ import {
   weekBars,
   weekDays,
 } from "@/lib/schedules/week";
+import { ColorGuideButton } from "./color-guide";
 import { audienceValue, NewScheduleForm, ScheduleItem } from "./schedule-parts";
 import { MiniMonth, TimeGrid, WEEKDAY_HEADERS } from "./schedule-views";
 
@@ -197,17 +198,19 @@ async function ScheduleContent({
         icon="calendar"
         title="일정"
         actions={
-          canCreate &&
-          view === "all" && (
-            <DialogButton label="일정 만들기" icon="plus" variant="primary">
-              <NewScheduleForm
-                key={`${selected}-${cat}`}
-                defaultDate={selected}
-                audiences={audiences}
-                audience={cat ?? "COUNCIL"}
-              />
-            </DialogButton>
-          )
+          <>
+            <ColorGuideButton />
+            {canCreate && view === "all" && (
+              <DialogButton label="일정 만들기" icon="plus" variant="primary">
+                <NewScheduleForm
+                  key={`${selected}-${cat}`}
+                  defaultDate={selected}
+                  audiences={audiences}
+                  audience={cat ?? "COUNCIL"}
+                />
+              </DialogButton>
+            )}
+          </>
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800">

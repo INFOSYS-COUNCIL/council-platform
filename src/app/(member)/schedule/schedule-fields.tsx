@@ -63,12 +63,12 @@ export function ScheduleFields({
         <legend className="mb-2 text-sm font-medium">색 <span className="font-normal text-zinc-600 dark:text-zinc-400">(달력에서 일정을 구분하는 색)</span></legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(SCHEDULE_COLORS) as ScheduleColor[]).map((c) => (
-            <label key={c} className="cursor-pointer" title={SCHEDULE_COLORS[c].label}>
+            <label key={c} className="cursor-pointer" title={`${SCHEDULE_COLORS[c].label}: ${SCHEDULE_COLORS[c].usage}`}>
               <input type="radio" name="color" value={c} checked={color === c} onChange={() => setColor(c)} className="peer sr-only" />
               <span
                 className={`block size-8 rounded-full ${SCHEDULE_COLORS[c].dot} ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-zinc-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent dark:peer-checked:ring-zinc-100`}
               />
-              <span className="sr-only">{SCHEDULE_COLORS[c].label}</span>
+              <span className="sr-only">{SCHEDULE_COLORS[c].label}: {SCHEDULE_COLORS[c].usage}</span>
             </label>
           ))}
         </div>
