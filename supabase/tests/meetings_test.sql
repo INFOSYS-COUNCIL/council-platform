@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(32);
+select plan(36);
 
 -- E: 회장단 / D: 재무국 국장 / D2: 홍보국 국장 / M: 재무국 국원 / M2: 홍보국 국원
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -156,6 +156,39 @@ select throws_ok(
   'Update 테이블에 / 직접 insert하면 / 거부된다'
 );
 
+-- Snapshot 자동 저장: 편집자만, 순번 범위 안에서, 늦게 온 같은 Snapshot은 무시
+select throws_ok(
+  $$ select public.save_meeting_snapshot((select id from ids where name = 'all'), '\x00', '\x00', 0) $$,
+  '42501', '이 회의록을 편집할 권한이 없습니다.',
+  '열람만 가능한 M2의 / Snapshot 저장이 / 거부된다'
+);
+
+set local request.jwt.claims = '{"sub":"a5000000-0000-0000-0000-000000000001","role":"authenticated"}';
+
+select throws_ok(
+  $$ select public.save_meeting_snapshot((select id from ids where name = 'fin'), '\x00', '\x00', 3) $$,
+  '22023', '저장할 수 없는 Snapshot입니다.',
+  '아직 없는 순번 3까지의 / Snapshot은 / 거부된다'
+);
+
+select public.save_meeting_snapshot((select id from ids where name = 'fin'), '\x0102', '\x00', 2);
+select public.save_meeting_snapshot((select id from ids where name = 'fin'), '\x0102', '\x00', 2);
+
+select results_eq(
+  $$ select snapshot_version, last_sequence_no from public.meeting_crdt_snapshots
+     where meeting_id = (select id from ids where name = 'fin') order by snapshot_version $$,
+  $$ values (1, 0::bigint), (2, 2::bigint) $$,
+  '편집자 M이 / 순번 2까지 Snapshot을 두 번 저장하면 / 한 번만 새 버전으로 남는다'
+);
+
+select is(
+  (select count(*)::int from public.meeting_crdt_updates where meeting_id = (select id from ids where name = 'fin')),
+  2,
+  'Snapshot을 저장해도 / 수정량 집계용 Update는 / 지우지 않는다'
+);
+
+set local request.jwt.claims = '{"sub":"a5000000-0000-0000-0000-000000000002","role":"authenticated"}';
+
 -- ---------------------------------------------------------------------
 -- 3. 행사 회의록: 행사 열람 범위를 넘지 않는다 (1.7·5.2절)
 -- ---------------------------------------------------------------------
@@ -223,8 +256,8 @@ select results_eq(
 select results_eq(
   $$ select snapshot_version, last_sequence_no from public.meeting_crdt_snapshots
      where meeting_id = (select id from ids where name = 'fin') order by snapshot_version desc limit 1 $$,
-  $$ values (2, 2::bigint) $$,
-  '확정하면 / 마지막 순번까지 담은 / 최종 Snapshot v2가 저장된다'
+  $$ values (3, 2::bigint) $$,
+  '확정하면 / 마지막 순번까지 담은 / 최종 Snapshot v3가 저장된다'
 );
 
 set local request.jwt.claims = '{"sub":"a5000000-0000-0000-0000-000000000001","role":"authenticated"}';
