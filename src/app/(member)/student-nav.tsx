@@ -22,7 +22,7 @@ const PRIMARY_LOGGED_OUT = ["/", "/suggestions/new", "/recruit", "/login"];
 const SHORT: Record<string, string> = { "/recruit": "모집" };
 
 // 학생 메뉴. PC(sm 이상)는 위쪽 한 줄(왼쪽 메뉴, 오른쪽 끝 내 계정), 폰은 아래 고정 탭바(+더보기).
-// overlay(메인 화면): PC에서 위쪽 메뉴를 첫 화면 위에 겹쳐 둔다. 계정 버튼은 end로 받아 맨 오른쪽(폰은 더보기 안)에 둔다.
+// overlay(메인 화면): PC에서 위쪽 메뉴를 첫 화면 위에 겹쳐 둔다(안쪽 스크롤바 너비만큼 비워 다른 화면과 위치를 맞춘다). 계정 버튼은 end로 받아 맨 오른쪽(폰은 더보기 안)에 둔다.
 export function StudentNav({
   loggedIn,
   overlay = false,
@@ -58,19 +58,21 @@ export function StudentNav({
   const more = items.filter((item) => !primary.includes(item.href));
   const moreCurrent = more.some((item) => item.href === current);
   const tab = (href: string) =>
-    `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-accent font-semibold text-accent" : "border-transparent text-muted hover:text-foreground"}`;
+    `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted hover:text-foreground"}`;
   const bottomTab = (active: boolean) =>
     `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${FOCUS_RING} ${active ? "font-semibold text-accent" : "text-muted"}`;
   return (
     <>
       <header
-        className={`hidden border-b border-zinc-200 bg-surface/95 backdrop-blur-lg sm:block dark:border-zinc-800 ${
-          overlay ? "absolute inset-x-0 top-0 z-40" : "sticky top-0 z-30"
+        className={`hidden bg-surface/95 backdrop-blur-lg sm:block ${
+          overlay
+            ? "absolute inset-x-0 top-0 z-40 overflow-y-hidden [scrollbar-gutter:stable]"
+            : "sticky top-0 z-30"
         }`}
       >
         <nav
           aria-label="학생 메뉴"
-          className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 sm:px-7"
+          className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5"
         >
           {items.map((item, i) => (
             <Link
@@ -80,7 +82,6 @@ export function StudentNav({
               aria-current={item.href === current ? "page" : undefined}
               className={`${tab(item.href)} ${!end && i === items.length - 1 ? "ml-auto" : ""}`}
             >
-              <Icon name={item.icon} />
               {item.label}
             </Link>
           ))}

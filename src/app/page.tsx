@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { OrgChart } from "@/components/org/org-chart";
 import { SectionPager } from "@/components/section-pager";
@@ -10,163 +10,16 @@ import {
   LinkButton,
   SecondaryLinkButton,
 } from "@/components/ui/link-button";
-import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
+import {
+  getActiveMembership,
+  getCurrentUserId,
+  isRecruitmentViewer,
+} from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
 import { getCouncilProfile } from "@/lib/site";
 
-// 유리 원 위치·크기(시안 그대로). size 외 값은 막·반사광 두께와 흐림 정도
-type BubbleSpec = {
-  size: number;
-  pos: CSSProperties;
-  film: number;
-  soft: number;
-  hi: number;
-  lo: number;
-  sp: number;
-  specks?: [string, string][];
-};
-const BUBBLES: BubbleSpec[] = [
-  {
-    size: 680,
-    pos: { right: -80, top: 110 },
-    film: 14,
-    soft: 4,
-    hi: 12,
-    lo: 6,
-    sp: 6,
-    specks: [
-      ["30%", "32%"],
-      ["44%", "46%"],
-    ],
-  },
-  {
-    size: 150,
-    pos: { right: 530, top: 640 },
-    film: 5,
-    soft: 1.5,
-    hi: 4,
-    lo: 2,
-    sp: 3,
-    specks: [["34%", "30%"]],
-  },
-  {
-    size: 56,
-    pos: { right: 590, top: 132 },
-    film: 3,
-    soft: 1,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-  },
-  {
-    size: 92,
-    pos: { right: 40, top: 58 },
-    film: 4,
-    soft: 1.4,
-    hi: 4,
-    lo: 2,
-    sp: 2,
-    specks: [["32%", "30%"]],
-  },
-  {
-    size: 110,
-    pos: { right: 250, top: 770 },
-    film: 5,
-    soft: 1.6,
-    hi: 4,
-    lo: 2,
-    sp: 2,
-    specks: [["33%", "30%"]],
-  },
-  {
-    size: 36,
-    pos: { right: 470, top: 596 },
-    film: 2,
-    soft: 0.8,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-  },
-  {
-    size: 26,
-    pos: { right: 700, top: 268 },
-    film: 2,
-    soft: 0.8,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-  },
-  {
-    size: 64,
-    pos: { right: 700, top: 470 },
-    film: 3,
-    soft: 0.9,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-    specks: [["34%", "30%"]],
-  },
-  {
-    size: 44,
-    pos: { left: "3%", top: 118 },
-    film: 2,
-    soft: 0.8,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-  },
-  {
-    size: 30,
-    pos: { left: "38%", top: 800 },
-    film: 2,
-    soft: 0.8,
-    hi: 2,
-    lo: 1,
-    sp: 2,
-  },
-];
-
-function Bubble({
-  size,
-  pos,
-  film,
-  soft,
-  hi,
-  lo,
-  sp,
-  specks = [],
-}: BubbleSpec) {
-  const vars = {
-    "--film": `${film}px`,
-    "--soft": `${soft}px`,
-    "--hi": `${hi}px`,
-    "--lo": `${lo}px`,
-    "--sp": `${sp}px`,
-  } as CSSProperties;
-  return (
-    <div
-      aria-hidden="true"
-      className="gaon-bubble"
-      style={{
-        ...pos,
-        width: size,
-        height: size,
-        backgroundColor: "rgba(255,255,255,0.14)",
-      }}
-    >
-      <span className="gaon-film" style={vars} />
-      <span className="gaon-hi" style={vars} />
-      <span className="gaon-lo" style={vars} />
-      {specks.map(([left, top]) => (
-        <span
-          key={left + top}
-          className="gaon-speck"
-          style={{ ...vars, left, top }}
-        />
-      ))}
-    </div>
-  );
-}
+// 첫 화면 아래쪽 바로가기. 굵은 선으로 위 소개와 나눈다
+const HERO_LINK = `flex min-h-16 items-center justify-between gap-4 border-t-2 border-foreground font-semibold hover:text-accent ${FOCUS_RING}`;
 
 export default function Home() {
   return (
@@ -182,23 +35,15 @@ export default function Home() {
         <HomeNav />
       </Suspense>
       <SectionPager className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
-        <section className="home-hero relative isolate flex min-h-svh flex-col overflow-hidden bg-background">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            {BUBBLES.map((bubble, index) => (
-              <Bubble key={index} {...bubble} />
-            ))}
-          </div>
+        <section className="flex min-h-svh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pt-14 sm:pb-0">
           <Suspense fallback={null}>
             <RequirePrivateInfo />
           </Suspense>
-          <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-6 px-5 py-6 sm:px-8 md:grid-cols-[1.1fr_1fr]">
-            <div className="space-y-7">
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8">
+            <div className="my-auto space-y-8 py-12">
               <Suspense
                 fallback={
-                  <h1 className="text-5xl font-semibold tracking-tight">
+                  <h1 className="text-[clamp(3rem,6vw,4.5rem)] leading-tight font-bold tracking-[-0.03em]">
                     학생회
                   </h1>
                 }
@@ -209,17 +54,19 @@ export default function Home() {
                 학과 생활의 의견을 나누고, 학생회의 처리 과정과 활동을 한곳에서
                 확인하세요.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <LinkButton href="/suggestions/new">건의하기</LinkButton>
-                <SecondaryLinkButton href="/photos">
-                  갤러리 보기
-                </SecondaryLinkButton>
-              </div>
-              <Link
-                href="/suggestions/public"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
+              <LinkButton
+                href="/suggestions/new"
+                className="min-h-12 rounded-lg! px-5"
               >
-                모두의 건의 확인하기 →
+                건의하기
+              </LinkButton>
+            </div>
+            <div className="grid sm:grid-cols-2 sm:gap-x-8 sm:pb-8">
+              <Link href="/photos" className={HERO_LINK}>
+                갤러리 보기 <span aria-hidden="true">→</span>
+              </Link>
+              <Link href="/suggestions/public" className={HERO_LINK}>
+                모두의 건의 확인하기 <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -227,16 +74,16 @@ export default function Home() {
         <section
           id="suggest"
           aria-labelledby="suggest-title"
-          className="flex min-h-svh items-center bg-surface px-5 py-16 sm:px-8"
+          className="flex min-h-svh items-center bg-surface py-20"
         >
-          <div className="mx-auto w-full max-w-6xl space-y-10">
+          <div className="mx-auto w-full max-w-6xl space-y-12 px-5 sm:px-8">
             <div className="max-w-2xl space-y-4">
-              <p className="text-sm font-semibold text-accent">
+              <p className="text-sm font-medium text-muted">
                 건의하기 이용 안내
               </p>
               <h2
                 id="suggest-title"
-                className="text-3xl font-semibold tracking-tight sm:text-4xl"
+                className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl"
               >
                 학과 생활에 필요한 변화를 제안하세요.
               </h2>
@@ -245,7 +92,7 @@ export default function Home() {
                 공개되지 않습니다.
               </p>
             </div>
-            <ol className="grid gap-5 md:grid-cols-3">
+            <ol className="grid gap-8 md:grid-cols-3">
               {[
                 [
                   "학교 계정으로 로그인",
@@ -260,11 +107,11 @@ export default function Home() {
                   "접수부터 답변 완료까지 내 건의에서 확인할 수 있어요.",
                 ],
               ].map(([title, description], i) => (
-                <li key={title} className="workspace-panel space-y-4 p-6">
-                  <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-sm font-semibold text-accent">
+                <li key={title} className="space-y-3 border-t-2 border-foreground pt-5">
+                  <span className="block text-sm font-medium text-muted tabular-nums">
                     0{i + 1}
                   </span>
-                  <h3 className="font-semibold">{title}</h3>
+                  <h3 className="text-lg font-semibold">{title}</h3>
                   <p className="text-sm leading-relaxed text-muted">
                     {description}
                   </p>
@@ -272,8 +119,13 @@ export default function Home() {
               ))}
             </ol>
             <div className="flex flex-wrap gap-3">
-              <LinkButton href="/suggestions/new">지금 건의하기</LinkButton>
-              <SecondaryLinkButton href="/suggestions">
+              <LinkButton href="/suggestions/new" className="rounded-lg! px-5">
+                지금 건의하기
+              </LinkButton>
+              <SecondaryLinkButton
+                href="/suggestions"
+                className="rounded-lg! px-5"
+              >
                 내 건의 보기
               </SecondaryLinkButton>
             </div>
@@ -319,11 +171,11 @@ async function Hero() {
   ]);
   return (
     <div className="space-y-5">
-      <p className="text-sm font-medium text-accent">
+      <p className="text-sm font-medium text-muted">
         한양대학교 정보시스템학과{" "}
         {profile.generation ? `제${profile.generation}대 ` : ""}학생회
       </p>
-      <h1 className="font-[family-name:var(--font-council-display)] text-[clamp(96px,12vw,176px)] leading-[1.08] font-black tracking-[-0.065em]">
+      <h1 className="text-[clamp(3rem,6vw,4.5rem)] leading-tight font-bold tracking-[-0.03em]">
         {profile.name}
       </h1>
       {(chart?.executives.length ?? 0) > 0 && (
@@ -366,9 +218,12 @@ async function PublicOrg() {
 }
 async function HomeNav() {
   const userId = await getCurrentUserId();
+  const reviewer =
+    !!userId && !(await getActiveMembership()) && (await isRecruitmentViewer());
   return (
     <StudentNav
       loggedIn={!!userId}
+      reviewer={reviewer}
       overlay
       end={
         <Suspense fallback={null}>
@@ -387,7 +242,7 @@ async function AccountButton() {
     return (
       <a
         href="/student-view?off"
-        className={`text-action text-action-primary my-2 inline-flex min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-semibold ${FOCUS_RING}`}
+        className={`text-action text-action-primary my-2 inline-flex rounded-lg! min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-semibold ${FOCUS_RING}`}
       >
         <Icon name="settings" />
         학생회 페이지
@@ -397,9 +252,11 @@ async function AccountButton() {
   return (
     <Link
       href={userId ? "/me" : "/login"}
-      className={`flex min-h-14 shrink-0 items-center gap-2 px-3 text-sm text-muted hover:text-foreground ${FOCUS_RING}`}
+      className={`flex min-h-14 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm text-muted hover:text-foreground ${FOCUS_RING}`}
     >
-      <Icon name="user" />
+      <span className="sm:hidden">
+        <Icon name="user" />
+      </span>
       {userId ? "내 계정" : "로그인"}
     </Link>
   );
