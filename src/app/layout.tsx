@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import {
   Geist,
   Geist_Mono,
-  Noto_Sans_KR,
   Noto_Serif_KR,
 } from "next/font/google";
 import { getCouncilProfile, getPlatformName } from "@/lib/site";
@@ -30,14 +29,6 @@ const gaonFont = Noto_Serif_KR({
   fallback: ["Cafe24 Classictype", "serif"],
 });
 
-const councilDisplay = Noto_Sans_KR({
-  variable: "--font-council-display",
-  weight: "900",
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-});
-
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 // 탭 제목은 "<화면> | <학생회 이름>". 각 page는 화면 이름만 적는다.
@@ -53,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       suppressHydrationWarning
       style={brandStyle(brandColor)}
-      className={`${geistSans.variable} ${geistMono.variable} ${gaonFont.variable} ${councilDisplay.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${gaonFont.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
