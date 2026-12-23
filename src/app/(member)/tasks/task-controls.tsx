@@ -31,7 +31,7 @@ export function TaskControls({ params }: { params: TaskListParams }) {
           e.preventDefault();
           update({});
         }}
-        className="flex min-w-0 flex-1 items-center gap-2 sm:min-w-60"
+        className="flex min-w-60 flex-1 items-center gap-2"
       >
         <label htmlFor="task-search" className="sr-only">
           업무 검색
