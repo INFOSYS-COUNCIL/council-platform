@@ -53,7 +53,6 @@ export function brandStyle(value: string): CSSProperties {
     "--brand-light-hover": mix(light, "#000000", 0.15),
     "--brand-dark-hover": mix(dark, "#ffffff", 0.15),
     "--brand-soft": mix(color, "#ffffff", 0.94),
-    "--brand-glow": mix(color, "#ffffff", 0.7),
     "--brand-gradient": `linear-gradient(135deg, ${light}, ${mix(light, "#131b28", 0.38)})`,
     ...Object.fromEntries(
       [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((tone) => [

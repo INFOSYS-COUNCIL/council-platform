@@ -121,3 +121,12 @@ export async function requireMember(
   }
   return membership;
 }
+
+// 모집 열람자로 지정됐는지. 자기 지정만 RLS로 보인다
+export async function isRecruitmentViewer(): Promise<boolean> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("recruitment_viewers")
+    .select("recruitment_id", { count: "exact", head: true });
+  return !!count;
+}

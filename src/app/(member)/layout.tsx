@@ -1,6 +1,10 @@
 import { Suspense, type ReactNode } from "react";
 import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
-import { getActiveMembership, getCurrentUserId } from "@/lib/auth/session";
+import {
+  getActiveMembership,
+  getCurrentUserId,
+  isRecruitmentViewer,
+} from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { getCouncilProfile } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -264,15 +268,6 @@ async function MemberSidebar({
       logoUrl={logoUrl}
     />
   );
-}
-
-// 모집 열람자로 지정됐는지. 자기 지정만 RLS로 보인다
-async function isRecruitmentViewer(): Promise<boolean> {
-  const supabase = await createClient();
-  const { count } = await supabase
-    .from("recruitment_viewers")
-    .select("recruitment_id", { count: "exact", head: true });
-  return !!count;
 }
 
 // 이 기수의 재무 담당 부서(없으면 null). 메뉴 표시용이며 화면·DB가 다시 검사한다
