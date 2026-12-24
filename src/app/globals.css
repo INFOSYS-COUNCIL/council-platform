@@ -97,6 +97,17 @@ body {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+/* 학생회 화면: 대표 색상이 오른쪽 위에서 은은하게 번지는 배경 */
+body:has(.workspace) {
+  background:
+    radial-gradient(
+      60rem 40rem at 100% -10%,
+      color-mix(in srgb, var(--brand-main) 14%, transparent),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--brand-main) 2%, var(--background));
+  background-attachment: fixed;
+}
 button:not(:disabled),
 summary,
 select {
