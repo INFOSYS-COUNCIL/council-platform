@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { SelectField, TextField, type SelectOption } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { ROLE_LABELS, ROLE_ORDER } from "@/lib/auth/roles";
@@ -45,7 +46,7 @@ export function SingleForm({
   return (
     <section aria-labelledby="single-heading" className="space-y-3 rounded-md border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
       <h2 id="single-heading" className="text-lg font-semibold">한 명 등록</h2>
-      <form action={submit} className="space-y-3">
+      <form action={submit} onSubmit={keepInput(submit)} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <TextField label="이메일" name="email" type="email" required autoComplete="off"
             value={values.email} onChange={set("email")} placeholder="name@hanyang.ac.kr" />

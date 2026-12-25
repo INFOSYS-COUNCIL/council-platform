@@ -8,6 +8,7 @@ import {
   type SelectOption,
 } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { ROLE_LABELS, ROLE_ORDER, type MemberRole } from "@/lib/auth/roles";
@@ -136,7 +137,7 @@ export function MemberActions({
         )}
 
         {mode === "edit" && (
-          <form action={save} className="space-y-3">
+          <form action={save} onSubmit={keepInput(save)} className="space-y-3">
             <input type="hidden" name="membershipId" value={member.id} />
             <TextField
               id={`${id}-name`}
