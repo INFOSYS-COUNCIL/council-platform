@@ -70,7 +70,7 @@ export function StatusMenu({
         aria-expanded={open}
         aria-label={field === "status" ? "상태 바꾸기" : "우선순위 바꾸기"}
         disabled={pending}
-        className="inline-flex cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className="inline-flex cursor-pointer items-center rounded-full pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
       >
         {children}
       </button>
@@ -82,7 +82,7 @@ export function StatusMenu({
               type="button"
               role="menuitem"
               onClick={() => choose(o.value)}
-              className="flex h-9 w-full items-center rounded-md px-3 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
+              className="flex h-9 w-full pointer-coarse:h-11 items-center rounded-md px-3 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
             >
               {o.label}
             </button>

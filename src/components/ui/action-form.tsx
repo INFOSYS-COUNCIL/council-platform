@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   startTransition,
   useActionState,
   useEffect,
@@ -17,6 +18,7 @@ import { FormMessage } from "./form-message";
 // 브라우저 confirm 창은 막혀 있는 환경(앱 안 브라우저 등)이 있어 폼 안에서 묻는다.
 // <form action>은 제출 뒤 입력을 항상 비우므로 직접 제출해, 실패하면 입력을 그대로 두고
 // 성공했을 때만 비운다(부록 C.2 "실패하면 입력한 내용을 그대로 둔다").
+// closeOnSuccess: 창(dialog) 안의 폼이 저장되면 그 창을 닫는다
 // floating: 긴 폼은 저장 버튼(과 결과 메시지)을 화면 오른쪽 아래에 띄워 어디서든 누르게 한다
 export function ActionForm({
   action,
@@ -26,6 +28,7 @@ export function ActionForm({
   confirmMessage,
   className = "space-y-3",
   floating = false,
+  closeOnSuccess = false,
   children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -35,6 +38,7 @@ export function ActionForm({
   confirmMessage?: string;
   className?: string;
   floating?: boolean;
+  closeOnSuccess?: boolean;
   children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -43,15 +47,20 @@ export function ActionForm({
   );
   const formRef = useRef<HTMLFormElement>(null);
   const [asking, setAsking] = useState(false);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
-    if (state.status === "success") formRef.current?.reset();
-  }, [state]);
+    if (state.status !== "success") return;
+    formRef.current?.reset();
+    if (closeOnSuccess) formRef.current?.closest("dialog")?.close();
+  }, [state, closeOnSuccess]);
 
   return (
     <form
       ref={formRef}
       className={className}
+      // reset()은 입력칸 컴포넌트가 쥔 값(종일 여부, 날짜)을 못 비우므로 새로 그린다
+      onReset={closeOnSuccess ? () => setRound((n) => n + 1) : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         if (confirmMessage && !asking) return setAsking(true);
@@ -60,7 +69,7 @@ export function ActionForm({
         startTransition(() => formAction(formData));
       }}
     >
-      {children}
+      <Fragment key={round}>{children}</Fragment>
       {asking ? (
         <div
           role="alert"
@@ -108,7 +117,11 @@ export function ActionForm({
           {floating && <FormMessage state={state} />}
         </Footer>
       )}
-      {!(floating && !asking) && <FormMessage state={state} />}
+      {/* 닫힌 창을 다시 열었을 때 지난 성공 문구가 남아 있지 않게 한다 */}
+      {!(floating && !asking) &&
+        !(closeOnSuccess && state.status === "success") && (
+          <FormMessage state={state} />
+        )}
     </form>
   );
 }

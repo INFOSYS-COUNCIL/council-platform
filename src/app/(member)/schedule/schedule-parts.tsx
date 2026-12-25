@@ -126,6 +126,7 @@ export function ScheduleItem({
                 <ActionForm
                   action={updateSchedule}
                   submitLabel="변경 사항 저장"
+                  closeOnSuccess
                 >
                   <input type="hidden" name="schedule_id" value={s.id} />
                   <ScheduleFields
@@ -167,7 +168,7 @@ export function NewScheduleForm({
   audience: string;
 }) {
   return (
-    <ActionForm action={createSchedule} submitLabel="일정 추가">
+    <ActionForm action={createSchedule} submitLabel="일정 추가" closeOnSuccess>
       <ScheduleFields
         defaultDate={defaultDate}
         audiences={audiences}
