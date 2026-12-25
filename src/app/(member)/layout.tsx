@@ -3,6 +3,7 @@ import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
 import {
   getActiveMembership,
   getCurrentUserId,
+  getRealMembership,
   isRecruitmentViewer,
 } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
@@ -167,7 +168,11 @@ async function MemberShell({ children }: { children: ReactNode }) {
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           본문 바로가기
         </a>
-        <StudentNav loggedIn={!!userId} reviewer={reviewer} />
+        <StudentNav
+          loggedIn={!!userId}
+          reviewer={reviewer}
+          bell={!!userId && !(await getRealMembership())}
+        />
         <main
           id="main"
           className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-24 sm:px-8 sm:py-10"

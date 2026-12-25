@@ -7,7 +7,7 @@ import type { NotificationItem } from "@/app/api/notifications/route";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { markNotificationsRead } from "./notification-actions";
 
-// 모든 학생회 화면의 알림 버튼. 알림 하나를 열면 그 알림만, "모두 읽음"은 전부 읽음으로 바꾼다.
+// 학생회 화면과 학생 화면의 알림 버튼. 알림 하나를 열면 그 알림만, "모두 읽음"은 전부 읽음으로 바꾼다.
 // 레이아웃은 화면을 옮겨도 다시 그려지지 않으므로 주소가 바뀔 때마다 새로 불러온다.
 // 창은 popover라 화면의 다른 요소에 가리지 않고, 바깥 클릭·Esc로 닫힌다.
 export function NotificationBell({
@@ -93,7 +93,7 @@ export function NotificationBell({
         ref={panelRef}
         id={`${id}-list`}
         popover="auto"
-        className={`fixed inset-auto top-16 right-4 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-zinc-200 bg-surface text-foreground shadow-xl md:right-auto dark:border-zinc-800 ${panelClassName}`}
+        className={`fixed inset-auto top-16 right-4 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-zinc-200 bg-surface text-foreground shadow-xl dark:border-zinc-800 ${panelClassName}`}
       >
         <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
           <p className="text-sm font-semibold">
