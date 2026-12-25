@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { TextareaField, TextField } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { IDENTITY_NOTICE, SUGGESTION_VISIBILITY } from "@/lib/suggestions/labels";
@@ -14,7 +15,7 @@ export function NewSuggestionForm({ requestId }: { requestId: string }) {
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
       <Alert tone="info">
         {IDENTITY_NOTICE} 제출한 뒤에는 내용을 고칠 수 없고, 접수 상태일 때만 철회할 수 있습니다.
       </Alert>

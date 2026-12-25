@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { SelectField, TextField, type SelectOption } from "@/components/ui/form-field";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import { createMeeting } from "../actions";
@@ -28,7 +29,7 @@ export function NewMeetingForm({
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
       <TextField label="제목" name="title" required maxLength={100} error={errors.title} />
       <div className="grid gap-5 sm:grid-cols-2">
         <DateTimePicker label="회의 일시" name="meeting_at" required defaultValue={defaultMeetingAt} hint="한국 시간" error={errors.meeting_at} />

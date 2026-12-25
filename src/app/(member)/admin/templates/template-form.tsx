@@ -1,10 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Skeleton } from "@/components/ui/detail";
 import { TextField } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import type { Json } from "@/lib/supabase/database.types";
@@ -18,10 +19,14 @@ const TemplateEditor = dynamic(() => import("./template-editor").then((m) => m.T
 
 export function TemplateForm({ templateId, name, blocks }: { templateId?: string; name: string; blocks: Json }) {
   const [state, formAction] = useActionState(saveTemplate, initialActionState);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === "success") formRef.current?.reset();
+  }, [state]);
   const [json, setJson] = useState(() => JSON.stringify(blocks));
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} onSubmit={keepInput(formAction)} className="space-y-4">
       {templateId && <input type="hidden" name="template_id" value={templateId} />}
       <input type="hidden" name="blocks" value={json} />
       <TextField label="이름" name="name" required maxLength={50} defaultValue={name} placeholder="전체회의" />
