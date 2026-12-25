@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import type { ActionState } from "@/lib/actions/result";
 import { initialActionState } from "@/lib/actions/result";
 import { DialogButton } from "@/components/ui/dialog-button";
@@ -9,6 +9,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { TextField } from "@/components/ui/form-field";
 import { SortableList } from "@/components/ui/sortable-list";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export type OrgItem = {
@@ -81,13 +82,22 @@ function CreateButton({ label, create }: { label: string; create: Action }) {
     create,
     initialActionState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (createState.status === "success") formRef.current?.reset();
+  }, [createState]);
   return (
     <DialogButton
       label={`${label} 추가`}
       title={`새 ${label} 추가`}
       icon="plus"
     >
-      <form action={createAction} className="space-y-3">
+      <form
+        ref={formRef}
+        action={createAction}
+        onSubmit={keepInput(createAction)}
+        className="space-y-3"
+      >
         <TextField
           label="이름"
           name="name"
@@ -151,7 +161,11 @@ function OrgRow({
             key: "edit",
             label: "수정",
             content: (
-              <form action={updateAction} className="space-y-3">
+              <form
+                action={updateAction}
+                onSubmit={keepInput(updateAction)}
+                className="space-y-3"
+              >
                 <input type="hidden" name="id" value={item.id} />
                 <TextField
                   id={`name-${item.id}`}

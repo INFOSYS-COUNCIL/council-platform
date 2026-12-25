@@ -10,6 +10,7 @@ import {
   type SelectOption,
 } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
 import {
@@ -35,7 +36,7 @@ export function NewTaskForm({
 
   // 실패하면 입력한 값을 그대로 두도록 defaultValue는 처음 한 번만 쓰인다
   return (
-    <form action={formAction} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
       <TextField label="제목" name="title" required maxLength={100} error={errors.title} />
       <TextareaField
         label="설명"

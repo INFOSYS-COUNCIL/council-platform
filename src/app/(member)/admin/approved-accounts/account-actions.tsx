@@ -8,6 +8,7 @@ import {
   type SelectOption,
 } from "@/components/ui/form-field";
 import { FormMessage } from "@/components/ui/form-message";
+import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState, type ActionState } from "@/lib/actions/result";
 import { ROLE_LABELS, ROLE_ORDER, type MemberRole } from "@/lib/auth/roles";
@@ -166,7 +167,7 @@ export function AccountActions({
         )}
 
         {mode === "update" && (
-          <form action={update} className="space-y-3">
+          <form action={update} onSubmit={keepInput(update)} className="space-y-3">
             <input type="hidden" name="accountId" value={account.id} />
             {!director && (
               <>
