@@ -19,6 +19,7 @@ import {
   photoImageUrls,
   validatePhotoFile,
 } from "@/lib/photos/content";
+import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -63,12 +64,13 @@ export function PhotoEditorSurface({
         pendingUploads.current += 1;
         onUploading?.(true);
         try {
+          const image = await shrinkImage(file, 2048);
           const ext =
-            file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+            image.type === "image/jpeg" ? "jpg" : image.type.split("/")[1];
           const path = `${postId}/${userId}/${crypto.randomUUID()}.${ext}`;
           const { error } = await createClient()
             .storage.from(PHOTO_BUCKET)
-            .upload(path, file, { contentType: file.type });
+            .upload(path, image, { contentType: image.type });
           if (error)
             throw new Error("사진을 올리지 못했습니다. 다시 시도해 주세요.");
           return photoImageUrl(path);

@@ -17,7 +17,7 @@ export function TemplateEditor({ initialBlocks, onChange }: { initialBlocks: Jso
     dictionary: MEETING_DICTIONARY,
     initialContent:
       Array.isArray(initialBlocks) && initialBlocks.length > 0 ? (initialBlocks as PartialBlock[]) : undefined,
-    // 템플릿에는 파일·이미지를 올리지 않는다(올릴 회의록이 아직 없다)
+    // 양식에는 파일·이미지를 올리지 않는다(올릴 회의록이 아직 없다)
     pasteHandler: ({ event, defaultPasteHandler }) => (event.clipboardData?.files.length ?? 0) > 0 || defaultPasteHandler(MARKDOWN_PASTE),
   });
 

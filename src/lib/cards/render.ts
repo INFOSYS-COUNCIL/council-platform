@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 import { fontCss, LINE_HEIGHT, shadowRgba, textTop, wrapText, type CardElement, type CardLayout, type CardTemplate } from "./model";
 import { buildPdf } from "./pdf";
@@ -65,7 +66,8 @@ export function layoutFrame(template: CardTemplate, layout: CardLayout | undefin
 }
 
 // 파일 하나를 그 기수 폴더에 올리고 경로를 돌려준다(국장 이상만 저장소 RLS가 허락한다)
-export async function uploadAsset(termId: string, file: File): Promise<string> {
+export async function uploadAsset(termId: string, original: File): Promise<string> {
+  const file = await shrinkImage(original, 2160);
   const ext = (file.name.split(".").pop() ?? "").toLowerCase();
   const contentType = FONT_TYPES[ext] ?? file.type;
   const path = `${termId}/${crypto.randomUUID()}.${ext}`;

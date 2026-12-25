@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge, MeetingStatusBadge } from "@/components/ui/badge";
 import { DialogButton } from "@/components/ui/dialog-button";
-import { Info, InfoList, Section, Skeleton } from "@/components/ui/detail";
+import { Section, Skeleton } from "@/components/ui/detail";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
@@ -20,8 +21,8 @@ import {
   type MeetingScope,
 } from "@/lib/meetings/labels";
 import { markdownFileName } from "@/lib/meetings/export";
-import { byEditAmount, type EditStat } from "@/lib/meetings/edit-stats";
-import { fetchEditStats, fetchMeetingState } from "@/lib/meetings/queries";
+import { byEditAmount } from "@/lib/meetings/edit-stats";
+import { fetchEditAmounts, fetchMeetingState } from "@/lib/meetings/queries";
 import {
   departmentSelectOptions,
   getTermOrgOptions,
@@ -29,19 +30,31 @@ import {
 } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import {
-  addMeetingEditor,
+  addMeetingEditors,
   changeMeetingStatus,
   deleteMeeting,
   removeMeetingEditor,
   setMeetingAuthor,
   updateMeeting,
 } from "../actions";
+import { MeetingEditorFields } from "../editor-fields";
 import { MeetingScopeFields } from "../scope-fields";
 import { MeetingEditor } from "./meeting-editor";
 
-export const metadata: Metadata = {
-  title: "회의록",
-};
+// 브라우저 탭에 회의록 제목을 보인다. 볼 수 없는 사람에게는 RLS가 제목을 주지 않는다
+export async function generateMetadata(
+  props: PageProps<"/meetings/[meetingId]">,
+): Promise<Metadata> {
+  await connection(); // 미리 그리지 않고 요청 때 만든다(로그인한 사람마다 다르다)
+  const { meetingId } = await props.params;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("meeting_minutes")
+    .select("title")
+    .eq("id", meetingId)
+    .maybeSingle();
+  return { title: data?.title ?? "회의록" };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,11 +104,11 @@ async function MeetingDetail({
   if (meeting.kind === "PAGE") redirect(`/pages/${meeting.id}`);
 
   let state;
-  let stats: Map<string, EditStat>;
+  let stats: Map<string, number>;
   try {
     [state, stats] = await Promise.all([
       fetchMeetingState(supabase, meetingId),
-      fetchEditStats(supabase, meetingId),
+      fetchEditAmounts(supabase, meetingId),
     ]);
   } catch {
     return <Alert>본문을 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
@@ -145,10 +158,8 @@ async function MeetingDetail({
         r.department_id ? [r.department_id] : [],
       );
   const hidden = <input type="hidden" name="meeting_id" value={meeting.id} />;
-  const candidates = memberSelectOptions(
-    org.members.filter(
-      (m) => m.role !== "EXECUTIVE" && !assignedEditors.has(m.userId),
-    ),
+  const candidates = org.members.filter(
+    (m) => m.role !== "EXECUTIVE" && !assignedEditors.has(m.userId),
   );
 
   // 관리 ⋯ 메뉴: 진행 상태·회의 정보·대표 작성자·삭제를 한곳에 모은다(화면에는 내용만 둔다)
@@ -159,7 +170,7 @@ async function MeetingDetail({
         key: "edit",
         label: "수정",
         content: (
-          <ActionForm action={updateMeeting} submitLabel="저장">
+          <ActionForm action={updateMeeting} submitLabel="저장" closeOnSuccess>
             {hidden}
             <TextField
               label="제목"
@@ -195,6 +206,7 @@ async function MeetingDetail({
           <ActionForm
             action={setMeetingAuthor}
             submitLabel="대표 작성자 바꾸기"
+            closeOnSuccess
           >
             {hidden}
             <SelectField
@@ -255,10 +267,20 @@ async function MeetingDetail({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         icon="doc"
         title={meeting.title}
+        description={[
+          `회의 ${formatDateTime(meeting.meeting_at, today)}`,
+          `대표 작성자 ${nameOf(meeting.author_id)}`,
+          `열람 ${scopeLabel}`,
+          meeting.confirmed_at &&
+            `최종 확정 ${formatDateTime(meeting.confirmed_at, today)}`,
+          meeting.event && "행사를 볼 수 있는 사람만",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           <span className="flex items-center gap-1">
             <MeetingStatusBadge status={meeting.status} />
@@ -282,26 +304,6 @@ async function MeetingDetail({
         </Alert>
       )}
 
-      <Section title="개요">
-        <InfoList>
-          <Info label="회의 일시">
-            {formatDateTime(meeting.meeting_at, today)}
-          </Info>
-          <Info label="대표 작성자">{nameOf(meeting.author_id)}</Info>
-          <Info label="열람 범위">{scopeLabel}</Info>
-          {meeting.confirmed_at && (
-            <Info label="최종 확정한 때">
-              {formatDateTime(meeting.confirmed_at, today)}
-            </Info>
-          )}
-        </InfoList>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          회장단, 만든 사람, 대표 작성자와 편집자는 열람 범위와 상관없이 볼 수
-          있습니다.
-          {meeting.event && " 행사를 볼 수 없는 사람은 볼 수 없습니다."}
-        </p>
-      </Section>
-
       <Section title="본문">
         <MeetingEditor
           meetingId={meeting.id}
@@ -320,14 +322,13 @@ async function MeetingDetail({
           !archived &&
           candidates.length > 0 && (
             <DialogButton label="+ 편집자 추가">
-              <ActionForm action={addMeetingEditor} submitLabel="편집자 추가">
+              <ActionForm
+                action={addMeetingEditors}
+                submitLabel="편집자 추가"
+                closeOnSuccess
+              >
                 {hidden}
-                <SelectField
-                  label="추가할 사람"
-                  name="user_id"
-                  options={candidates}
-                  placeholder="추가할 사람을 고르세요"
-                />
+                <MeetingEditorFields members={candidates} />
               </ActionForm>
             </DialogButton>
           )

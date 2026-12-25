@@ -2172,6 +2172,11 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_id"?: string }; Returns: undefined
                            },
+"meeting_edit_amounts":
+{ Args: { "p_meeting_id": string }; Returns: {
+              "amount": number,"user_id": string
+            }[]
+                           },
 "membership_responsibilities":
 { Args: { "p_membership_id": string }; Returns: {
               "assigned_open_tasks": number,"managed_open_tasks": number,"restricted_managed_tasks": number
@@ -2330,6 +2335,9 @@ isOneToOne: false
                            },
 "save_finance_web_version":
 { Args: { "p_doc_id": string,"p_expected_version": number,"p_file_name": string,"p_file_path": string }; Returns: number
+                           },
+"save_meeting_snapshot":
+{ Args: { "p_last_sequence_no": number,"p_meeting_id": string,"p_state": string,"p_state_vector": string }; Returns: undefined
                            },
 "save_meeting_update":
 { Args: { "p_client_update_id": string,"p_meeting_id": string,"p_update": string }; Returns: number

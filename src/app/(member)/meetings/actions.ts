@@ -47,14 +47,14 @@ export async function createMeeting(_prev: ActionState, formData: FormData): Pro
   let blocks: unknown = [];
   if (templateId) {
     const { data } = await supabase.from("meeting_templates").select("blocks").eq("id", templateId).maybeSingle();
-    if (!data) return actionFailure("입력값을 확인해 주세요.", { template_id: "사용할 수 없는 템플릿입니다." });
+    if (!data) return actionFailure("입력값을 확인해 주세요.", { template_id: "사용할 수 없는 양식입니다." });
     blocks = data.blocks;
   }
   let initial;
   try {
     initial = templateState(blocks);
   } catch {
-    return actionFailure("템플릿 본문을 읽지 못했습니다. 회장단에게 템플릿 수정을 요청해 주세요.");
+    return actionFailure("양식 본문을 읽지 못했습니다. 회장단에게 양식 수정을 요청해 주세요.");
   }
 
   const { data, error } = await supabase.rpc("create_meeting", {
@@ -119,12 +119,18 @@ export async function setMeetingAuthor(_prev: ActionState, formData: FormData): 
   return done(error, "대표 작성자를 바꿨습니다.");
 }
 
-export async function addMeetingEditor(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function addMeetingEditors(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { meetingId, supabase } = await meetingContext(formData);
-  const userId = text(formData, "user_id");
-  if (!userId) return actionFailure("추가할 편집자를 선택해 주세요.");
-  const { error } = await supabase.rpc("add_meeting_editor", { p_meeting_id: meetingId, p_user_id: userId });
-  return done(error, "편집자를 추가했습니다.");
+  const userIds = ids(formData, "editor_ids");
+  if (userIds.length === 0) return actionFailure("추가할 편집자를 선택해 주세요.");
+  const results = await Promise.all(
+    userIds.map((id) => supabase.rpc("add_meeting_editor", { p_meeting_id: meetingId, p_user_id: id })),
+  );
+  refresh();
+  // 그 사이 다른 사람이 이미 추가했으면(23505) 원하던 결과이므로 오류가 아니다
+  const error = results.find((r) => r.error && r.error.code !== "23505")?.error;
+  if (error) return actionFailure(`일부를 추가하지 못했습니다. ${rpcErrorMessage(error)}`);
+  return actionSuccess("편집자를 추가했습니다.");
 }
 
 export async function removeMeetingEditor(_prev: ActionState, formData: FormData): Promise<ActionState> {

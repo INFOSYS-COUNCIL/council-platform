@@ -1,6 +1,5 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
-import { editStats } from "./edit-stats";
 import { fromBytea } from "./labels";
 import { mergedState } from "./ydoc";
 
@@ -35,25 +34,25 @@ export async function fetchMeetingState(supabase: ServerClient, meetingId: strin
     if (data.length < 500) break;
   }
 
-  return { ...mergedState(fromBytea(snapshot.state_bytes), updates), lastSeq };
+  const merged = mergedState(fromBytea(snapshot.state_bytes), updates);
+  // 쌓인 Update가 많으면 합친 상태를 새 Snapshot으로 남겨 다음 열기를 빠르게 한다.
+  // 편집자가 아니거나 확정된 회의록이면 DB가 거부하는데, 보기에는 영향이 없으므로 결과를 무시한다.
+  if (updates.length >= SNAPSHOT_AFTER_UPDATES) {
+    await supabase.rpc("save_meeting_snapshot", {
+      p_meeting_id: meetingId,
+      p_state: merged.state,
+      p_state_vector: merged.vector,
+      p_last_sequence_no: lastSeq,
+    });
+  }
+  return { ...merged, lastSeq };
 }
 
-// 편집자별 수정량: 저장된 Update 전체를 보낸 사람별로 센다(읽기 권한은 RLS)
-export async function fetchEditStats(supabase: ServerClient, meetingId: string) {
-  const rows: { actor: string; update: Uint8Array }[] = [];
-  let lastSeq = 0;
-  for (;;) {
-    const { data, error } = await supabase
-      .from("meeting_crdt_updates")
-      .select("sequence_no, actor_id, update_bytes")
-      .eq("meeting_id", meetingId)
-      .gt("sequence_no", lastSeq)
-      .order("sequence_no")
-      .limit(500);
-    if (error) throw new Error("수정량을 불러오지 못했습니다.", { cause: error });
-    for (const r of data) rows.push({ actor: r.actor_id, update: fromBytea(r.update_bytes) });
-    if (data.length > 0) lastSeq = data[data.length - 1].sequence_no;
-    if (data.length < 500) break;
-  }
-  return editStats(rows);
+const SNAPSHOT_AFTER_UPDATES = 200;
+
+// 편집자별 수정량(저장한 크기 합계). 볼 수 없는 회의록이면 비어 있다
+export async function fetchEditAmounts(supabase: ServerClient, meetingId: string) {
+  const { data, error } = await supabase.rpc("meeting_edit_amounts", { p_meeting_id: meetingId });
+  if (error) throw new Error("수정량을 불러오지 못했습니다.", { cause: error });
+  return new Map(data.map((r) => [r.user_id, r.amount]));
 }
