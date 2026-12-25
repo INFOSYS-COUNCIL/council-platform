@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
+import { NotificationBell } from "./notification-bell";
 
 // 구성원 화면의 왼쪽 사이드바(Linear 방식). 넓은 화면에서는 항상 보이고,
 // 좁은 화면(375px 등)에서는 위쪽 막대의 "메뉴" 버튼으로 연다.
@@ -105,7 +106,7 @@ export function Sidebar({
   return (
     // 좁은 화면: 위쪽 고정 막대라 내용 위에 쌓는다(z-30). 넓은 화면: 쌓지 않아 회의록 편집기 메뉴가 사이드바 위로 보인다.
     <aside
-      className={`sticky top-0 z-30 shrink-0 border-b md:z-auto border-zinc-200 bg-sidebar md:h-screen md:border-r md:border-b-0 md:transition-[width] dark:border-zinc-800 ${collapsed ? "md:w-16" : "md:w-62"}`}
+      className={`sticky top-0 z-30 shrink-0 border-b md:z-auto border-zinc-200 bg-sidebar md:flex md:h-screen md:flex-col md:border-r md:border-b-0 md:transition-[width] dark:border-zinc-800 ${collapsed ? "md:w-16" : "md:w-62"}`}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) setOpenedAt(null);
       }}
@@ -122,11 +123,11 @@ export function Sidebar({
       >
         <Icon name={collapsed ? "expand" : "collapse"} />
       </button>
-      <div className="flex h-16 items-center justify-between gap-2 px-4 md:h-auto md:px-3 md:pt-4 md:pb-2">
+      <div className={`flex h-16 items-center gap-2 px-4 md:h-auto md:px-3 md:pt-4 md:pb-2 ${collapsed ? "md:flex-col" : ""}`}>
         {/* 로고를 누르면 첫 화면으로 */}
         <Link
           href="/"
-          className={`flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1 ${FOCUS}`}
+          className={`mr-auto flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1 ${FOCUS}`}
         >
           <CouncilLogo src={logoUrl} />
           <span className={`min-w-0 ${hideWide}`}>
@@ -140,6 +141,9 @@ export function Sidebar({
             )}
           </span>
         </Link>
+        <NotificationBell
+          panelClassName={collapsed ? "md:left-18" : "md:left-64"}
+        />
         <button
           type="button"
           aria-expanded={open}
@@ -155,7 +159,7 @@ export function Sidebar({
       <nav
         id="member-nav"
         aria-label="주 메뉴"
-        className={`${open ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] flex-col justify-between gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-zinc-200 px-3 pt-3 pb-4 md:flex md:h-[calc(100vh-4.5rem)] md:max-h-none md:border-t-0 md:pt-2 dark:border-zinc-800`}
+        className={`${open ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] flex-col justify-between gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-zinc-200 px-3 pt-3 pb-4 md:flex md:max-h-none md:min-h-0 md:flex-1 md:border-t-0 md:pt-2 dark:border-zinc-800`}
       >
         <div className="space-y-5">
           {groups.map((group) => (

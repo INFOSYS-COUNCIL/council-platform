@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(16);
+select plan(18);
 
 -- E: 회장단 / D: 재무국 국장 / M: 재무국 국원 / D2: 홍보국 국장 / M2: 홍보국 국원 / S: 학생(건의 작성자)
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -130,6 +130,22 @@ select is(
   (select count(*)::int from public.notifications where task_id = (select id from ids where name = 'task')),
   1,
   '새 업무가 생기면 / 회장단에게 / 알림이 간다'
+);
+insert into ids select 'n', id from public.notifications where task_id = (select id from ids where name = 'task');
+
+set local request.jwt.claims = '{"sub":"a3000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select public.mark_notifications_read((select id from ids where name = 'n'));
+set local request.jwt.claims = '{"sub":"e3000000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(
+  (select read_at from public.notifications where id = (select id from ids where name = 'n')),
+  null,
+  '다른 사람의 알림은 / 번호를 알아도 / 읽음으로 바꿀 수 없다'
+);
+select public.mark_notifications_read((select id from ids where name = 'n'));
+select ok(
+  (select read_at is not null from public.notifications where id = (select id from ids where name = 'n'))
+    and exists (select 1 from public.notifications where read_at is null),
+  '알림 하나를 열면 / 그 알림만 / 읽음이 된다'
 );
 select public.mark_notifications_read();
 select is(

@@ -2170,7 +2170,7 @@ isOneToOne: false
             }[]
                            },
 "mark_notifications_read":
-{ Args: Record<PropertyKey, never>; Returns: undefined
+{ Args: { "p_id"?: string }; Returns: undefined
                            },
 "membership_responsibilities":
 { Args: { "p_membership_id": string }; Returns: {
