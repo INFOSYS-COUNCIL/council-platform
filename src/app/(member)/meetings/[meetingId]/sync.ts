@@ -10,7 +10,8 @@ import * as Y from "yjs";
 export const REMOTE = "remote";
 export const PULL_PAGE = 500;
 
-export type SaveResult = { ok: true } | { ok: false; fatal: boolean; message: string };
+// seq: 이 묶음이 받은 순번
+export type SaveResult = { ok: true; seq: number } | { ok: false; fatal: boolean; message: string };
 
 export type SyncIo = {
   save(clientUpdateId: string, update: Uint8Array): Promise<SaveResult>;
@@ -33,6 +34,7 @@ export class MeetingSync {
   private stopped: string | null = null;
   private pulling = false;
   private pullAgain = false;
+  private signalled = 0;
   private disposed = true;
 
   constructor(
@@ -44,6 +46,7 @@ export class MeetingSync {
   ) {}
 
   // 내 변경 감지를 시작하고, 멈추는 함수를 돌려준다(React effect에서 다시 시작할 수 있다)
+  // 멈출 때 아직 보내지 않은 변경은 기다리지 않고 바로 보낸다
   start() {
     this.disposed = false;
     this.doc.on("update", this.onLocalUpdate);
@@ -51,8 +54,7 @@ export class MeetingSync {
     return () => {
       this.disposed = true;
       this.doc.off("update", this.onLocalUpdate);
-      if (this.timer) clearTimeout(this.timer);
-      this.timer = null;
+      void this.flushNow();
     };
   }
 
@@ -65,7 +67,10 @@ export class MeetingSync {
   }
 
   // Broadcast로 받은 순번. 이미 반영한 순번이면 무시한다.
+  // 내 묶음을 보내는 중이면 대개 그 묶음의 신호이므로 저장 응답을 받은 뒤에 판단한다.
   signal(seq: number) {
+    this.signalled = Math.max(this.signalled, seq);
+    if (this.inFlight && !this.retrying) return;
     if (seq > this.lastSeq) void this.pull();
   }
 
@@ -134,9 +139,13 @@ export class MeetingSync {
       this.retrying = false;
       this.emit();
       this.schedule();
-      void this.pull();
+      // 바로 다음 순번을 받았으면 그 사이 남의 변경이 없으므로 다시 읽지 않는다(저장마다 읽으면 DB 부하가 크다)
+      if (result.seq === this.lastSeq + 1 && !this.pulling) this.lastSeq = result.seq;
+      if (Math.max(result.seq, this.signalled) > this.lastSeq) void this.pull();
       return;
     }
+    // 저장이 막혀도 미뤄 둔 남의 변경은 읽는다
+    if (this.signalled > this.lastSeq) void this.pull();
     if (result.fatal) {
       this.stopped = result.message;
       this.retrying = false;

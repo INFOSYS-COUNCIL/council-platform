@@ -13,9 +13,10 @@ export async function GET(_request: Request, { params }: {
       !/^[0-9a-f-]{36}\.(png|jpg|webp)$/.test(fileName)) {
     return new NextResponse("사진을 찾을 수 없습니다.", { status: 404 });
   }
+  // 갤러리를 다시 열 때마다 사진을 새로 받지 않게 본인 브라우저에만 1시간 가까이 남긴다(전송량 절약)
   const supabase = await createClient();
   const { data, error } = await supabase.storage.from(PHOTO_BUCKET)
-    .createSignedUrl(`${photoId}/${ownerId}/${fileName}`, 60);
+    .createSignedUrl(`${photoId}/${ownerId}/${fileName}`, 3600);
   if (error || !data) return new NextResponse("사진을 찾을 수 없습니다.", { status: 404 });
-  return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "private, max-age=3000" } });
 }

@@ -6,6 +6,7 @@ import { MeetingSync, type SaveResult, type SyncIo } from "./sync";
 function fakeServer() {
   const rows: { id: string; seq: number; update: Uint8Array }[] = [];
   let failNext = 0;
+  let reads = 0;
   let deny: string | null = null;
   const listeners: ((seq: number) => void)[] = [];
   const io = (): SyncIo => ({
@@ -19,15 +20,17 @@ function fakeServer() {
         rows.push({ id, seq: rows.length + 1, update });
         listeners.forEach((l) => l(rows.length));
       }
-      return { ok: true };
+      return { ok: true, seq: rows.find((r) => r.id === id)!.seq };
     },
     async fetchAfter(seq) {
+      reads++;
       return rows.filter((r) => r.seq > seq).map(({ seq, update }) => ({ seq, update }));
     },
   });
   return {
     rows,
     io,
+    reads: () => reads,
     onBroadcast: (l: (seq: number) => void) => listeners.push(l),
     failTimes: (n: number) => (failNext = n),
     denyAll: (message: string) => (deny = message),
@@ -104,6 +107,41 @@ describe("MeetingSync", () => {
     a.getText("t").insert(0, "y");
     await tick();
     expect(server.rows).toHaveLength(0);
+  });
+
+  it("혼자 쓸 때는 저장한 뒤 DB를 다시 읽지 않고, 남의 변경이 끼면 읽는다", async () => {
+    const server = fakeServer();
+    const a = new Y.Doc();
+    const b = new Y.Doc();
+    const syncA = started(new MeetingSync(a, 0, server.io(), undefined, 1));
+    const syncB = started(new MeetingSync(b, 0, server.io(), undefined, 1));
+    server.onBroadcast((seq) => syncA.signal(seq)); // 저장 응답보다 신호가 먼저 온다
+    a.getText("t").insert(0, "가");
+    await syncA.flushNow();
+    a.getText("t").insert(1, "나");
+    await syncA.flushNow();
+    expect(syncA.lastSeq).toBe(2);
+    expect(server.reads()).toBe(0);
+
+    b.getText("t").insert(0, "다");
+    await syncB.flushNow(); // 순번 3
+    a.getText("t").insert(2, "라");
+    await syncA.flushNow();
+    await tick();
+    expect(text(a)).toContain("다");
+    expect(syncA.lastSeq).toBe(4);
+  });
+
+  it("입력 직후 화면을 떠나도 남은 변경을 저장한다", async () => {
+    const server = fakeServer();
+    const a = new Y.Doc();
+    const sync = new MeetingSync(a, 0, server.io(), undefined, 10_000);
+    const stop = sync.start();
+    a.getText("t").insert(0, "x");
+    stop();
+    await tick();
+    expect(server.rows).toHaveLength(1);
+    expect(sync.status.unsaved).toBe(0);
   });
 
   it("이미 반영한 순번 신호는 무시하고, 빠진 순번은 DB에서 채운다", async () => {

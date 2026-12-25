@@ -51,7 +51,7 @@ export function ManageMenu({
     if (!menuAt) return;
     menuRef.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
-      ?.focus();
+      ?.focus({ preventScroll: true });
     const close = () => setMenuAt(null);
     const onPointer = (e: PointerEvent) => {
       const target = e.target as Node;
@@ -71,6 +71,12 @@ export function ManageMenu({
     };
   }, [menuAt]);
 
+  // 보관하기처럼 처리되면 그 항목이 없어지는 경우, 빈 창이 남지 않게 닫는다
+  const gone = selected !== null && !current;
+  useEffect(() => {
+    if (gone) dialogRef.current?.close();
+  }, [gone]);
+
   if (items.length === 0) return null;
 
   const openDialog = (key: string) => {
@@ -79,7 +85,7 @@ export function ManageMenu({
     setMenuAt(null);
     if (item.onSelect) {
       item.onSelect();
-      buttonRef.current?.focus();
+      buttonRef.current?.focus({ preventScroll: true });
       return;
     }
     setSelected(key);
@@ -110,7 +116,7 @@ export function ManageMenu({
       ) ?? []),
     ];
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    buttons[(i + step + buttons.length) % buttons.length]?.focus();
+    buttons[(i + step + buttons.length) % buttons.length]?.focus({ preventScroll: true });
   };
 
   return (
@@ -147,7 +153,7 @@ export function ManageMenu({
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               setMenuAt(null);
-              buttonRef.current?.focus();
+              buttonRef.current?.focus({ preventScroll: true });
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               moveFocus(1);
@@ -182,7 +188,7 @@ export function ManageMenu({
       <dialog
         ref={dialogRef}
         aria-labelledby={`${id}-title`}
-        onClose={() => buttonRef.current?.focus()}
+        onClose={() => buttonRef.current?.focus({ preventScroll: true })}
         className={`m-auto ${current?.wide ? "w-[min(52rem,calc(100vw-2rem))]" : "w-[min(30rem,calc(100vw-2rem))]"} rounded-xl border border-zinc-200 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/40 dark:border-zinc-800`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">

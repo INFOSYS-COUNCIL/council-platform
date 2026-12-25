@@ -53,9 +53,7 @@ async function NewMeetingContent() {
       }
       members={memberSelectOptions(org.members)}
       // 회장단은 지정하지 않아도 편집할 수 있어 편집자 후보에서 뺀다(QA 3차)
-      editorCandidates={memberSelectOptions(
-        org.members.filter((m) => m.role !== "EXECUTIVE"),
-      )}
+      editorCandidates={org.members.filter((m) => m.role !== "EXECUTIVE")}
       departments={departmentSelectOptions(org.departments)}
       templates={templates.data.map((t) => ({ value: t.id, label: t.name }))}
     />
