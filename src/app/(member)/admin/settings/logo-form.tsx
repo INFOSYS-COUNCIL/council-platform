@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CouncilLogo } from "@/components/ui/council-logo";
 import { FormMessage } from "@/components/ui/form-message";
 import { actionFailure, initialActionState } from "@/lib/actions/result";
+import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 import { saveLogo } from "./actions";
 
@@ -38,10 +39,16 @@ export function LogoForm({ logoUrl }: { logoUrl: string }) {
             error: authError,
           } = await supabase.auth.getUser();
           if (authError || !user) throw new Error("다시 로그인해 주세요.");
-          path = `${user.id}/${crypto.randomUUID()}.${TYPES[file.type]}`;
+          // 화면에서 가장 크게 72px로 보인다. 모든 화면에 뜨므로 작게 줄이고 오래 캐시한다(주소가 매번 새로 생긴다)
+          const image = await shrinkImage(file, 256);
+          path = `${user.id}/${crypto.randomUUID()}.${TYPES[image.type]}`;
           const { error } = await supabase.storage
             .from("council-branding")
-            .upload(path, file, { contentType: file.type, upsert: false });
+            .upload(path, image, {
+              contentType: image.type,
+              cacheControl: "31536000",
+              upsert: false,
+            });
           if (error)
             throw new Error(
               "사진을 업로드하지 못했습니다. 다시 시도해 주세요.",

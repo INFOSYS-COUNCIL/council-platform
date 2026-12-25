@@ -226,7 +226,7 @@ function meetingItems(
         key: "edit",
         label: "수정",
         content: (
-          <ActionForm action={updateMeeting} submitLabel="저장">
+          <ActionForm action={updateMeeting} submitLabel="저장" closeOnSuccess>
             {hidden}
             <TextField
               label="제목"

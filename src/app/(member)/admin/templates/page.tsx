@@ -63,7 +63,7 @@ async function TemplatesContent({
     <>
       {data.length === 0 ? (
         <p className="text-sm">
-          아직 템플릿이 없습니다. 아래에서 새 템플릿을 만들어 주세요.
+          아직 양식이 없습니다. 아래에서 새 양식을 만들어 주세요.
         </p>
       ) : (
         <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
@@ -76,7 +76,7 @@ async function TemplatesContent({
                 {t.name} {!t.is_active && <Badge tone="muted">사용 중지</Badge>}
               </span>
               <ManageMenu
-                title="템플릿 관리"
+                title="양식 관리"
                 subtitle={t.name}
                 items={[
                   {
@@ -105,7 +105,7 @@ async function TemplatesContent({
                       >
                         <p className="text-sm">
                           {t.is_active
-                            ? "새 회의록을 만들 때 이 템플릿이 목록에 보이지 않게 합니다."
+                            ? "새 회의록을 만들 때 이 양식이 목록에 보이지 않게 합니다."
                             : "새 회의록을 만들 때 다시 고를 수 있게 합니다."}
                         </p>
                         <input type="hidden" name="template_id" value={t.id} />
@@ -124,7 +124,7 @@ async function TemplatesContent({
                     content: (
                       <ActionForm action={deleteTemplate} submitLabel="삭제">
                         <p className="text-sm">
-                          템플릿을 완전히 삭제합니다. 이 템플릿으로 만든 회의록이
+                          양식을 완전히 삭제합니다. 이 양식으로 만든 회의록이
                           있으면 삭제할 수 없고, 대신 사용 중지할 수 있습니다.
                         </p>
                         <input type="hidden" name="template_id" value={t.id} />
@@ -138,7 +138,7 @@ async function TemplatesContent({
         </ul>
       )}
 
-      <Section title={editing ? `"${editing.name}" 수정` : "새 템플릿 만들기"}>
+      <Section title={editing ? `"${editing.name}" 수정` : "새 양식 만들기"}>
         <span id="template-editor" />
         {editing && (
           <Link

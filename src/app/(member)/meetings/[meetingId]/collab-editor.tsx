@@ -10,12 +10,13 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { applyAwarenessUpdate, Awareness, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { ManageMenu } from "@/components/ui/manage-menu";
 import { useColorScheme } from "@/components/ui/theme-picker";
 import { rpcErrorMessage } from "@/lib/actions/result";
 import { blocksFilePaste, MARKDOWN_PASTE, MEETING_DICTIONARY, MEETING_IMAGE_MAX_BYTES, MEETING_IMAGE_TYPES, MeetingSlashMenu } from "@/lib/meetings/editor-parts";
 import { fromBytea, MEETING_FRAGMENT, toBytea } from "@/lib/meetings/labels";
 import { meetingSchema } from "@/lib/meetings/schema";
+import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 import { createPageFromEditor } from "../../pages/actions";
 import { MeetingSync, PULL_PAGE, REMOTE, type SyncStatus } from "./sync";
@@ -77,10 +78,11 @@ export function CollabEditor({
       // 올린 이미지는 /api/meeting-images/... 고정 주소로 본문에 들어가고, 볼 수 있는 사람만 연다.
       uploadFile: async (file: File) => {
         if (!MEETING_IMAGE_TYPES.includes(file.type)) throw new Error("PNG·JPG·WEBP·GIF 이미지만 넣을 수 있습니다.");
-        if (file.size > MEETING_IMAGE_MAX_BYTES) throw new Error("이미지는 한 장에 5MB까지 넣을 수 있습니다.");
-        const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+        const image = await shrinkImage(file, 2048);
+        if (image.size > MEETING_IMAGE_MAX_BYTES) throw new Error("이미지는 한 장에 5MB까지 넣을 수 있습니다.");
+        const ext = image.type.split("/")[1].replace("jpeg", "jpg");
         const path = `${meetingId}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage.from("meeting-images").upload(path, file, { contentType: file.type });
+        const { error } = await supabase.storage.from("meeting-images").upload(path, image, { contentType: image.type });
         if (error) throw new Error("이미지를 올리지 못했습니다. 다시 시도해 주세요.");
         return `/api/meeting-images/${path}`;
       },
@@ -100,12 +102,12 @@ export function CollabEditor({
     () =>
       new MeetingSync(doc, initialSeq, {
         async save(clientUpdateId, update) {
-          const { error } = await supabase.rpc("save_meeting_update", {
+          const { data, error } = await supabase.rpc("save_meeting_update", {
             p_meeting_id: meetingId,
             p_client_update_id: clientUpdateId,
             p_update: toBytea(update),
           });
-          if (!error) return { ok: true };
+          if (!error) return { ok: true, seq: data };
           // 권한 회수(42501)·확정·보관(55000)·잘못된 변경(22023)은 다시 보내도 같다
           const fatal = ["42501", "55000", "22023"].includes(error.code ?? "");
           return { ok: false, fatal, message: rpcErrorMessage(error) };
@@ -127,11 +129,17 @@ export function CollabEditor({
   useEffect(() => sync.start(), [sync]);
 
   useEffect(() => {
+    let left = false;
     const beforeUnload = (e: BeforeUnloadEvent) => {
-      if (sync.status.unsaved > 0) e.preventDefault();
+      const { unsaved, stopped } = sync.status;
+      if (unsaved > 0 && !(left && stopped)) e.preventDefault();
     };
     window.addEventListener("beforeunload", beforeUnload);
-    return () => window.removeEventListener("beforeunload", beforeUnload);
+    return () => {
+      left = true;
+      // 다른 화면으로 가도 저장을 계속 시도하므로, 끝나기 전에 탭을 닫으면 여전히 경고한다
+      if (sync.status.unsaved === 0) window.removeEventListener("beforeunload", beforeUnload);
+    };
   }, [sync]);
 
   useEffect(() => {
@@ -270,19 +278,25 @@ blockquote{border-left:3px solid #ccc;margin-left:0;padding-left:12px;color:#555
   const onEditorPaste = () => undoManager()?.stopCapturing();
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <p aria-live="polite" className="text-zinc-600 dark:text-zinc-400">
+    <div className="overflow-clip rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
+      {/* 긴 글을 내려도 저장 상태가 보이게 위에 붙여 둔다(좁은 화면은 위쪽 막대 64px 아래). overflow-hidden이면 붙지 않는다 */}
+      <div className="sticky top-16 z-20 flex items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-1.5 text-sm md:top-0 dark:border-zinc-800 dark:bg-zinc-900">
+        <p aria-live="polite" className="min-w-0 flex-1 truncate text-zinc-600 dark:text-zinc-400">
           접속 중 {online.length}명{online.length > 0 && `: ${online.join(", ")}`}
           {!connected && " · 연결 끊김, 다시 연결하는 중"}
         </p>
-        <p role="status" className={status.stopped || status.retrying ? "font-medium text-red-700 dark:text-red-400" : "font-medium text-coral-800 dark:text-coral-300"}>
+        <p role="status" className={status.stopped || status.retrying ? "font-medium text-danger" : "shrink-0 text-muted"}>
           {saveLabel}
         </p>
-        <span className="flex gap-2">
-          <Button type="button" variant="secondary" onClick={saveMarkdown}>md로 저장</Button>
-          <Button type="button" variant="secondary" onClick={savePdf}>PDF로 저장</Button>
-        </span>
+        <ManageMenu
+          title="파일로 받기"
+          label="파일로 받기"
+          icon="download"
+          items={[
+            { key: "pdf", label: "PDF", onSelect: () => void savePdf() },
+            { key: "md", label: "Markdown(.md)", onSelect: saveMarkdown },
+          ]}
+        />
       </div>
       {status.stopped && (
         <Alert>
