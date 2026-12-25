@@ -189,7 +189,7 @@ async function TasksContent({
               {task.due_date && ` · 마감 ${formatDate(task.due_date, today)}`}
             </span>
           </span>
-          <span className="flex flex-wrap gap-1">
+          <span className="flex flex-wrap items-center gap-1">
             {canStatus ? (
               <StatusMenu
                 taskId={task.id}
@@ -202,7 +202,8 @@ async function TasksContent({
             ) : (
               <TaskStatusBadge status={task.status} />
             )}
-            {canManage && !archived ? (
+            {/* 보통은 배지가 없어 빈 버튼이 되므로 메뉴도 두지 않는다 */}
+            {canManage && !archived && task.priority !== "NORMAL" ? (
               <StatusMenu
                 taskId={task.id}
                 field="priority"
