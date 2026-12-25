@@ -35,7 +35,6 @@ import {
 } from "@/lib/schedules/week";
 import { handlerFilter } from "@/lib/suggestions/handler";
 import { createClient } from "@/lib/supabase/server";
-import { NotificationBell, type NotificationItem } from "./notification-bell";
 
 export const metadata: Metadata = {
   title: "대시보드",
@@ -68,15 +67,6 @@ function DashboardSkeleton() {
 const TASK_FIELDS =
   "id, title, status, due_date, department:departments(name), mine:task_assignees()";
 const OPEN_SUGGESTION_STATUSES = ["RECEIVED", "IN_REVIEW"] as const;
-
-const NOTIFICATION_TEXT = {
-  TASK_CREATED: "새 업무",
-  FINANCE_REVIEW: "재무 문서 1차 검토 요청",
-  SUGGESTION_SUBMITTED: "새 건의가 접수됐습니다",
-  SUGGESTION_ASSIGNED: "건의가 배정됐습니다",
-} as const;
-
-// 알림은 수신자에게만 표시한다. 제목은 RLS로 볼 수 있을 때만 붙인다.
 
 async function DashboardContent({
   searchParams,
@@ -123,8 +113,6 @@ async function DashboardContent({
     meetings,
     suggestions,
     overdue,
-    notifications,
-    unread,
     dueToday,
     review,
   ] = await Promise.all([
@@ -171,10 +159,6 @@ async function DashboardContent({
           return suggestionScope ? q.or(suggestionScope) : q;
         })(),
     summaryTasks().lt("due_date", today),
-    supabase.from("notifications")
-      .select("id, kind, created_at, read_at, task:tasks(id, title), suggestion:suggestions(id, title)")
-      .order("created_at", { ascending: false }).limit(20),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
     summaryTasks().eq("due_date", today),
     summaryTasks().eq("status", "REVIEW"),
   ]);
@@ -188,29 +172,6 @@ async function DashboardContent({
   const upcomingCount = upcomingDays.reduce(
     (n, d) => n + byDay.get(d)!.length,
     0,
-  );
-
-  const notificationItems: NotificationItem[] = (notifications?.data ?? []).map(
-    (item) => {
-      const kind = item.kind as keyof typeof NOTIFICATION_TEXT;
-      const target = item.task
-        ? { title: item.task.title, href: `/tasks/${item.task.id}` }
-        : item.suggestion
-          ? {
-              title: item.suggestion.title,
-              href: `/council/suggestions/${item.suggestion.id}`,
-            }
-          : null;
-      return {
-        id: item.id,
-        text: target
-          ? `${NOTIFICATION_TEXT[kind] ?? "알림"}: ${target.title}`
-          : (NOTIFICATION_TEXT[kind] ?? "알림"),
-        href: target?.href ?? null,
-        when: formatDateTime(item.created_at, today),
-        unread: item.read_at === null,
-      };
-    },
   );
 
   return (
@@ -228,13 +189,6 @@ async function DashboardContent({
           icon="home"
           title="대시보드"
           description="오늘 처리할 업무와 예정된 일정을 확인하세요."
-          actions={
-              <NotificationBell
-                key={`${unread?.count}:${notificationItems.map((n) => n.id).join()}`}
-                items={notificationItems}
-                unreadCount={unread?.count ?? 0}
-              />
-          }
         />
       </div>
       <div
@@ -297,11 +251,6 @@ async function DashboardContent({
           </Link>
         ))}
       </div>
-      {(notifications?.error || unread?.error) && (
-        <p role="alert" className="text-sm text-danger">
-          알림을 불러오지 못했습니다. 새로고침해 주세요.
-        </p>
-      )}
       {links.data && links.data.length > 0 && (
         <nav aria-label="바로가기" className="flex flex-wrap gap-2">
           {links.data.map((link) => (
