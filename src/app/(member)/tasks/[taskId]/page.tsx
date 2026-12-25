@@ -393,7 +393,8 @@ async function TaskDetail({
         ) : (
           <TaskStatusBadge status={task.status} />
         )}
-        {canEditInfo ? (
+        {/* 보통은 배지가 없어 빈 버튼이 되므로 메뉴도 두지 않는다 */}
+        {canEditInfo && task.priority !== "NORMAL" ? (
           <StatusMenu
             taskId={task.id}
             field="priority"

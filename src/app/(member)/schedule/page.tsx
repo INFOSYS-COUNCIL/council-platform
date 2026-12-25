@@ -216,7 +216,7 @@ async function ScheduleContent({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800">
         <nav
           aria-label="일정 보기"
-          className="mb-2 flex overflow-hidden rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800"
+          className="mb-2 grid w-full grid-cols-3 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 sm:flex sm:w-auto dark:border-zinc-800 dark:bg-zinc-800"
         >
           {MODES.map(([m, label, icon]) => (
             <Link
@@ -230,9 +230,10 @@ async function ScheduleContent({
               aria-current={mode === m ? "page" : undefined}
               aria-label={label}
               title={label}
-              className={`grid size-11 place-items-center border-r border-zinc-200 last:border-r-0 dark:border-zinc-800 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "text-muted hover:text-foreground"}`}
+              className={`flex h-11 items-center justify-center gap-1.5 text-sm sm:w-11 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "bg-surface text-muted hover:text-foreground"}`}
             >
               <Icon name={icon} className="size-5" />
+              <span className="sm:hidden">{label}</span>
             </Link>
           ))}
         </nav>
