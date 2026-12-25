@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
+import { NotificationBell } from "./notification-bell";
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "홈", icon: "home" },
@@ -27,12 +28,15 @@ export function StudentNav({
   loggedIn,
   overlay = false,
   reviewer = false,
+  bell = false,
   end,
 }: {
   loggedIn: boolean;
   overlay?: boolean;
   // 학생회가 아니지만 모집 열람자로 지정된 사람에게 지원서 검토 메뉴를 보인다
   reviewer?: boolean;
+  // 학생에게만 종을 보인다. 학생회 구성원이 학생 화면을 볼 때는 학생회 알림이 섞이지 않게 숨긴다
+  bell?: boolean;
   end?: ReactNode;
 }) {
   const path = usePathname();
@@ -64,31 +68,37 @@ export function StudentNav({
   return (
     <>
       <header
-        className={`hidden bg-surface/95 backdrop-blur-lg sm:block ${
+        className={`${bell ? "" : "hidden sm:block"} bg-surface/95 backdrop-blur-lg ${
           overlay
             ? "absolute inset-x-0 top-0 z-40 overflow-y-hidden [scrollbar-gutter:stable]"
             : "sticky top-0 z-30"
         }`}
       >
-        <nav
-          aria-label="학생 메뉴"
-          className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5"
-        >
-          {items.map((item, i) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              prefetch={false}
-              aria-current={item.href === current ? "page" : undefined}
-              className={`${tab(item.href)} ${!end && i === items.length - 1 ? "ml-auto" : ""}`}
-            >
-              {item.label}
-            </Link>
-          ))}
-          {end && (
-            <div className="ml-auto flex shrink-0 items-center">{end}</div>
+        {/* 폰에서는 종만 남는다 */}
+        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-end gap-2 px-5">
+          <nav
+            aria-label="학생 메뉴"
+            className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex"
+          >
+            {items.map((item, i) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                aria-current={item.href === current ? "page" : undefined}
+                className={`${tab(item.href)} ${!end && i === items.length - 1 ? "ml-auto" : ""}`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {end && (
+              <div className="ml-auto flex shrink-0 items-center">{end}</div>
+            )}
+          </nav>
+          {bell && (
+            <NotificationBell panelClassName="lg:right-[max(1rem,calc(50vw-36rem))]" />
           )}
-        </nav>
+        </div>
       </header>
       {/* 폰: 아래 고정 탭바. 본문은 아래 여백(pb-24)으로 가리지 않게 한다 */}
       <nav

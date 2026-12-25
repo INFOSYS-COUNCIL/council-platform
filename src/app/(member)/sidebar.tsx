@@ -142,7 +142,7 @@ export function Sidebar({
           </span>
         </Link>
         <NotificationBell
-          panelClassName={collapsed ? "md:left-18" : "md:left-64"}
+          panelClassName={collapsed ? "md:right-auto md:left-18" : "md:right-auto md:left-64"}
         />
         <button
           type="button"

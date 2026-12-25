@@ -13,6 +13,7 @@ import {
 import {
   getActiveMembership,
   getCurrentUserId,
+  getRealMembership,
   isRecruitmentViewer,
 } from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
@@ -224,6 +225,7 @@ async function HomeNav() {
     <StudentNav
       loggedIn={!!userId}
       reviewer={reviewer}
+      bell={!!userId && !(await getRealMembership())}
       overlay
       end={
         <Suspense fallback={null}>
