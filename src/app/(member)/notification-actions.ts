@@ -1,6 +1,6 @@
 "use server";
 
-import { requireMember } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   actionFailure,
@@ -11,7 +11,7 @@ import {
 
 // 본인의 알림만 읽음으로 바꾼다. id가 없으면 모두 바꾼다.
 export async function markNotificationsRead(id?: string): Promise<ActionState> {
-  await requireMember("/dashboard");
+  await requireUser("/");
   const supabase = await createClient();
   const { error } = await supabase.rpc("mark_notifications_read", { p_id: id });
   if (error) return actionFailure(rpcErrorMessage(error));

@@ -155,10 +155,10 @@ select is(
 );
 
 set local request.jwt.claims = '{"sub":"a3000000-0000-0000-0000-000000000001","role":"authenticated"}';
-select is(
-  (select count(*)::int from public.notifications),
-  0,
-  '일반 국원에게는 / 업무·건의 알림이 / 가지 않는다'
+select results_eq(
+  $$ select kind from public.notifications $$,
+  $$ values ('TASK_ASSIGNED') $$,
+  '일반 국원에게는 / 새 업무·건의 알림은 가지 않고 / 배정 알림만 간다'
 );
 
 insert into ids select 'page', public.create_task_page((select id from ids where name = 'task'), '\x00'::bytea, '\x00'::bytea);
