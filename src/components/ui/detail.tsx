@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 // action: 소제목 오른쪽에 두는 작은 버튼(예: "+ 일정 추가")
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode; }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}
@@ -16,7 +16,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 
 export function InfoList({ children }: { children: ReactNode; }) {
   return (
-    <dl className="grid gap-x-6 gap-y-4 rounded-xl border border-zinc-200 bg-surface p-5 sm:grid-cols-2 dark:border-zinc-800">
+    <dl className="grid gap-x-6 gap-y-4 rounded-xl border border-zinc-200 bg-surface p-4 sm:grid-cols-2 dark:border-zinc-800">
       {children}
     </dl>
   );
@@ -26,7 +26,7 @@ export function Info({ label, children }: { label: string; children: ReactNode; 
   return (
     <div>
       <dt className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium">{children}</dd>
+      <dd className="mt-0 text-sm font-medium">{children}</dd>
     </div>
   );
 }

@@ -6,8 +6,8 @@ import { TASK_STATUS_LABELS, TASK_STATUS_ORDER } from "@/lib/tasks/labels";
 // 일정 색을 어떤 일정에 쓰는지 알려 주는 도움말. 기준 문장은 colors.ts의 usage 한곳에서 관리한다.
 export function ColorGuideButton() {
   return (
-    <DialogButton label="색 기준" title="일정 색 기준" icon="palette" variant="secondary">
-      <div className="space-y-5 text-sm">
+    <DialogButton label="색 기준" title="일정 색 기준" icon="palette" kind="dialog" variant="secondary">
+      <div className="space-y-6 text-sm">
         <p className="text-zinc-600 dark:text-zinc-400">
           같은 종류의 일정은 같은 색으로 넣어 달력에서 한눈에 구분되게 합니다. 행사·회의처럼 날짜를 함께 알아야 하는 것은 일정으로, 카드뉴스 제작·공지글 작성·장소 예약처럼 담당자가 하는 일은 업무로 만듭니다. 우리가 주최에 들어가면 코랄, 학교·외부 기관이 주최하면 초록입니다.
         </p>
@@ -47,8 +47,8 @@ function ColorList({
       <h3 className="font-semibold">{title}</h3>
       <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         {rows.map((r) => (
-          <li key={r.key} className="flex items-start gap-3 px-3 py-2.5">
-            <span aria-hidden="true" className={`mt-1 size-3 shrink-0 rounded-full ${r.dot}`} />
+          <li key={r.key} className="flex items-start gap-2 px-4 py-2">
+            <span aria-hidden="true" className={`mt-2 size-3 shrink-0 rounded-full ${r.dot}`} />
             <span className="w-10 shrink-0 font-medium">{r.name}</span>
             <span className="min-w-0 text-zinc-700 dark:text-zinc-300">{r.text}</span>
           </li>

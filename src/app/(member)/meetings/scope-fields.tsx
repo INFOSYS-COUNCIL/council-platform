@@ -5,7 +5,7 @@ import type { SelectOption } from "@/components/ui/form-field";
 import { MEETING_SCOPE_LABELS, MEETING_SCOPES, type MeetingScope } from "@/lib/meetings/labels";
 
 const CHOICE =
-  "flex gap-3 rounded-md border border-zinc-300 p-3 has-checked:border-coral-700 dark:border-zinc-700 dark:has-checked:border-coral-400";
+  "flex gap-2 rounded-md border border-zinc-300 p-4 has-checked:border-coral-700 dark:border-zinc-700 dark:has-checked:border-coral-400";
 
 // 회의록 만들기·수정이 함께 쓰는 열람 범위 칸. 이름: scope, department_ids
 export function MeetingScopeFields({
@@ -23,7 +23,7 @@ export function MeetingScopeFields({
   return (
     <fieldset className="space-y-2" aria-describedby="scope-hint">
       <legend className="text-sm font-medium">
-        열람 범위 <span className="ml-1 text-red-700 dark:text-red-400">(필수)</span>
+        열람 범위 <span className="ml-2 text-danger">(필수)</span>
       </legend>
       {MEETING_SCOPES.map((s) => (
         <label key={s} className={CHOICE}>
@@ -33,7 +33,7 @@ export function MeetingScopeFields({
             value={s}
             checked={scope === s}
             onChange={() => setScope(s)}
-            className="mt-1 accent-coral-700"
+            className="mt-2 accent-coral-700"
           />
           <span>
             <span className="block font-medium">{MEETING_SCOPE_LABELS[s].label}</span>
@@ -57,8 +57,8 @@ export function MeetingScopeFields({
           ))}
         </div>
       )}
-      {error && <p className="text-sm text-red-700 dark:text-red-400">{error}</p>}
-      <p id="scope-hint" className="rounded-md bg-coral-50 p-3 text-sm text-coral-950 dark:bg-zinc-900 dark:text-coral-200">
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <p id="scope-hint" className="rounded-md bg-coral-50 p-4 text-sm text-coral-950 dark:bg-zinc-900 dark:text-coral-200">
         범위와 상관없이 <strong>회장단, 만든 사람, 대표 작성자와 편집자</strong>는 항상 볼 수 있습니다.
       </p>
     </fieldset>

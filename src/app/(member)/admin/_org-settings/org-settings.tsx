@@ -44,7 +44,7 @@ export function OrgSettings({
   );
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted">≡ 손잡이를 끌어 순서를 바꿉니다.</p>
         {create && <CreateButton label={label} create={create} />}
       </div>
@@ -69,7 +69,7 @@ export function OrgSettings({
             ),
           }))}
           onReorder={reorder}
-          className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800"
+          className="workspace-list"
           itemClassName="items-center px-2 py-2"
         />
       )}
@@ -96,7 +96,7 @@ function CreateButton({ label, create }: { label: string; create: Action }) {
         ref={formRef}
         action={createAction}
         onSubmit={keepInput(createAction)}
-        className="space-y-3"
+        className="space-y-2"
       >
         <TextField
           label="이름"
@@ -143,12 +143,12 @@ function OrgRow({
   );
   return (
     <div
-      className={`flex items-center justify-between gap-3 pr-2 ${item.is_active ? "" : "opacity-65"}`}
+      className={`flex items-center justify-between gap-2 pr-2 ${item.is_active ? "" : "opacity-65"}`}
     >
       <p className="min-w-0 font-medium">
         {item.name}
         {!item.is_active && (
-          <span className="ml-1 text-sm font-normal text-zinc-600 dark:text-zinc-400">
+          <span className="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">
             · 사용 중지
           </span>
         )}
@@ -164,7 +164,7 @@ function OrgRow({
               <form
                 action={updateAction}
                 onSubmit={keepInput(updateAction)}
-                className="space-y-3"
+                className="space-y-2"
               >
                 <input type="hidden" name="id" value={item.id} />
                 <TextField
@@ -189,7 +189,7 @@ function OrgRow({
             key: "active",
             label: item.is_active ? "사용 중지" : "다시 사용",
             content: (
-              <form action={activeAction} className="space-y-3">
+              <form action={activeAction} className="space-y-2">
                 <p className="text-sm">
                   {item.is_active
                     ? `이 ${label}을(를) 더 이상 고를 수 없게 합니다. 지금 소속된 사람이 있으면 중지되지 않습니다. 기록은 남습니다.`
@@ -213,7 +213,7 @@ function OrgRow({
             label: "삭제",
             danger: true,
             content: (
-              <form action={removeAction} className="space-y-3">
+              <form action={removeAction} className="space-y-2">
                 <p className="text-sm">{`이 ${label}을(를) 완전히 삭제합니다. 되돌릴 수 없습니다. 이 ${label}을(를) 쓰는 구성원이나 기록이 있으면 지워지지 않으니, 그때는 사용 중지해 주세요.`}</p>
                 <input type="hidden" name="id" value={item.id} />
                 <SubmitButton>삭제</SubmitButton>

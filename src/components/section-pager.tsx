@@ -45,6 +45,13 @@ export function SectionPager({ className, children }: { className?: string; chil
       if (move(dir)) {
         e.preventDefault();
         consumed = true;
+      } else if (
+        (dir < 0 ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1) &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        // 더 갈 곳이 없으면 고무줄처럼 살짝 당겨졌다 돌아온다
+        consumed = true;
+        el.animate({ translate: ["0 0", `0 ${dir * -24}px`, "0 0"] }, { duration: 360, easing: "ease-out" });
       }
     };
 

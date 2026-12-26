@@ -17,7 +17,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 px-4 py-10">
+    <div className="mx-auto max-w-xl space-y-4 px-4 py-6">
       <Alert>불러오지 못했습니다.</Alert>
       <Button onClick={() => retry()}>다시 시도</Button>
     </div>

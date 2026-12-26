@@ -98,7 +98,7 @@ export function XlsxPreview({ path }: { path: string }) {
       <div
         role="tablist"
         aria-label="시트"
-        className="flex flex-wrap gap-1 border-b border-zinc-200 dark:border-zinc-800"
+        className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-zinc-800"
       >
         {sheets.map((s, i) => (
           <button
@@ -107,7 +107,7 @@ export function XlsxPreview({ path }: { path: string }) {
             role="tab"
             aria-selected={i === active}
             onClick={() => setActive(i)}
-            className={`text-action ${`-mb-px rounded-t-lg px-3 py-2 text-sm ${i === active ? "border border-zinc-200 border-b-surface bg-surface font-semibold dark:border-zinc-800" : "text-muted"}`}`}
+            className={`text-action ${`-mb-px rounded-t-lg px-4 py-2 text-sm ${i === active ? "border border-zinc-200 border-b-surface bg-surface font-semibold dark:border-zinc-800" : "text-muted"}`}`}
           >
             {s.name}
           </button>
@@ -118,12 +118,12 @@ export function XlsxPreview({ path }: { path: string }) {
           <table className="border-collapse text-xs tabular-nums">
             <thead>
               <tr>
-                <th className="sticky top-0 left-0 z-10 bg-zinc-100 px-2 py-1 dark:bg-zinc-800" />
+                <th className="sticky top-0 left-0 z-10 bg-zinc-100 px-2 py-2 dark:bg-zinc-800" />
                 {Array.from({ length: sheet.cols }, (_, i) => (
                   <th
                     key={i}
                     scope="col"
-                    className="sticky top-0 min-w-20 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800"
+                    className="sticky top-0 min-w-20 bg-zinc-100 px-2 py-2 font-semibold text-muted dark:bg-zinc-800"
                   >
                     {colName(i)}
                   </th>
@@ -135,7 +135,7 @@ export function XlsxPreview({ path }: { path: string }) {
                 <tr key={r}>
                   <th
                     scope="row"
-                    className="sticky left-0 bg-zinc-100 px-2 py-1 font-semibold text-muted dark:bg-zinc-800"
+                    className="sticky left-0 bg-zinc-100 px-2 py-2 font-semibold text-muted dark:bg-zinc-800"
                   >
                     {r + 1}
                   </th>
@@ -143,7 +143,7 @@ export function XlsxPreview({ path }: { path: string }) {
                     <td
                       key={i}
                       title={c.formula ? "수식 칸(업로드 당시 값)" : undefined}
-                      className={`max-w-56 truncate border border-zinc-200 px-2 py-1 dark:border-zinc-800 ${c.formula ? "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" : ""} ${c.bold ? "font-semibold" : ""}`}
+                      className={`max-w-56 truncate border border-zinc-200 px-2 py-2 dark:border-zinc-800 ${c.formula ? "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" : ""} ${c.bold ? "font-semibold" : ""}`}
                     >
                       {c.text}
                     </td>

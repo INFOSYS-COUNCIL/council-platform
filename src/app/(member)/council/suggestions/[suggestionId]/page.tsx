@@ -106,12 +106,11 @@ async function CouncilSuggestion({
   const assignee = org.members.find((m) => m.userId === s.assigned_user_id);
 
   return (
-    <div className="space-y-8">
-      <SecondaryLinkButton href="/council/suggestions">
-        ← 받은 건의
+    <div className="space-y-6">
+      <SecondaryLinkButton icon="arrow-left" href="/council/suggestions">받은 건의
       </SecondaryLinkButton>
       <PageHeader icon="chat" title={s.title} />
-      <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 pb-5 text-sm text-muted dark:border-zinc-800">
+      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-4 text-sm text-muted dark:border-zinc-800">
         <SuggestionStatusBadge status={s.status} />
         <span>
           {new Date(s.created_at).toLocaleString("ko-KR", {
@@ -126,10 +125,10 @@ async function CouncilSuggestion({
         </span>
       </div>
       {closed && <Alert tone="info">작성자가 철회한 건의입니다.</Alert>}
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <Section title="건의 내용">
-            <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-5 leading-relaxed dark:border-zinc-800">
+            <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-4 leading-relaxed dark:border-zinc-800">
               {s.content}
             </p>
           </Section>
@@ -140,7 +139,7 @@ async function CouncilSuggestion({
             ) : !messages || messages.length === 0 ? (
               <p className="text-sm">아직 남긴 글이 없습니다.</p>
             ) : (
-              <ol className="space-y-3">
+              <ol className="space-y-2">
                 {messages.map((m) => (
                   <li
                     key={m.id}
@@ -250,7 +249,7 @@ async function CouncilSuggestion({
                           <input type="hidden" name="message_id" value={m.id} />
                         </ActionForm>
                       )}
-                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                       {m.writer?.display_name?.trim() || m.writer?.email} ·{" "}
                       {new Date(m.updated_at ?? m.created_at).toLocaleString(
                         "ko-KR",
@@ -277,9 +276,9 @@ async function CouncilSuggestion({
         </div>
         <aside className="space-y-4">
           {!closed && (
-            <div className="space-y-5 rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800">
+            <div className="space-y-6 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
               <h2 className="font-semibold">처리</h2>
-              <div className="space-y-5">
+              <div className="space-y-6">
                 <ActionForm
                   action={changeSuggestionStatus}
                   submitLabel="상태 바꾸기"
@@ -326,7 +325,7 @@ async function CouncilSuggestion({
               </div>
             </div>
           )}
-          <div className="space-y-2 rounded-xl border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+          <div className="space-y-2 rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
             <h2 className="font-semibold">담당</h2>
             <p className="text-muted">
               {s.department?.name ?? "미배정"}
@@ -334,7 +333,7 @@ async function CouncilSuggestion({
             </p>
           </div>
           {isExecutive && (
-            <div className="space-y-2 rounded-xl border border-zinc-200 p-5 text-sm dark:border-zinc-800">
+            <div className="space-y-2 rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
               <h2 className="font-semibold">
                 작성자{" "}
                 <span className="font-normal text-muted">· 회장단만 보임</span>

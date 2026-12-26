@@ -1,6 +1,7 @@
 @import url("https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css");
 @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
+@import "./colors.css";
 @custom-variant dark (&:where([data-color-scheme="dark"], [data-color-scheme="dark"] *));
 
 :root,
@@ -15,8 +16,9 @@
   --accent-hover: var(--brand-light-hover, #9c2c22);
   --accent-soft: var(--brand-soft, #fdf3f2);
   --on-accent: #ffffff;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
+  --danger: #a63232;
+  --danger-bg: #f9e8e6;
+  --shade: 15 23 42;
   color-scheme: light;
 }
 :root[data-color-scheme="dark"],
@@ -35,7 +37,8 @@
     var(--surface)
   );
   --on-accent: #0c111b;
-  --danger: #fca5a5;
+  --shade: 0 0 0;
+  --danger: #f0aaa6;
   --danger-bg: #3f1a25;
   color-scheme: dark;
 }
@@ -57,7 +60,22 @@
     "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
+@theme inline {
+  /* 그림자는 연하고 넓게 퍼뜨린다 */
+  --shadow-xs: 0 2px 12px rgb(var(--shade) / 0.04);
+  --shadow-sm: 0 4px 24px rgb(var(--shade) / 0.05);
+  --shadow-md: 0 8px 32px rgb(var(--shade) / 0.06);
+  --shadow-lg: 0 12px 48px rgb(var(--shade) / 0.08);
+  --shadow-xl: 0 24px 80px rgb(var(--shade) / 0.1);
+  --shadow-2xl: 0 24px 96px rgb(var(--shade) / 0.12);
+}
 @theme {
+  /* 안쪽 둥글기 = 바깥 둥글기 − 여백. 안쪽(버튼·입력칸)은 언제나 8px이므로
+     여백 16 카드는 24(xl), 여백 24 카드는 32(2xl), 여백 8 메뉴는 16(.menu-pop) */
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
   --color-coral-50: #fdf3f2;
   --color-coral-100: #fbe8e5;
   --color-coral-200: #f8c8c1;
@@ -120,21 +138,15 @@ button:disabled {
 .text-action {
   background: var(--color-zinc-100);
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: none;
   color: var(--foreground);
-  transition: none;
-  scale: 1;
 }
 [data-color-scheme="dark"] .text-action {
   background: var(--color-zinc-800);
 }
 .text-action:is([role="menuitem"], [role="option"], [role="tab"], .text-tab) {
   background: transparent;
-}
-/* 만들기·등록·저장 같은 버튼은 알약 모양(필터 칩처럼 둥글게). 메뉴 항목·탭은 그대로 둔다 */
-.text-action:not([role="menuitem"], [role="option"], [role="tab"], .text-tab) {
-  border-radius: 9999px;
 }
 .text-action-primary {
   background: var(--accent);
@@ -178,10 +190,6 @@ button:disabled {
   ) {
   background: var(--accent-soft);
 }
-.text-action:not(:disabled):is(:hover, :active, :focus-visible) {
-  scale: 1;
-  box-shadow: none;
-}
 .text-action.text-danger {
   color: var(--danger);
 }
@@ -198,9 +206,9 @@ button:disabled {
 }
 .workspace-panel {
   border: 1px solid var(--color-zinc-200);
-  border-radius: 12px;
+  border-radius: 24px;
   background: var(--surface);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.03);
+  box-shadow: 0 4px 24px rgb(var(--shade) / 0.04);
 }
 [data-color-scheme="dark"] .workspace-panel {
   border-color: var(--color-zinc-800);
@@ -209,19 +217,19 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 0.75rem;
+  gap: 0.5rem;
   padding: 1rem;
   border: 1px solid var(--color-zinc-200);
-  border-radius: 12px;
+  border-radius: 24px;
   background: var(--surface);
 }
 [data-color-scheme="dark"] .workspace-toolbar {
   border-color: var(--color-zinc-800);
 }
 .workspace-list {
-  overflow: hidden;
+  overflow: clip; /* hidden이면 스크롤 상자가 되어 아래 등장 효과가 멈춘다 */
   border: 1px solid var(--color-zinc-200);
-  border-radius: 12px;
+  border-radius: 24px;
   background: var(--surface);
 }
 [data-color-scheme="dark"] .workspace-list {
@@ -251,41 +259,22 @@ button:disabled {
   background: var(--surface);
   font-family: var(--font-sans);
 }
-.detail-drawer {
-  margin: auto 0 0;
-  width: 100%;
-  max-width: none;
-  max-height: 85dvh;
-  padding: 0;
-  color: var(--foreground);
-  border: 1px solid var(--color-zinc-200);
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 0.2);
-}
-.detail-drawer::backdrop {
-  background: rgb(9 16 27 / 0.35);
-  backdrop-filter: blur(2px);
-}
-[data-color-scheme="dark"] .detail-drawer {
-  border-color: var(--color-zinc-800);
-}
-@media (min-width: 768px) {
-  .detail-drawer {
-    margin: 0 0 0 auto;
-    width: min(580px, 90vw);
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 
@@ -300,8 +289,8 @@ button:disabled {
   --border-input: #9c6b3c;
   --accent: var(--brand-light);
   --on-accent: #ffffff;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
+  --danger: #a63232;
+  --danger-bg: #f9e8e6;
   --font-sans:
     "Galmuri11", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic",
     system-ui, sans-serif;
@@ -420,15 +409,19 @@ button:disabled {
 /* 움직임은 사용자 조작에만 반응하며, 모션 축소 설정을 존중한다. */
 a,
 button {
-  transition-property:
-    background-color, color, border-color, box-shadow, transform;
-  transition-duration: 160ms;
-  transition-timing-function: ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    translate 240ms var(--spring),
+    scale 360ms var(--spring);
 }
 @media (hover: hover) {
   .workspace-panel[href]:hover {
     border-color: color-mix(in srgb, var(--accent) 24%, var(--color-zinc-200));
-    box-shadow: 0 6px 20px rgb(15 23 42 / 0.06);
+    box-shadow: 0 12px 48px rgb(var(--shade) / 0.08);
   }
   .workspace-list a:hover > span:first-child {
     color: var(--accent);
@@ -439,6 +432,7 @@ input:not([type="checkbox"]):not([type="radio"]):not(
   ):focus-visible,
 select:focus-visible,
 textarea:focus-visible {
+  border-color: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
@@ -446,9 +440,404 @@ textarea:focus-visible {
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--color-zinc-300);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.05);
+  box-shadow: 0 4px 24px rgb(var(--shade) / 0.06);
 }
 /* 콜아웃: 빈 줄 안내 문구("텍스트를 입력하거나 /를…")가 상자 오른쪽 밖으로 밀려 보여서 콜아웃에서는 숨긴다 */
 .bn-block-content[data-content-type="callout"]::after {
   content: none !important;
+}
+
+/* ── 누르면 살짝 작아졌다가 튕기듯 돌아온다 ── */
+:root {
+  --spring: linear(0, 0.36 12%, 0.86 26%, 1.08 40%, 1.04 54%, 0.99 70%, 1);
+}
+.text-action:not(.sidebar-collapse):active:not(:disabled) {
+  scale: 0.96;
+  transition-duration: 160ms, 160ms, 160ms, 160ms, 160ms, 240ms, 80ms;
+}
+
+/* ── 탭 밑줄(tab-bar.tsx)과 필터 칩 ── */
+.text-action.text-tab[aria-current],
+.text-action.text-tab[aria-pressed="true"] {
+  background: transparent;
+  color: var(--foreground);
+}
+.tab-line {
+  position: absolute;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  transition:
+    left 280ms cubic-bezier(0.2, 0, 0, 1),
+    width 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ── 숫자 굴리기(count-up.tsx) ── */
+.digit {
+  display: block;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.digit > span {
+  display: block;
+  height: 1lh;
+}
+@starting-style {
+  .digit {
+    transform: none !important;
+  }
+}
+
+/* ── + 버튼: 마우스를 올리거나 키보드로 고를 때만 글자가 나온다. 손가락으로 쓰는 화면에서는 늘 보인다 ── */
+@media (hover: hover) {
+  .plus-button > span {
+    max-width: 0;
+    margin-left: -0.5rem;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+      max-width 280ms cubic-bezier(0.2, 0, 0, 1),
+      margin-left 280ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 160ms;
+  }
+  .plus-button:is(:hover, :focus-visible) > span,
+  .empty-state .plus-button > span {
+    max-width: 14rem;
+    margin-left: 0;
+    opacity: 1;
+  }
+}
+
+/* ── 팝오버(메뉴)·툴팁·토스트. 닫을 때는 열리던 중이어도 바로 사라진다 ── */
+/* 창마다 정하는 위치(top-16 등)가 이기도록 낮은 층에 둔다 */
+@layer components {
+  .menu-pop {
+    inset: auto;
+  }
+}
+.menu-pop {
+  margin: 0;
+  padding: 0.5rem;
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--color-zinc-200);
+  border-radius: 16px;
+  box-shadow: 0 12px 48px rgb(var(--shade) / 0.12);
+  animation: pop-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-color-scheme="dark"] .menu-pop {
+  border-color: var(--color-zinc-700);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+.tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-zinc-900);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+[data-color-scheme="dark"] .tip {
+  background: var(--color-zinc-100);
+  color: var(--color-zinc-900);
+}
+.toast {
+  border-radius: 16px;
+  box-shadow: 0 12px 48px rgb(var(--shade) / 0.2);
+  animation: toast-in 360ms var(--spring);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ── 창(dialog.tsx). 누른 자리에서 커지고, 폰에서는 아래에서 올라온다 ── */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  opacity: 0;
+  transform: scale(0.8);
+  transform-origin: var(--press-x, 50%) var(--press-y, 50%);
+  transition:
+    opacity 160ms,
+    transform 280ms cubic-bezier(0.2, 0, 0, 1),
+    translate 360ms var(--spring),
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+.sheet[open] {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transform: none;
+}
+.sheet::backdrop {
+  background: rgb(9 16 27 / 0.35);
+  opacity: 0;
+  transition:
+    opacity 160ms,
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+.sheet-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--color-zinc-200);
+  border-radius: 32px;
+  box-shadow: 0 24px 96px rgb(var(--shade) / 0.16);
+}
+[data-color-scheme="dark"] .sheet-in {
+  border-color: var(--color-zinc-800);
+}
+.sheet[data-kind="wide"] .sheet-in {
+  width: min(56rem, 100%);
+}
+.sheet[data-kind="confirm"] .sheet-in {
+  width: min(26rem, 100%);
+}
+@media (min-width: 640px) {
+  .sheet[data-kind="drawer"] {
+    padding: 0;
+    transform: translateX(100%);
+  }
+  .sheet[data-kind="drawer"][open] {
+    place-items: stretch end;
+    transform: none;
+  }
+  .sheet[data-kind="drawer"] .sheet-in {
+    width: min(36rem, 90vw);
+    border-width: 0 0 0 1px;
+    border-radius: 32px 0 0 32px;
+  }
+}
+@media (max-width: 639.98px) {
+  .sheet:is([data-kind="modal"], [data-kind="wide"], [data-kind="drawer"]) {
+    padding: 1.5rem 0 0;
+    transform: translateY(100%);
+  }
+  .sheet:is([data-kind="modal"], [data-kind="wide"], [data-kind="drawer"])[open] {
+    place-items: end stretch;
+    transform: none;
+  }
+  .sheet:is([data-kind="modal"], [data-kind="wide"], [data-kind="drawer"]) .sheet-in {
+    width: 100%;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 32px 32px 0 0;
+    /* 위로 고무줄처럼 늘릴 때 아래가 비지 않게 한다 */
+    box-shadow: 0 48px 0 var(--surface);
+  }
+}
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+  @media (min-width: 640px) {
+    .sheet[data-kind="drawer"][open] {
+      transform: translateX(100%);
+    }
+  }
+  @media (max-width: 639.98px) {
+    .sheet:is([data-kind="modal"], [data-kind="wide"], [data-kind="drawer"])[open] {
+      transform: translateY(100%);
+    }
+  }
+}
+/* 창 안의 다음 단계는 오른쪽에서, 이전 단계는 왼쪽에서 들어온다 */
+.step-next {
+  animation: step-in 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.step-back {
+  --from: -48px;
+  animation: step-in 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 48px));
+  }
+}
+
+/* ── 지운 줄은 그 자리에서 접히고, 되돌리면 다시 펼쳐진다 ── */
+:is(li, tr) {
+  interpolate-size: allow-keywords;
+}
+:is(li, tr)[data-gone] {
+  display: none;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  border-width: 0 !important;
+}
+:is(li, tr):has(.menu-pop, .sheet, button[aria-haspopup]) {
+  transition:
+    height 240ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 160ms,
+    display 240ms allow-discrete;
+}
+
+/* ── 스크롤: 줄이 차례로 올라오고, 제목 줄은 위에 붙고, 첫 화면은 조금 느리게 따라온다 ── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * {
+    animation: rise 360ms cubic-bezier(0.2, 0, 0, 1) backwards;
+    animation-delay: calc(min(sibling-index(), 12) * 40ms);
+  }
+  @supports (animation-timeline: view()) {
+    .workspace-list > li,
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    /* 맨 위에서는 배경이 비치고, 내용이 밑으로 지나가기 시작하면 바탕을 깐다 */
+    .page-header {
+      animation: header-fill linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 48px;
+    }
+    .parallax {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes header-fill {
+  to {
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    backdrop-filter: blur(12px);
+  }
+}
+/* 최대 96px까지만 밀린다 */
+@keyframes drift {
+  to {
+    transform: translateY(96px);
+    opacity: 0.4;
+  }
+}
+@media (min-width: 768px) {
+  .page-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-block: 1rem;
+  }
+  .student-shell .page-header {
+    top: 3.5rem; /* 학생 메뉴 아래 */
+  }
+  /* 편집 도구 모음처럼 이미 위에 붙는 것이 있는 화면에서는 겹치지 않게 제목은 그냥 둔다 */
+  :has(> .page-header):has(.sticky) > .page-header {
+    position: static;
+  }
+}
+
+/* ── 화면 이동(page-transition.tsx): 안으로 들어가면 오른쪽에서, 돌아오면 왼쪽에서 ── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-forward) {
+  --from: -48px;
+  animation: 120ms ease-in both page-out;
+}
+::view-transition-new(.page-forward) {
+  --from: 48px;
+  animation: 280ms cubic-bezier(0.2, 0, 0, 1) 60ms both page-in;
+}
+::view-transition-old(.page-back) {
+  --from: 48px;
+  animation: 120ms ease-in both page-out;
+}
+::view-transition-new(.page-back) {
+  --from: -48px;
+  animation: 280ms cubic-bezier(0.2, 0, 0, 1) 60ms both page-in;
+}
+::view-transition-old(.page-fade) {
+  animation: 120ms ease-in both page-out;
+}
+::view-transition-new(.page-fade) {
+  animation: 200ms ease-out 60ms both page-in;
+}
+::view-transition-group(.move) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+
+/* ── 저장 중: 버튼은 잠기고(disabled) 아이콘 자리에 스피너가 돈다 ── */
+button[aria-busy="true"] {
+  pointer-events: none;
+}
+button[aria-busy="true"] > svg {
+  display: none;
+}
+button[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.4px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* 칸을 떠난 뒤 값이 형식에 맞지 않으면 테두리로 알린다(입력하는 동안에는 알리지 않는다) */
+:is(input, select, textarea):user-invalid:not(:focus) {
+  border-color: var(--danger);
 }

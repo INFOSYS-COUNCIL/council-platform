@@ -20,7 +20,7 @@ export function Pagination({
       {page > 1 && (
         <Link
           href={hrefFor(page - 1)}
-          className={`text-action inline-flex min-h-11 items-center px-3 py-2 font-semibold text-muted ${FOCUS_RING}`}
+          className={`text-action inline-flex min-h-12 items-center px-4 py-2 font-semibold text-muted ${FOCUS_RING}`}
         >
           이전
         </Link>
@@ -31,7 +31,7 @@ export function Pagination({
       {page < totalPages && (
         <Link
           href={hrefFor(page + 1)}
-          className={`text-action inline-flex min-h-11 items-center px-3 py-2 font-semibold text-muted ${FOCUS_RING}`}
+          className={`text-action inline-flex min-h-12 items-center px-4 py-2 font-semibold text-muted ${FOCUS_RING}`}
         >
           다음
         </Link>
@@ -56,7 +56,7 @@ export function PillLink({
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={`text-action text-tab inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap px-3 py-2 text-sm ${FOCUS_RING} ${current ? "font-semibold text-foreground" : "font-medium text-muted"} ${variant === "tab" ? "mb-0.5" : ""}`}
+      className={`text-action inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap py-2 text-sm ${FOCUS_RING} ${current ? "font-semibold text-foreground" : "font-medium text-muted"} ${variant === "tab" ? "text-tab px-0" : "chip px-4"}`}
     >
       {children}
     </Link>

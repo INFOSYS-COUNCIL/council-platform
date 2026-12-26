@@ -33,9 +33,9 @@ import { useTemplateAssets } from "@/lib/cards/use-assets";
 import { saveTemplate } from "../../actions";
 
 const BTN =
-  "text-action text-muted inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
+  "text-action text-muted inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 const INPUT =
-  "rounded-lg border border-border-input bg-surface px-3 py-2 text-sm";
+  "rounded-lg border border-border-input bg-surface px-4 py-2 text-sm";
 
 // 틀 편집기(국장 이상): 크기·배경색·배경 그림·글꼴 파일과 장 모양(템플릿: 표지·본문·달력 등)마다 배경과 요소 배치를 정한다.
 // 요소는 마우스로 끌어 옮기고, 고정 요소(카드뉴스에서 못 고침)와 고칠 수 있는 칸을 나눈다.
@@ -196,7 +196,7 @@ export function TemplateEditor({
   const globalSettings = (
     <>
       <div className="space-y-4">
-        <label className="space-y-1 text-sm font-medium">
+        <label className="space-y-2 text-sm font-medium">
           <span className="block">틀 이름</span>
           <input
             className={INPUT}
@@ -205,7 +205,7 @@ export function TemplateEditor({
             onChange={(e) => update({ name: e.target.value }, "name")}
           />
         </label>
-        <label className="space-y-1 text-sm font-medium">
+        <label className="space-y-2 text-sm font-medium">
           <span className="block">크기</span>
           <select
             className={INPUT}
@@ -290,7 +290,7 @@ export function TemplateEditor({
   const layoutSettings = layout ? (
     <>
       <div className="space-y-4">
-        <label className="space-y-1 text-sm font-medium">
+        <label className="space-y-2 text-sm font-medium">
           <span className="block">템플릿 이름</span>
           <input
             className={`${INPUT} w-36`}
@@ -361,7 +361,7 @@ export function TemplateEditor({
   ) : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div
         className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-surface p-2 dark:border-zinc-800"
         role="toolbar"
@@ -382,7 +382,7 @@ export function TemplateEditor({
           variant="secondary"
           icon="undo"
           aria-label="되돌리기"
-          title="되돌리기 (Ctrl+Z)"
+          data-tip="되돌리기 (Ctrl+Z)"
           disabled={!history.canUndo}
           onClick={undo}
         />
@@ -390,7 +390,7 @@ export function TemplateEditor({
           variant="secondary"
           icon="redo"
           aria-label="다시 하기"
-          title="다시 하기 (Ctrl+Shift+Z)"
+          data-tip="다시 하기 (Ctrl+Shift+Z)"
           disabled={!history.canRedo}
           onClick={redo}
         />
@@ -485,7 +485,7 @@ export function TemplateEditor({
               },
             ]}
           />
-          <Button icon="save" disabled={busy || !dirty} onClick={save}>
+          <Button icon="save" aria-busy={busy} disabled={busy || !dirty} onClick={save}>
             {busy ? "저장 중…" : dirty ? "저장" : "저장됨"}
           </Button>
         </div>
@@ -500,7 +500,7 @@ export function TemplateEditor({
       {layout && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[52px_minmax(0,1fr)_300px]">
           <div
-            className="flex gap-2 rounded-xl border border-zinc-200 bg-surface p-1 lg:flex-col lg:self-start dark:border-zinc-800"
+            className="flex gap-2 rounded-xl border border-zinc-200 bg-surface p-2 lg:flex-col lg:self-start dark:border-zinc-800"
             role="toolbar"
             aria-label="요소 편집 도구"
           >
@@ -508,25 +508,25 @@ export function TemplateEditor({
               variant="secondary"
               icon="cursor"
               aria-label="선택 해제"
-              title="선택 해제"
+              data-tip="선택 해제"
               onClick={() => setSelectedId(null)}
             />
             <Button
               variant="secondary"
               icon="text"
               aria-label="글 추가"
-              title="글 추가"
+              data-tip="글 추가"
               onClick={() => addElement("text")}
             />
             <Button
               variant="secondary"
               icon="square"
               aria-label="상자 추가"
-              title="상자 추가"
+              data-tip="상자 추가"
               onClick={() => addElement("box")}
             />
           </div>
-          <div className="min-w-0 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-950 sm:p-5">
+          <div className="min-w-0 rounded-xl bg-zinc-100 p-4 dark:bg-zinc-950 sm:p-4">
             {/* 이 템플릿 설정: 이름·배경 */}
 
             <CardStage

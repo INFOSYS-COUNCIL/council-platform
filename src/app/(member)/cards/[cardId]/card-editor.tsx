@@ -31,9 +31,9 @@ import { useTemplateAssets } from "@/lib/cards/use-assets";
 import { saveCard } from "../actions";
 
 const BTN =
-  "text-action text-muted inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
+  "text-action text-muted inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 const PRIMARY =
-  "text-action text-action-primary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
+  "text-action text-action-primary inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 
 // 카드뉴스 편집기: 틀의 장 모양(템플릿)으로 페이지를 더하고, 고칠 수 있는 칸의 글·크기·색·위치·순서를 바꾼 뒤 PNG·JPEG·PDF로 내려받는다.
 // 틀에 고정된 요소(상단 문구 등)는 고를 수 없고 항상 지금 틀 모양을 따른다. 페이지에서 고친 내용은 이 카드뉴스에만 저장된다.
@@ -288,12 +288,12 @@ export function CardEditor({
   const currentLayout = slide && layoutOf(slide);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-60 flex-1 space-y-1 text-sm font-medium">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="min-w-60 flex-1 space-y-2 text-sm font-medium">
           <span className="block">제목</span>
           <input
-            className="w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-border-input bg-surface px-4 py-2 text-sm"
             value={title}
             maxLength={100}
             disabled={!canEdit}
@@ -307,7 +307,7 @@ export function CardEditor({
           <button
             type="button"
             className={`text-action ${PRIMARY}`}
-            disabled={busy || !dirty}
+            aria-busy={busy} disabled={busy || !dirty}
             onClick={save}
           >
             {busy ? "저장 중…" : dirty ? "저장" : "저장됨"}
@@ -315,14 +315,14 @@ export function CardEditor({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
         {canEdit && (
           <>
             <Button
               variant="secondary"
               icon="undo"
               aria-label="되돌리기"
-              title="되돌리기 (Ctrl+Z)"
+              data-tip="되돌리기 (Ctrl+Z)"
               disabled={!history.canUndo}
               onClick={undo}
             />
@@ -330,7 +330,7 @@ export function CardEditor({
               variant="secondary"
               icon="redo"
               aria-label="다시 하기"
-              title="다시 하기 (Ctrl+Shift+Z)"
+              data-tip="다시 하기 (Ctrl+Shift+Z)"
               disabled={!history.canRedo}
               onClick={redo}
             />
@@ -347,7 +347,7 @@ export function CardEditor({
           </>
         )}
         <div className="ml-auto">
-          <DialogButton label="다운로드" icon="download">
+          <DialogButton label="다운로드" icon="download" kind="dialog">
             <div className="space-y-4">
               <SelectMenu
                 label="다운로드 범위"
@@ -370,7 +370,7 @@ export function CardEditor({
               />
               <Button
                 icon="download"
-                disabled={busy || slides.length === 0}
+                aria-busy={busy} disabled={busy || slides.length === 0}
                 onClick={download}
               >
                 {busy ? "다운로드 중…" : "다운로드"}
@@ -386,11 +386,11 @@ export function CardEditor({
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[9rem_minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[9rem_minmax(0,1fr)_20rem]">
         {/* 페이지 목록: 작은 미리보기를 눌러 이동 */}
         <nav
           aria-label="페이지"
-          className="flex gap-3 overflow-x-auto pb-2 lg:max-h-[80vh] lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pb-0"
+          className="flex gap-2 overflow-x-auto pb-2 lg:max-h-[80vh] lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:pb-0"
         >
           {slides.map((s, i) => {
             const layout = layoutOf(s);
@@ -425,7 +425,7 @@ export function CardEditor({
                   setIndex(i);
                   setSelectedId(null);
                 }}
-                className={`w-24 shrink-0 rounded-lg border-2 p-1 text-left lg:w-full ${dragOver === i && dragFrom !== i ? "border-dashed border-blue-500" : i === at ? "border-accent" : "border-transparent hover:border-border-input"} ${dragFrom === i ? "opacity-40" : ""}`}
+                className={`w-24 shrink-0 rounded-lg border-2 p-2 text-left lg:w-full ${dragOver === i && dragFrom !== i ? "border-dashed border-blue-500" : i === at ? "border-accent" : "border-transparent hover:border-border-input"} ${dragFrom === i ? "opacity-40" : ""}`}
               >
                 <SlideThumb
                   frame={layoutFrame(template, layout)}
@@ -433,7 +433,7 @@ export function CardEditor({
                   assets={assetsFor(layout)}
                   width={128}
                 />
-                <span className="mt-1 block truncate text-xs tabular-nums">
+                <span className="mt-2 block truncate text-xs tabular-nums">
                   {i + 1}. {layout?.name ?? "장"}
                 </span>
               </button>
@@ -451,11 +451,11 @@ export function CardEditor({
           )}
         </nav>
 
-        <div className="min-w-0 space-y-3 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-950 sm:p-5">
+        <div className="min-w-0 space-y-2 rounded-xl bg-zinc-100 p-4 dark:bg-zinc-950 sm:p-4">
           {picking && (
             <section
               aria-label="새 페이지 템플릿 고르기"
-              className="space-y-3 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
+              className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold">
@@ -469,13 +469,13 @@ export function CardEditor({
                   닫기
                 </button>
               </div>
-              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
                 {template.layouts.map((l) => (
                   <li key={l.id}>
                     <button
                       type="button"
                       onClick={() => addSlide(l.id)}
-                      className="w-full rounded-lg border-2 border-transparent p-1 text-left hover:border-accent focus-visible:border-accent"
+                      className="w-full rounded-lg border-2 border-transparent p-2 text-left hover:border-accent focus-visible:border-accent"
                     >
                       <SlideThumb
                         frame={layoutFrame(template, l)}
@@ -483,7 +483,7 @@ export function CardEditor({
                         assets={assetsFor(l)}
                         width={140}
                       />
-                      <span className="mt-1 block truncate text-sm font-medium">
+                      <span className="mt-2 block truncate text-sm font-medium">
                         {l.name}
                       </span>
                     </button>
@@ -496,7 +496,7 @@ export function CardEditor({
           {slide ? (
             <>
               {canEdit && (
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="mr-2 text-sm font-semibold tabular-nums">
                     {at + 1} / {slides.length}페이지 ·{" "}
                     {currentLayout?.name ?? "장"}

@@ -46,13 +46,13 @@ export function PhotoForm({
   const errors = state.status === "error" ? state.fieldErrors : undefined;
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <form id={formId} action={formAction} className="space-y-5">
+    <div className="max-w-4xl space-y-6">
+      <form id={formId} action={formAction} className="space-y-6">
         <input type="hidden" name="postId" value={postId} />
         <input type="hidden" name="revision" value={initial?.revision ?? 0} />
         <input type="hidden" name="body" value={body} />
         <input type="hidden" name="coverUrl" value={coverUrl} />
-        <fieldset disabled={pending} className="min-w-0 space-y-5">
+        <fieldset disabled={pending} className="min-w-0 space-y-6">
           <TextField
             name="title"
             label="제목"
@@ -92,13 +92,13 @@ export function PhotoForm({
         onUploading={setUploading}
       />
       {images.length > 0 && (
-        <fieldset disabled={pending || uploading} className="space-y-3">
+        <fieldset disabled={pending || uploading} className="space-y-2">
           <legend className="text-sm font-medium">목록 썸네일 선택</legend>
           <p className="text-sm text-muted">
             목록에는 선택한 사진이 정사각형으로 표시됩니다. 상세 사진 순서는
             바뀌지 않습니다.
           </p>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
             {images.map((url, index) => (
               <label key={url} className="relative cursor-pointer">
                 <input
@@ -121,7 +121,7 @@ export function PhotoForm({
                   />
                 </span>
                 {coverUrl === url && (
-                  <span className="absolute right-1 bottom-1 rounded bg-surface px-2 py-1 text-xs font-semibold text-foreground">
+                  <span className="absolute right-1 bottom-1 rounded bg-surface px-2 py-2 text-xs font-semibold text-foreground">
                     선택됨
                   </span>
                 )}

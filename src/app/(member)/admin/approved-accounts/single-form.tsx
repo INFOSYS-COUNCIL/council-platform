@@ -44,10 +44,10 @@ export function SingleForm({
   const rowError = state.rows?.[0]?.error;
 
   return (
-    <section aria-labelledby="single-heading" className="space-y-3 rounded-md border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+    <section aria-labelledby="single-heading" className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
       <h2 id="single-heading" className="text-lg font-semibold">한 명 등록</h2>
-      <form action={submit} onSubmit={keepInput(submit)} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <form action={submit} onSubmit={keepInput(submit)} className="space-y-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <TextField label="이메일" name="email" type="email" required autoComplete="off"
             value={values.email} onChange={set("email")} placeholder="name@hanyang.ac.kr" />
           <TextField label="학번" name="studentNo" required inputMode="numeric" autoComplete="off"

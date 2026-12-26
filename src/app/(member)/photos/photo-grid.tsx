@@ -25,17 +25,18 @@ export function PhotoGrid({ posts, searchQuery = "", filtered = false }: { posts
   return (
     <ul
       aria-label="사진 목록"
-      className="grid grid-cols-1 gap-x-5 gap-y-0 sm:gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      className="stagger grid grid-cols-1 gap-x-6 gap-y-0 sm:gap-y-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
     >
       {posts.map((post) => (
-        <li key={post.id} className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] items-center gap-3 border-b border-border-input/30 py-3 sm:block sm:border-0 sm:py-0">
+        <li key={post.id} className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] items-center gap-2 border-b border-border-input/30 py-4 sm:block sm:border-0 sm:py-0">
           <Link
             href={`/photos/${post.id}`}
             tabIndex={-1}
             aria-hidden="true"
+            data-cursor="크게 보기"
             className="group block rounded-xl"
           >
-            <div className="relative aspect-square overflow-hidden rounded-lg sm:mb-3 sm:rounded-xl bg-zinc-100 dark:bg-zinc-800">
+            <div className="relative aspect-square overflow-hidden rounded-lg sm:mb-2 sm:rounded-xl bg-zinc-100 dark:bg-zinc-800">
               {post.coverUrl ? (
                 <Image
                   src={post.coverUrl}
@@ -52,8 +53,8 @@ export function PhotoGrid({ posts, searchQuery = "", filtered = false }: { posts
               )}
             </div>
           </Link>
-          <div className="min-w-0 space-y-1 sm:space-y-3">
-            <div className="flex items-start justify-between gap-2 sm:block sm:space-y-1">
+          <div className="min-w-0 space-y-2 sm:space-y-2">
+            <div className="flex items-start justify-between gap-2 sm:block sm:space-y-2">
             <h2 className="min-w-0 text-sm leading-6 font-semibold text-foreground sm:text-base sm:font-medium">
               <Link href={`/photos/${post.id}`}
                 className="line-clamp-2 break-words rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent hover:text-coral-700 dark:hover:text-coral-300">
@@ -61,7 +62,7 @@ export function PhotoGrid({ posts, searchQuery = "", filtered = false }: { posts
               </Link>
             </h2>
             <time dateTime={post.createdAt} aria-label={`게시일 ${isoToSeoulLocal(post.createdAt).slice(0, 10)}`}
-              className="shrink-0 pt-1 text-[11px] leading-5 text-muted sm:block sm:pt-0 sm:text-xs">
+              className="shrink-0 pt-2 text-[11px] leading-5 text-muted sm:block sm:pt-0 sm:text-xs">
               {isoToSeoulLocal(post.createdAt).slice(0, 10).replaceAll("-", ".")}
             </time>
             </div>

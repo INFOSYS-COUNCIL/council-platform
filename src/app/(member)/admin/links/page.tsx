@@ -60,13 +60,13 @@ async function LinksContent() {
       ) : (
         <SortableList
           onReorder={reorderLinks}
-          className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900"
+          className="workspace-list"
           itemClassName="items-center px-2 py-2"
           items={data.map((link) => ({
             id: link.id,
             label: link.name,
             node: (
-              <div className="flex flex-wrap items-center justify-between gap-3 pr-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-2">
                 <span className="min-w-0">
                   <span className="font-medium">{link.name}</span>{" "}
                   {!link.is_active && <Badge tone="muted">숨김</Badge>}
@@ -145,9 +145,9 @@ async function LinksContent() {
                       label: "삭제",
                       danger: true,
                       content: (
-                        <ActionForm action={deleteLink} submitLabel="삭제">
+                        <ActionForm action={deleteLink} undo submitLabel="삭제">
                           <p className="text-sm">
-                            이 바로가기를 완전히 삭제합니다. 되돌릴 수 없습니다.
+                            이 바로가기를 완전히 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                           </p>
                           <input type="hidden" name="link_id" value={link.id} />
                         </ActionForm>

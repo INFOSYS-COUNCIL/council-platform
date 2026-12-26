@@ -282,7 +282,7 @@ async function MeetingDetail({
           .filter(Boolean)
           .join(" · ")}
         actions={
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-2">
             <MeetingStatusBadge status={meeting.status} />
             <ManageMenu
               title="회의록 관리"
@@ -293,8 +293,7 @@ async function MeetingDetail({
         }
       />
       <p>
-        <SecondaryLinkButton href="/meetings">
-          ← 회의록 목록
+        <SecondaryLinkButton icon="arrow-left" href="/meetings">회의록 목록
         </SecondaryLinkButton>
       </p>
       {meeting.status !== "DRAFT" && (
@@ -334,11 +333,11 @@ async function MeetingDetail({
           )
         }
       >
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="workspace-list">
           {editorIds.map((id) => (
             <li
               key={id}
-              className="flex items-center justify-between gap-3 px-3 py-2"
+              className="flex items-center justify-between gap-2 px-4 py-2"
             >
               <span className="min-w-0 text-sm">
                 {nameOf(id)}{" "}

@@ -245,7 +245,7 @@ async function Content({
                 id: d.id,
                 label: d.name,
                 node: (
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium">{d.name}</p>
                       {d.description && (
@@ -277,7 +277,7 @@ async function Content({
                             danger: true,
                             content: (
                               <ActionForm
-                                action={deleteDepartment}
+                                action={deleteDepartment} undo
                                 submitLabel="삭제"
                               >
                                 <input type="hidden" name="id" value={d.id} />
@@ -349,7 +349,7 @@ async function Content({
               {viewers.map((v) => (
                 <li
                   key={v.user_id}
-                  className="flex items-center justify-between gap-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 py-2 text-sm"
                 >
                   <span>
                     {v.profile?.display_name}{" "}

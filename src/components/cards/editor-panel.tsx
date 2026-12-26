@@ -47,7 +47,7 @@ export function EditorPanel({
             aria-controls={`${id}-panel`}
             tabIndex={tab === value ? 0 : -1}
             onClick={() => setTab(value)}
-            className="text-action min-h-11 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+            className="text-action min-h-12 px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent"
           >
             {label}
           </button>
@@ -65,7 +65,7 @@ export function EditorPanel({
                   disabled={lockFixed && !e.editable}
                   aria-pressed={selectedId === e.id}
                   onClick={() => onSelect(e.id)}
-                  className="text-action flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+                  className="text-action flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <Icon name={e.kind === "text" ? "text" : "square"} />
                   <span className="min-w-0 flex-1 truncate">{e.label}</span>

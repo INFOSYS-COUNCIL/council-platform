@@ -63,28 +63,28 @@ export function QuestionList({
 
   // 한 줄: 질문 글 + 연필·휴지통, 연필을 누르면 그 자리에서 고친다
   const row = (q: Item) => (
-    <div className="flex min-h-10 items-center gap-1 text-sm">
+    <div className="flex min-h-12 items-center gap-2 text-sm">
       {deleting === q.id ? (
         <div
           role="alert"
-          className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-surface px-3 py-1.5 dark:border-zinc-800"
+          className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-surface px-4 py-2 dark:border-zinc-800"
         >
           <span className="min-w-0">
             이 질문을 지울까요? 기록이 남은 질문은 지울 수 없습니다.
           </span>
-          <span className="flex gap-1">
+          <span className="flex gap-2">
             <button
               type="button"
-              disabled={pending}
+              aria-busy={pending} disabled={pending}
               onClick={() => run(remove, { id: q.id }, () => setDeleting(null))}
-              className="text-action text-action-primary min-h-9 px-3 text-sm font-semibold"
+              className="text-action text-action-primary min-h-12 px-4 text-sm font-semibold"
             >
               네, 지우기
             </button>
             <button
               type="button"
               onClick={() => setDeleting(null)}
-              className="text-action text-action-secondary min-h-9 px-3 text-sm"
+              className="text-action text-action-secondary min-h-12 px-4 text-sm"
             >
               아니요
             </button>
@@ -109,19 +109,19 @@ export function QuestionList({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={300}
             autoFocus
-            className="min-h-10 min-w-0 flex-1 rounded-lg border border-zinc-300 bg-surface px-3 dark:border-zinc-700"
+            className="min-h-12 min-w-0 flex-1 rounded-lg border border-zinc-300 bg-surface px-4 dark:border-zinc-700"
           />
           <button
             type="submit"
-            disabled={pending}
-            className="text-action text-action-primary min-h-10 px-3 text-sm font-semibold"
+            aria-busy={pending} disabled={pending}
+            className="text-action text-action-primary min-h-12 px-4 text-sm font-semibold"
           >
             저장
           </button>
           <button
             type="button"
             onClick={() => setEditing(null)}
-            className="text-action text-action-secondary min-h-10 px-3 text-sm"
+            className="text-action text-action-secondary min-h-12 px-4 text-sm"
           >
             취소
           </button>
@@ -173,14 +173,14 @@ export function QuestionList({
         <SortableList
           numbered
           onReorder={reorderInterviewQuestions}
-          className="space-y-0.5"
-          itemClassName="items-center rounded-lg pr-1 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+          className="space-y-0"
+          itemClassName="items-center rounded-lg pr-2 hover:bg-zinc-50 dark:hover:bg-zinc-900"
           items={items.map((q) => ({ id: q.id, label: q.label, node: row(q) }))}
         />
       ) : (
-        <ol className="space-y-1">
+        <ol className="space-y-2">
           {items.map((q, i) => (
-            <li key={q.id} className="flex items-baseline gap-2 py-1.5 text-sm">
+            <li key={q.id} className="flex items-baseline gap-2 py-2 text-sm">
               <span className="w-6 shrink-0 text-muted tabular-nums">
                 {i + 1}.
               </span>
@@ -212,12 +212,12 @@ export function QuestionList({
             onChange={(e) => setAdding(e.target.value)}
             maxLength={300}
             placeholder={placeholder}
-            className="min-h-11 min-w-0 flex-1 rounded-lg border border-zinc-300 bg-surface px-3 text-sm dark:border-zinc-700"
+            className="min-h-12 min-w-0 flex-1 rounded-lg border border-zinc-300 bg-surface px-4 text-sm dark:border-zinc-700"
           />
           <button
             type="submit"
-            disabled={pending || !adding.trim()}
-            className="text-action text-action-secondary inline-flex min-h-11 items-center gap-1 px-3 text-sm"
+            aria-busy={pending} disabled={pending || !adding.trim()}
+            className="text-action text-action-secondary inline-flex min-h-12 items-center gap-2 px-4 text-sm"
           >
             <Icon name="plus" /> 추가
           </button>

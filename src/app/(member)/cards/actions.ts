@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { actionFailure, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
+import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
 import { CARD_SIZES, defaultLayouts, newSlide, parseLayouts, type CardLayout, type CardSlide } from "@/lib/cards/model";
 import { getCouncilName } from "@/lib/site";
@@ -110,5 +110,6 @@ export async function deleteCard(_prev: ActionState, formData: FormData): Promis
   const { error } = await supabase.rpc("delete_card_news", { p_id: text(formData, "card_id") });
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
+  if (formData.get("stay")) return actionSuccess("카드뉴스를 삭제했습니다.");
   redirect("/cards");
 }

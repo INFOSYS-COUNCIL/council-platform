@@ -129,7 +129,7 @@ export function PhotoEditorSurface({
   }
 
   return (
-    <div className="min-w-0 space-y-3">
+    <div className="min-w-0 space-y-2">
       {!readOnly && (
         <div className="space-y-2">
           <label

@@ -30,7 +30,7 @@ export function TemplateForm({ templateId, name, blocks }: { templateId?: string
       {templateId && <input type="hidden" name="template_id" value={templateId} />}
       <input type="hidden" name="blocks" value={json} />
       <TextField label="이름" name="name" required maxLength={50} defaultValue={name} placeholder="전체회의" />
-      <div className="space-y-1">
+      <div className="space-y-2">
         <p className="text-sm font-medium" id="template-body-label">
           본문
         </p>

@@ -5,7 +5,9 @@ import { ko } from "@blocknote/core/locales";
 import { getDefaultReactSlashMenuItems, SuggestionMenuController } from "@blocknote/react";
 import type { BlockNoteEditor } from "@blocknote/core";
 import type { meetingSchema } from "./schema";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
 import { installPageLinkHandlers } from "./page-link";
 
@@ -71,7 +73,7 @@ export function MeetingSlashMenu({
                 subtext: "눈에 띄게 강조하는 상자",
                 aliases: ["콜아웃", "강조", "callout"],
                 group: "꾸미기",
-                icon: <span aria-hidden="true">💡</span>,
+                icon: <Icon name="bulb" />,
                 onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: "callout" }),
               },
               {
@@ -79,7 +81,7 @@ export function MeetingSlashMenu({
                 subtext: "지금 위치에 링크 넣기",
                 aliases: ["링크", "link", "url"],
                 group: "링크·페이지",
-                icon: <span aria-hidden="true">🔗</span>,
+                icon: <Icon name="link" />,
                 onItemClick: () => setDialog("link"),
               },
               {
@@ -87,7 +89,7 @@ export function MeetingSlashMenu({
                 subtext: "이미 있는 페이지·회의록 바로가기 넣기",
                 aliases: ["기존", "바로가기", "페이지 링크", "mention"],
                 group: "링크·페이지",
-                icon: <span aria-hidden="true">📎</span>,
+                icon: <Icon name="pages" />,
                 onItemClick: () => setDialog("pickPage"),
               },
               ...(onNewPage
@@ -97,7 +99,7 @@ export function MeetingSlashMenu({
                       subtext: "새 페이지를 만들고 여기에 바로가기 넣기",
                       aliases: ["페이지", "page", "문서"],
                       group: "링크·페이지",
-                      icon: <span aria-hidden="true">📄</span>,
+                      icon: <Icon name="doc" />,
                       onItemClick: () => setDialog("newPage"),
                     },
                   ]
@@ -108,7 +110,7 @@ export function MeetingSlashMenu({
         }
       />
       {dialog === "link" && (
-        <EditorDialog title="링크 넣기" onClose={close}>
+        <Dialog autoOpen title="링크 넣기" onClose={close}>
           <LinkForm
             onSubmit={(href, text) => {
               editor.focus();
@@ -117,10 +119,10 @@ export function MeetingSlashMenu({
             }}
             onCancel={close}
           />
-        </EditorDialog>
+        </Dialog>
       )}
       {dialog === "newPage" && onNewPage && (
-        <EditorDialog title="새 페이지 만들기" onClose={close}>
+        <Dialog autoOpen title="새 페이지 만들기" onClose={close}>
           <NewPageForm
             onSubmit={async (title) => {
               const id = await onNewPage(title);
@@ -129,57 +131,27 @@ export function MeetingSlashMenu({
             }}
             onCancel={close}
           />
-        </EditorDialog>
+        </Dialog>
       )}
       {dialog === "pickPage" && (
-        <EditorDialog title="기존 페이지 바로가기" onClose={close}>
+        <Dialog autoOpen title="기존 페이지 바로가기" onClose={close}>
           <PagePicker
             onPick={(id, title) => {
               insertPageLink(id, title);
               setDialog(null);
             }}
           />
-        </EditorDialog>
+        </Dialog>
       )}
     </>
   );
 }
 
 const INPUT =
-  "h-11 w-full rounded-lg border border-border-input bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "h-12 w-full rounded-lg border border-border-input bg-surface px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60";
-const SECONDARY = "inline-flex min-h-11 items-center justify-center rounded-lg border border-border-input bg-surface px-4 text-sm font-semibold";
-
-// 편집기 위에 뜨는 작은 창(Esc·바깥 누르기로 닫힘)
-function EditorDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-zinc-200 bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/40 dark:border-zinc-700"
-    >
-      <div className="space-y-4 p-5">
-        <h2 id={titleId} className="text-base font-bold">
-          {title}
-        </h2>
-        {children}
-      </div>
-    </dialog>
-  );
-}
+  "inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60";
+const SECONDARY = "inline-flex min-h-12 items-center justify-center rounded-lg border border-border-input bg-surface px-4 text-sm font-semibold";
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
 
@@ -187,20 +159,22 @@ function LinkForm({ onSubmit, onCancel }: { onSubmit: (href: string, text: strin
   const [href, setHref] = useState("https://");
   const [text, setText] = useState("");
   const valid = URL_PATTERN.test(href.trim());
+  const [left, setLeft] = useState(false); // 칸을 떠난 뒤에만 틀렸다고 알린다
   return (
     <form
-      className="space-y-3"
+      className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
+        setLeft(true);
         if (valid) onSubmit(href.trim(), text.trim());
       }}
     >
-      <label className="block space-y-1 text-sm font-medium">
+      <label className="block space-y-2 text-sm font-medium">
         <span>링크 주소</span>
-        <input autoFocus className={INPUT} value={href} onChange={(e) => setHref(e.target.value)} inputMode="url" placeholder="https://" />
+        <input autoFocus className={INPUT} value={href} onChange={(e) => setHref(e.target.value)} onBlur={() => setLeft(true)} inputMode="url" placeholder="https://" />
       </label>
-      {!valid && href.length > 8 && <p className="text-sm text-danger">https:// 로 시작하는 주소를 넣어 주세요.</p>}
-      <label className="block space-y-1 text-sm font-medium">
+      {left && !valid && <p className="text-sm text-danger">https:// 로 시작하는 주소를 넣어 주세요.</p>}
+      <label className="block space-y-2 text-sm font-medium">
         <span>보이는 글자 (비우면 주소 그대로)</span>
         <input className={INPUT} value={text} onChange={(e) => setText(e.target.value)} maxLength={100} placeholder="예: 신청 구글폼" />
       </label>
@@ -208,7 +182,7 @@ function LinkForm({ onSubmit, onCancel }: { onSubmit: (href: string, text: strin
         <button type="button" className={SECONDARY} onClick={onCancel}>
           취소
         </button>
-        <button type="submit" className={PRIMARY} disabled={!valid}>
+        <button type="submit" className={PRIMARY} >
           넣기
         </button>
       </div>
@@ -221,7 +195,7 @@ function NewPageForm({ onSubmit, onCancel }: { onSubmit: (title: string) => Prom
   const [busy, setBusy] = useState(false);
   return (
     <form
-      className="space-y-3"
+      className="space-y-2"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!title.trim() || busy) return;
@@ -229,7 +203,7 @@ function NewPageForm({ onSubmit, onCancel }: { onSubmit: (title: string) => Prom
         await onSubmit(title.trim().slice(0, 100));
       }}
     >
-      <label className="block space-y-1 text-sm font-medium">
+      <label className="block space-y-2 text-sm font-medium">
         <span>페이지 제목</span>
         <input autoFocus className={INPUT} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} onFocus={(e) => e.target.select()} />
       </label>
@@ -237,7 +211,7 @@ function NewPageForm({ onSubmit, onCancel }: { onSubmit: (title: string) => Prom
         <button type="button" className={SECONDARY} onClick={onCancel}>
           취소
         </button>
-        <button type="submit" className={PRIMARY} disabled={busy || !title.trim()}>
+        <button type="submit" className={PRIMARY} aria-busy={busy} disabled={busy || !title.trim()}>
           {busy ? "만드는 중…" : "만들기"}
         </button>
       </div>
@@ -271,7 +245,7 @@ function PagePicker({ onPick }: { onPick: (id: string, title: string) => void })
     };
   }, [q]);
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <input
         autoFocus
         type="search"
@@ -290,15 +264,15 @@ function PagePicker({ onPick }: { onPick: (id: string, title: string) => void })
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted">맞는 페이지가 없습니다.</p>
       ) : (
-        <ul className="max-h-72 space-y-1 overflow-y-auto">
+        <ul className="max-h-72 space-y-2 overflow-y-auto">
           {rows.map((r) => (
             <li key={r.id}>
               <button
                 type="button"
                 onClick={() => onPick(r.id, r.title)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
+                className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
               >
-                <span aria-hidden="true">{r.kind === "MEETING" ? "🗒️" : "📄"}</span>
+                <Icon name={r.kind === "MEETING" ? "doc" : "pages"} />
                 <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
                 <span className="shrink-0 text-xs text-muted">{r.kind === "MEETING" ? "회의록" : "페이지"}</span>
               </button>

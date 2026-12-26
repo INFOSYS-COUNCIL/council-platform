@@ -31,9 +31,9 @@ export function NewMeetingForm({
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-6">
       <TextField label="제목" name="title" required maxLength={100} error={errors.title} />
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <DateTimePicker label="회의 일시" name="meeting_at" required defaultValue={defaultMeetingAt} hint="한국 시간" error={errors.meeting_at} />
         <SelectField label="회의록 양식" name="template_id" options={templates} placeholder="빈 문서로 시작" error={errors.template_id} />
       </div>

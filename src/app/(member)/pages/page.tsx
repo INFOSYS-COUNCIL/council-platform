@@ -1,3 +1,6 @@
+import { ViewTransition } from "react";
+import { TabBar } from "@/components/ui/tab-bar";
+import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -129,13 +132,14 @@ async function PagesContent({
   const list = (rows: Row[]) => (
     <ul className="workspace-list">
       {rows.map((p) => (
-        <li key={p.id} className="flex items-center gap-2 pr-2">
+        <ViewTransition key={p.id} default="none" update="move">
+        <li className="flex items-center gap-2 pr-2">
           <Link
             href={`/pages/${p.id}`}
-            className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+            className={`flex min-w-0 flex-1 flex-col gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
           >
             <span className="truncate font-semibold">{p.title}</span>
-            <span className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+            <span className="flex flex-wrap items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
               {formatDateTime(p.meeting_at, today)}
               {p.tags.map((t) => (
                 <Badge key={t} tone="muted">
@@ -154,10 +158,10 @@ async function PagesContent({
                   label: "삭제",
                   danger: true,
                   content: (
-                    <ActionForm action={deletePage} submitLabel="삭제">
+                    <ActionForm action={deletePage} undo submitLabel="삭제">
                       <input type="hidden" name="page_id" value={p.id} />
                       <p className="text-sm">
-                        이 페이지를 삭제합니다. 되돌릴 수 없습니다.
+                        이 페이지를 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                       </p>
                     </ActionForm>
                   ),
@@ -166,6 +170,7 @@ async function PagesContent({
             />
           )}
         </li>
+        </ViewTransition>
       ))}
     </ul>
   );
@@ -173,10 +178,9 @@ async function PagesContent({
   return (
     <div className="space-y-4">
       {terms && terms.length > 1 && (
-        <nav aria-label="기수" className="flex flex-wrap gap-2 text-sm">
+        <TabBar label="기수" className="flex flex-wrap gap-6 text-sm">
           {terms.map((t) => (
             <PillLink
-              variant="chip"
               key={t.id}
               href={href({ term: t.id, tag: "" })}
               current={t.id === termId}
@@ -185,7 +189,7 @@ async function PagesContent({
                 (t.status === "ACTIVE" ? " (지금)" : "")}
             </PillLink>
           ))}
-        </nav>
+        </TabBar>
       )}
       {past && (
         <p className="text-sm text-muted">
@@ -207,7 +211,7 @@ async function PagesContent({
             name="q"
             defaultValue={q}
             placeholder="제목 검색"
-            className={`h-11 w-full min-w-0 rounded-lg border border-border-input bg-surface px-3 text-sm sm:w-56 ${FOCUS_RING}`}
+            className={`h-12 w-full min-w-0 rounded-lg border border-border-input bg-surface px-4 text-sm sm:w-56 ${FOCUS_RING}`}
           />
           <Button type="submit" variant="secondary" icon="search">
             검색
@@ -277,7 +281,7 @@ async function PagesContent({
         />
       ) : grouped ? (
         // 태그마다 접었다 펴는 묶음. 태그가 여러 개인 페이지는 각 묶음에 나온다
-        <div className="space-y-3">
+        <div className="space-y-2">
           {[...allTags, ""].map((t) => {
             const rows = data.filter((p) =>
               t ? p.tags.includes(t) : p.tags.length === 0,
@@ -286,14 +290,12 @@ async function PagesContent({
             return (
               <details key={t || "none"} open className="group">
                 <summary
-                  className={`cursor-pointer list-none py-1 font-semibold ${FOCUS_RING}`}
+                  className={`cursor-pointer list-none py-2 font-semibold ${FOCUS_RING}`}
                 >
                   <span
                     aria-hidden="true"
-                    className="mr-1 inline-block transition-transform group-open:rotate-90"
-                  >
-                    ›
-                  </span>
+                    className="mr-2 inline-block transition-transform group-open:rotate-90"
+                  ><Icon name="chevron-right" /></span>
                   {t ? `#${t}` : "태그 없음"}{" "}
                   <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
                     ({rows.length})

@@ -27,7 +27,7 @@ export default function Home() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
       >
         본문 바로가기
       </a>
@@ -36,12 +36,12 @@ export default function Home() {
         <HomeNav />
       </Suspense>
       <SectionPager className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0 h-svh overflow-y-auto overscroll-y-contain [overflow-anchor:none]">
-        <section className="flex min-h-svh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pt-14 sm:pb-0">
+        <section className="flex min-h-svh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pt-6 sm:pb-0">
           <Suspense fallback={null}>
             <RequirePrivateInfo />
           </Suspense>
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8">
-            <div className="my-auto space-y-8 py-12">
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
+            <div className="parallax my-auto space-y-6 py-6">
               <Suspense
                 fallback={
                   <h1 className="text-[clamp(3rem,6vw,4.5rem)] leading-tight font-bold tracking-[-0.03em]">
@@ -57,17 +57,17 @@ export default function Home() {
               </p>
               <LinkButton
                 href="/suggestions/new"
-                className="min-h-12 rounded-lg! px-5"
+                data-magnetic
               >
                 건의하기
               </LinkButton>
             </div>
-            <div className="grid sm:grid-cols-2 sm:gap-x-8 sm:pb-8">
+            <div className="grid sm:grid-cols-2 sm:gap-x-6 sm:pb-6">
               <Link href="/photos" className={HERO_LINK}>
-                갤러리 보기 <span aria-hidden="true">→</span>
+                갤러리 보기<Icon name="arrow-right" />
               </Link>
               <Link href="/suggestions/public" className={HERO_LINK}>
-                모두의 건의 확인하기 <span aria-hidden="true">→</span>
+                모두의 건의 확인하기<Icon name="arrow-right" />
               </Link>
             </div>
           </div>
@@ -75,9 +75,9 @@ export default function Home() {
         <section
           id="suggest"
           aria-labelledby="suggest-title"
-          className="flex min-h-svh items-center bg-surface py-20"
+          className="flex min-h-svh items-center bg-surface py-6"
         >
-          <div className="mx-auto w-full max-w-6xl space-y-12 px-5 sm:px-8">
+          <div className="mx-auto w-full max-w-6xl space-y-6 px-4 sm:px-6">
             <div className="max-w-2xl space-y-4">
               <p className="text-sm font-medium text-muted">
                 건의하기 이용 안내
@@ -93,7 +93,7 @@ export default function Home() {
                 공개되지 않습니다.
               </p>
             </div>
-            <ol className="grid gap-8 md:grid-cols-3">
+            <ol className="grid gap-6 md:grid-cols-3">
               {[
                 [
                   "학교 계정으로 로그인",
@@ -108,7 +108,7 @@ export default function Home() {
                   "접수부터 답변 완료까지 내 건의에서 확인할 수 있어요.",
                 ],
               ].map(([title, description], i) => (
-                <li key={title} className="space-y-3 border-t-2 border-foreground pt-5">
+                <li key={title} className="reveal space-y-2 border-t-2 border-foreground pt-4">
                   <span className="block text-sm font-medium text-muted tabular-nums">
                     0{i + 1}
                   </span>
@@ -119,13 +119,13 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <div className="flex flex-wrap gap-3">
-              <LinkButton href="/suggestions/new" className="rounded-lg! px-5">
+            <div className="flex flex-wrap gap-2">
+              <LinkButton href="/suggestions/new" data-magnetic>
                 지금 건의하기
               </LinkButton>
               <SecondaryLinkButton
                 href="/suggestions"
-                className="rounded-lg! px-5"
+                data-magnetic
               >
                 내 건의 보기
               </SecondaryLinkButton>
@@ -135,9 +135,9 @@ export default function Home() {
         <section
           id="org"
           aria-labelledby="org-title"
-          className="flex min-h-svh items-center px-5 py-16 sm:px-8"
+          className="flex min-h-svh items-center px-4 py-6 sm:px-6"
         >
-          <div className="mx-auto w-full max-w-5xl space-y-9">
+          <div className="mx-auto w-full max-w-5xl space-y-6">
             <Suspense
               fallback={
                 <h2
@@ -171,7 +171,7 @@ async function Hero() {
     getPublicOrgChart().catch(() => null),
   ]);
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <p className="text-sm font-medium text-muted">
         한양대학교 정보시스템학과{" "}
         {profile.generation ? `제${profile.generation}대 ` : ""}학생회
@@ -180,7 +180,7 @@ async function Hero() {
         {profile.name}
       </h1>
       {(chart?.executives.length ?? 0) > 0 && (
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <p className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
           {chart!.executives.map((p, i) => (
             <span key={i}>
               {p.position && `${p.position} `}
@@ -244,7 +244,7 @@ async function AccountButton() {
     return (
       <a
         href="/student-view?off"
-        className={`text-action text-action-primary my-2 inline-flex rounded-lg! min-h-10 shrink-0 items-center gap-2 px-3 text-sm font-semibold ${FOCUS_RING}`}
+        className={`text-action text-action-primary my-2 inline-flex min-h-12 shrink-0 items-center gap-2 px-4 text-sm font-semibold ${FOCUS_RING}`}
       >
         <Icon name="settings" />
         학생회 페이지
@@ -254,7 +254,7 @@ async function AccountButton() {
   return (
     <Link
       href={userId ? "/me" : "/login"}
-      className={`flex min-h-14 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm text-muted hover:text-foreground ${FOCUS_RING}`}
+      className={`flex min-h-14 shrink-0 items-center gap-2 text-sm text-muted hover:text-foreground ${FOCUS_RING}`}
     >
       <span className="sm:hidden">
         <Icon name="user" />

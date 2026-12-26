@@ -19,7 +19,7 @@ export function MeetingEditorFields({
       </p>
     );
   return (
-    <div className="max-h-80 space-y-4 overflow-y-auto rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+    <div className="max-h-80 space-y-4 overflow-y-auto rounded-md border border-zinc-200 p-4 dark:border-zinc-800">
       {[...new Set(members.map(groupOf))].map((group) => (
         <div key={group} role="group" aria-label={group}>
           <div className="flex items-center justify-between gap-2 text-sm font-medium">
@@ -36,7 +36,7 @@ export function MeetingEditorFields({
                 const checked = boxes.some((b) => !b.checked);
                 boxes.forEach((b) => (b.checked = checked));
               }}
-              className="text-action min-h-8 px-3 text-sm font-medium text-muted pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-accent"
+              className="text-action min-h-12 px-4 text-sm font-medium text-muted pointer-coarse:min-h-12 focus-visible:outline-2 focus-visible:outline-accent"
             >
               전체
             </button>
@@ -47,7 +47,7 @@ export function MeetingEditorFields({
               .map((m) => (
                 <label
                   key={m.userId}
-                  className="flex min-h-8 items-center gap-2 text-sm pointer-coarse:min-h-11"
+                  className="flex min-h-12 items-center gap-2 text-sm pointer-coarse:min-h-12"
                 >
                   <input
                     type="checkbox"

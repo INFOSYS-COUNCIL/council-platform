@@ -24,7 +24,7 @@ export function TaskControls({ params }: { params: TaskListParams }) {
     params.sort !== "status"
   );
   return (
-    <div className="flex flex-wrap items-center gap-3 p-4" aria-busy={pending}>
+    <div className="flex flex-wrap items-center gap-2 p-4" aria-busy={pending}>
       <form
         role="search"
         onSubmit={(e) => {
@@ -47,7 +47,7 @@ export function TaskControls({ params }: { params: TaskListParams }) {
             maxLength={80}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="업무 제목 검색"
-            className="h-11 w-full rounded-xl border border-transparent bg-zinc-100 pr-3 pl-10 text-sm placeholder:text-muted focus:bg-surface focus:outline-2 focus:outline-accent dark:bg-zinc-800"
+            className="h-12 w-full rounded-lg border border-transparent bg-zinc-100 pr-4 pl-10 text-sm placeholder:text-muted focus:bg-surface focus:outline-2 focus:outline-accent dark:bg-zinc-800"
           />
         </div>
         <Button

@@ -169,11 +169,11 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
       />
       {guide && (
         <p>
-          <SecondaryLinkButton href="/guides">← 가이드라인</SecondaryLinkButton>
+          <SecondaryLinkButton icon="arrow-left" href="/guides">가이드라인</SecondaryLinkButton>
         </p>
       )}
       {page.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {page.tags.map((t) => (
             <Badge key={t} tone="muted">{`#${t}`}</Badge>
           ))}

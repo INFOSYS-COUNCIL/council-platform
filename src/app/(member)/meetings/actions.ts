@@ -156,6 +156,10 @@ export async function deleteMeeting(_prev: ActionState, formData: FormData): Pro
   const { meetingId, supabase } = await meetingContext(formData);
   const { error } = await supabase.rpc("delete_meeting", { p_meeting_id: meetingId });
   if (error) return actionFailure(rpcErrorMessage(error));
+  if (formData.get("stay")) {
+    refresh();
+    return actionSuccess("회의록을 삭제했습니다.");
+  }
   const tab = MEETING_STATUS_ORDER.find((s) => s === text(formData, "status_tab")) ?? "DRAFT";
   redirect(`/meetings?status=${tab}`);
 }

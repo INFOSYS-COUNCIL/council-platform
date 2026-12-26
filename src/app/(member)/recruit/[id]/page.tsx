@@ -111,7 +111,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       {/* 결과를 공개한 뒤에는 모집 국 안내가 필요 없다 */}
       {phase !== "RESULTS" && (
         <Section title="모집 국">
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-2 sm:grid-cols-2">
             {depts.map((d) => (
               <li
                 key={d.id}
@@ -119,7 +119,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               >
                 <p className="font-semibold">{d.name}</p>
                 {d.description && (
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted">
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
                     {d.description}
                   </p>
                 )}
@@ -146,7 +146,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 
       {phase === "OPEN" && !userId && (
         <Section title="지원하기">
-          <div className="space-y-3">
+          <div className="space-y-2">
             <p className="text-sm text-muted">
               학교 Google 계정(@hanyang.ac.kr)으로 로그인하면 이 공고에 지원할
               수 있습니다.
@@ -166,7 +166,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             key={app?.updated_at ?? "new"}
             action={submitApplication}
             submitLabel={submitted ? "수정하기" : "지원서 제출"}
-            className="max-w-2xl space-y-3"
+            className="max-w-2xl space-y-2"
           >
             <input type="hidden" name="recruitmentId" value={r.id} />
             <FormDraft
@@ -181,7 +181,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             <fieldset className={QUESTION_CARD}>
               <legend className="sr-only">지원 국</legend>
               <p className="font-semibold">지원 국</p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <SelectField
                   id="choice1"
                   label="1지망"

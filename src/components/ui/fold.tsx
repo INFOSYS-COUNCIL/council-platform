@@ -14,16 +14,18 @@ export function FoldList({ children }: { children: ReactNode }) {
 export function Fold({ title, summary, children }: { title: string; summary?: ReactNode; children: ReactNode }) {
   return (
     <details className="group">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 px-5 py-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-6 dark:hover:bg-zinc-900">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 px-4 py-4 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-6 dark:hover:bg-zinc-900">
         <span className="w-32 shrink-0 font-medium">{title}</span>
         <span className="min-w-0 flex-1 truncate text-sm text-muted">{summary}</span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent">
+        <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-accent">
           <span className="group-open:hidden">수정</span>
           <span className="hidden group-open:inline">접기</span>
-          <Icon name="arrow-right" className="size-4 transition-transform group-open:rotate-90" />
+          <span className="transition-transform group-open:rotate-180">
+            <Icon name="chevron-down" />
+          </span>
         </span>
       </summary>
-      <div className="bg-zinc-50/60 px-5 pb-6 pt-2 sm:px-6 dark:bg-zinc-900/40">{children}</div>
+      <div className="bg-zinc-50/60 px-4 pb-6 pt-2 sm:px-6 dark:bg-zinc-900/40">{children}</div>
     </details>
   );
 }

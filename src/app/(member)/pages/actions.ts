@@ -116,6 +116,10 @@ export async function deletePage(
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_page", { p_page_id: pageId });
   if (error) return actionFailure(rpcErrorMessage(error));
+  if (formData.get("stay")) {
+    refresh();
+    return actionSuccess("페이지를 삭제했습니다.");
+  }
   // 가이드라인 목록에서 지웠으면 그 목록으로 돌아간다(정해진 값만 받는다)
   redirect(text(formData, "back") === "/guides" ? "/guides" : "/pages");
 }

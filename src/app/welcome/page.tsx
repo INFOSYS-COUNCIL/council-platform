@@ -21,8 +21,8 @@ export default function WelcomePage(props: PageProps<"/welcome">) {
         aria-hidden="true"
         className="brand-gradient absolute inset-0 -z-10 opacity-10"
       />
-      <div className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="workspace-panel w-full max-w-md space-y-6 p-6 sm:p-8">
+      <div className="flex flex-1 items-center justify-center px-4 py-6">
+        <div className="workspace-panel w-full rounded-2xl! max-w-md space-y-6 p-6">
           <Suspense fallback={<p role="status">불러오는 중…</p>}>
             <WelcomeContent searchParams={props.searchParams} />
           </Suspense>
@@ -54,7 +54,7 @@ async function WelcomeContent({
   ]);
   return (
     <>
-      <div className="space-y-3">
+      <div className="space-y-2">
         <CouncilLogo src={logoUrl} size={44} />
         <h1 className="text-xl font-semibold tracking-tight">
           {name}에 오신 것을 환영합니다

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 import { homePathFor } from "@/lib/auth/home";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { privateInfoErrors } from "@/lib/auth/private-info-rules";
 import { PRIVACY_VERSION } from "@/lib/auth/private-info";
 import { getRealMembership, requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -18,11 +19,7 @@ export async function savePrivateInfo(_prev: ActionState, form: FormData): Promi
   const name = text(form, "full_name");
   const studentNo = text(form, "student_no");
   const phone = text(form, "phone");
-  const fieldErrors: Record<string, string> = {};
-  if (name.length < 1 || name.length > 30) fieldErrors.full_name = "이름은 1~30자로 입력해 주세요.";
-  if (!/^[0-9]{10}$/.test(studentNo)) fieldErrors.student_no = "학번은 숫자 10자리로 입력해 주세요.";
-  if (!/^010[0-9]{8}$/.test(phone.replace(/[^0-9]/g, ""))) fieldErrors.phone = "010으로 시작하는 11자리 번호를 입력해 주세요.";
-  if (form.get("consent") !== "on") fieldErrors.consent = "개인정보 수집·이용에 동의해야 이용할 수 있습니다.";
+  const fieldErrors = privateInfoErrors(form);
   if (Object.keys(fieldErrors).length) return actionFailure("입력한 내용을 확인해 주세요.", fieldErrors);
 
   const supabase = await createClient();

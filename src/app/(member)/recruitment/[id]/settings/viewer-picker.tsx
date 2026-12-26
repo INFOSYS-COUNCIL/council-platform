@@ -58,7 +58,7 @@ export function PeoplePicker({
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
         placeholder="이름·부서·이메일 검색"
-        className="h-11 w-full rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
+        className="h-12 w-full rounded-lg border border-transparent bg-zinc-100 px-4 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
       />
       {people.length === 0 ? (
         <p className="text-sm text-muted">
@@ -71,7 +71,7 @@ export function PeoplePicker({
             <label
               key={p.email}
               hidden={!match(p)}
-              className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-zinc-200 px-3 py-2 text-sm last:border-b-0 hover:bg-zinc-50 has-checked:bg-accent-soft dark:border-zinc-800 dark:hover:bg-zinc-800"
+              className="flex min-h-12 cursor-pointer items-center gap-2 border-b border-zinc-200 px-4 py-2 text-sm last:border-b-0 hover:bg-zinc-50 has-checked:bg-accent-soft dark:border-zinc-800 dark:hover:bg-zinc-800"
             >
               <input
                 type="checkbox"
@@ -94,7 +94,7 @@ export function PeoplePicker({
             </label>
           ))}
           {shown === 0 && (
-            <p className="p-3 text-sm text-muted">검색 결과가 없습니다.</p>
+            <p className="p-4 text-sm text-muted">검색 결과가 없습니다.</p>
           )}
         </fieldset>
       )}

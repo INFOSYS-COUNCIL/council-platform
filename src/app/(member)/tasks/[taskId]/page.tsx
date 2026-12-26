@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -367,7 +368,7 @@ async function TaskDetail({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <SecondaryLinkButton href={returnTo} icon="arrow-left">
         업무 목록
       </SecondaryLinkButton>
@@ -382,11 +383,11 @@ async function TaskDetail({
           />
         }
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-zinc-200 pb-6 text-sm dark:border-zinc-800">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-200 pb-6 text-sm dark:border-zinc-800">
         {canStatus ? (
           <StatusMenu
             taskId={task.id}
-            options={statusOptions.filter((st) => st !== task.status).map((st) => ({ value: st, label: TASK_STATUS_LABELS[st] }))}
+            options={statusOptions.filter((st) => st !== task.status).map((st) => ({ value: st, label: TASK_STATUS_LABELS[st], badge: <TaskStatusBadge status={st} /> }))}
           >
             <TaskStatusBadge status={task.status} />
           </StatusMenu>
@@ -398,7 +399,7 @@ async function TaskDetail({
           <StatusMenu
             taskId={task.id}
             field="priority"
-            options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }))}
+            options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p], badge: <TaskPriorityBadge priority={p} /> }))}
           >
             <TaskPriorityBadge priority={task.priority} />
           </StatusMenu>
@@ -432,7 +433,7 @@ async function TaskDetail({
       {/* 검토·승인: 국원은 일을 마치면 검토 요청을 보내고, 국장(관리 권한자)이 승인하거나 돌려보낸다.
           검토할 수 있는 사람은 can_manage_task와 같다: 담당 국 국장(기본 공개 업무), 관리 책임자, 회장단 */}
       {!archived && task.status === "REVIEW" && canManage && (
-        <div className="space-y-3 rounded-lg border border-coral-300 bg-coral-50 p-4 dark:border-coral-800 dark:bg-coral-900/20">
+        <div className="space-y-2 rounded-lg border border-coral-300 bg-coral-50 p-4 dark:border-coral-800 dark:bg-coral-900/20">
           <p className="font-semibold">검토 요청이 왔습니다</p>
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
             내용을 확인한 뒤 승인하면 완료됩니다. 고칠 점이 있으면 다시 하도록
@@ -461,7 +462,7 @@ async function TaskDetail({
         isAssignee &&
         !canManage &&
         (task.status === "TODO" || task.status === "IN_PROGRESS") && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <p className="text-sm">
               일을 마쳤다면 검토를 요청하세요. {reviewerText} 중 한 명이
               승인하면 완료됩니다.
@@ -481,8 +482,8 @@ async function TaskDetail({
         </Alert>
       )}
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-6">
           <Section
             title="설명"
             action={
@@ -572,18 +573,16 @@ async function TaskDetail({
             ) : (
               // 접었다 펼 수 있게(4차 피드백). 기본은 접힘
               <details className="group rounded-md border border-zinc-200 dark:border-zinc-800">
-                <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium select-none hover:bg-zinc-50 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
+                <summary className="cursor-pointer list-none px-4 py-2 text-sm font-medium select-none hover:bg-zinc-50 dark:hover:bg-zinc-900 [&::-webkit-details-marker]:hidden">
                   <span
                     aria-hidden="true"
-                    className="mr-1.5 inline-block transition-transform group-open:rotate-90"
-                  >
-                    ▸
-                  </span>
+                    className="mr-2 inline-block transition-transform group-open:rotate-90"
+                  ><Icon name="chevron-right" /></span>
                   {logsResult.data.length}건{" "}
                   <span className="group-open:hidden">펼쳐 보기</span>
                   <span className="hidden group-open:inline">접기</span>
                 </summary>
-                <ol className="space-y-2 border-t border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800">
+                <ol className="space-y-2 border-t border-zinc-200 px-4 py-2 text-sm dark:border-zinc-800">
                   {logsResult.data.map((log) => (
                     <li key={log.id} className="flex flex-wrap gap-x-2">
                       <time
@@ -607,7 +606,7 @@ async function TaskDetail({
             )}
           </Section>
         </div>
-        <aside className="space-y-6 rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800">
+        <aside className="space-y-6 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
           <h2 className="font-semibold">세부 정보</h2>
           <dl className="grid gap-4">
             <Info label="담당 국">{task.department?.name}</Info>
@@ -627,7 +626,7 @@ async function TaskDetail({
                 : "—"}
             </Info>
           </dl>
-          <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800">
+          <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <Section
               title="공개 범위"
               action={
@@ -658,7 +657,7 @@ async function TaskDetail({
                   {rulesResult.data.map((rule) => (
                     <li
                       key={rule.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 px-3 py-2 dark:border-zinc-800"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 px-4 py-2 dark:border-zinc-800"
                     >
                       <span>
                         {aclRuleLabel(rule, org, ACL_ROLE_GROUP_LABELS)}

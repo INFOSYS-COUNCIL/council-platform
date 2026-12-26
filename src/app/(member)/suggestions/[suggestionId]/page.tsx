@@ -65,7 +65,7 @@ async function SuggestionDetail({
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         icon="chat"
         title={s.title}
@@ -73,12 +73,12 @@ async function SuggestionDetail({
         actions={<SuggestionStatusBadge status={s.status} />}
       />
       <p>
-        <SecondaryLinkButton href="/suggestions">← 내 건의</SecondaryLinkButton>
+        <SecondaryLinkButton icon="arrow-left" href="/suggestions">내 건의</SecondaryLinkButton>
       </p>
       {s.withdrawn_at && <Alert tone="info">철회한 건의입니다.</Alert>}
 
       <Section title="내용">
-        <p className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
           {s.content}
         </p>
       </Section>
@@ -89,14 +89,14 @@ async function SuggestionDetail({
         ) : !answers || answers.length === 0 ? (
           <p className="text-sm">아직 답변이 없습니다.</p>
         ) : (
-          <ol className="space-y-3">
+          <ol className="space-y-2">
             {answers.map((a) => (
               <li
                 key={a.id}
-                className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-3 dark:bg-zinc-900"
+                className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-4 dark:bg-zinc-900"
               >
                 <p className="whitespace-pre-wrap">{a.body}</p>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                   {new Date(a.updated_at ?? a.created_at).toLocaleString(
                     "ko-KR",
                     {
