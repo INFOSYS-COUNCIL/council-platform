@@ -23,7 +23,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`text-action inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`text-action inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     >
       {icon && <Icon name={icon} />}

@@ -75,7 +75,7 @@ async function DirectorRegister() {
       title="학생회 계정 등록"
       icon="plus"
       variant="secondary"
-      placement="wide"
+      kind="wide"
     >
       {ACCOUNT_FORM}
     </DialogButton>
@@ -130,7 +130,7 @@ async function MembersContent({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="기수" className="flex flex-wrap gap-2">
           {shown.map(({ t, i }) => (
             <Link
@@ -138,7 +138,7 @@ async function MembersContent({
               href={hrefOf(t.id, showAll ? "all=1" : "")}
               aria-current={t.id === termId ? "page" : undefined}
               title={t.generation ? `제${t.generation}대 · ${t.name}` : t.name}
-              className={`rounded-full border px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`rounded-full border px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 t.id === termId
                   ? "border-foreground bg-foreground font-semibold text-background"
                   : "border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -152,7 +152,7 @@ async function MembersContent({
               href={hrefOf(termId, "all=1")}
               title="이전 기수 모두 보기"
               aria-label={`이전 기수 ${all.length - shown.length}개 더 보기`}
-              className="rounded-full border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-full border border-zinc-300 px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               …
             </Link>
@@ -215,7 +215,7 @@ async function TermMembers({
         description="연락처 추가 버튼으로 이 기수 사람을 적어 둘 수 있습니다."
       />
     );
-  const cell = "hidden whitespace-nowrap px-3 py-2 md:table-cell";
+  const cell = "hidden whitespace-nowrap px-4 py-2 md:table-cell";
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
@@ -230,15 +230,15 @@ async function TermMembers({
           >
             <th
               scope="row"
-              className="min-w-0 text-left font-medium md:px-3 md:py-3"
+              className="min-w-0 text-left font-medium md:px-4 md:py-4"
             >
               {m.name}
               {!m.is_active && (
-                <span className="ml-1 text-xs font-normal text-muted">
+                <span className="ml-2 text-xs font-normal text-muted">
                   (활동 종료)
                 </span>
               )}
-              <span className="mt-1 block text-xs font-normal text-muted md:hidden">
+              <span className="mt-2 block text-xs font-normal text-muted md:hidden">
                 {[m.department, ROLE_LABELS[m.role], m.position, m.student_no]
                   .filter(Boolean)
                   .join(" · ")}
@@ -284,7 +284,7 @@ function NameTable({
               <th
                 key={column}
                 scope="col"
-                className="whitespace-nowrap border-b border-zinc-200 px-3 py-2 dark:border-zinc-800"
+                className="whitespace-nowrap border-b border-zinc-200 px-4 py-2 dark:border-zinc-800"
               >
                 {column}
               </th>
@@ -430,11 +430,11 @@ async function CurrentMembers({
             >
               <th
                 scope="row"
-                className="min-w-0 text-left font-medium md:px-3 md:py-3"
+                className="min-w-0 text-left font-medium md:px-4 md:py-4"
               >
                 {m.name}
                 {isMe && (
-                  <span className="ml-1 text-xs font-normal text-zinc-600 dark:text-zinc-400">
+                  <span className="ml-2 text-xs font-normal text-zinc-600 dark:text-zinc-400">
                     (나)
                   </span>
                 )}
@@ -443,7 +443,7 @@ async function CurrentMembers({
                     {ROLE_LABELS[m.role]}
                   </Badge>
                 </span>
-                <span className="mt-1 block text-xs font-normal text-muted md:hidden">
+                <span className="mt-2 block text-xs font-normal text-muted md:hidden">
                   {[departmentName, positionById.get(m.position_id ?? "")?.name]
                     .filter(Boolean)
                     .join(" · ") || "소속 부서 없음"}
@@ -453,7 +453,7 @@ async function CurrentMembers({
                 {isExecutive && phoneOf.get(m.user_id) && (
                   <a
                     href={`tel:${phoneOf.get(m.user_id)}`}
-                    className="mt-1 block text-xs font-normal text-muted tabular-nums md:hidden"
+                    className="mt-2 block text-xs font-normal text-muted tabular-nums md:hidden"
                   >
                     {phoneOf.get(m.user_id)}
                   </a>
@@ -461,7 +461,7 @@ async function CurrentMembers({
                 {isExecutive && m.profile?.email && (
                   <a
                     href={`mailto:${m.profile.email}`}
-                    className="mt-1 block break-all text-xs font-normal text-muted md:hidden"
+                    className="mt-2 block break-all text-xs font-normal text-muted md:hidden"
                   >
                     {m.profile.email}
                   </a>
@@ -469,10 +469,10 @@ async function CurrentMembers({
               </th>
               {isExecutive && (
                 <>
-                  <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell tabular-nums">
+                  <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell tabular-nums">
                     {studentNoOf.get(m.user_id) ?? "—"}
                   </td>
-                  <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell tabular-nums">
+                  <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell tabular-nums">
                     {phoneOf.get(m.user_id) ? (
                       <a
                         href={`tel:${phoneOf.get(m.user_id)}`}
@@ -484,7 +484,7 @@ async function CurrentMembers({
                       "—"
                     )}
                   </td>
-                  <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell">
+                  <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell">
                     {m.profile?.email ? (
                       <a
                         href={`mailto:${m.profile.email}`}
@@ -498,21 +498,21 @@ async function CurrentMembers({
                   </td>
                 </>
               )}
-              <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell">
+              <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell">
                 {departmentName ?? "—"}
               </td>
-              <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell">
+              <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell">
                 {ROLE_LABELS[m.role]}
               </td>
-              <td className="hidden whitespace-nowrap px-3 py-2 md:table-cell">
+              <td className="hidden whitespace-nowrap px-4 py-2 md:table-cell">
                 {positionById.get(m.position_id ?? "")?.name ?? "—"}
               </td>
               {isExecutive && (
-                <td className="hidden max-w-60 truncate px-3 py-2 md:table-cell">
+                <td className="hidden max-w-60 truncate px-4 py-2 md:table-cell">
                   {m.memo || <span className="text-muted">—</span>}
                 </td>
               )}
-              <td className="col-start-2 row-start-1 md:px-3 md:py-2">
+              <td className="col-start-2 row-start-1 md:px-4 md:py-2">
                 <MemberActions
                   member={m}
                   departmentName={departmentName}

@@ -87,7 +87,7 @@ export async function ApprovedAccountsContent() {
                   <th
                     key={column}
                     scope="col"
-                    className="whitespace-nowrap border-b px-3 py-2"
+                    className="whitespace-nowrap border-b px-4 py-2"
                   >
                     {column}
                   </th>
@@ -113,21 +113,21 @@ export async function ApprovedAccountsContent() {
                     key={account.id}
                     className="border-b align-top last:border-b-0"
                   >
-                    <th scope="row" className="px-3 py-2 font-medium">
+                    <th scope="row" className="px-4 py-2 font-medium">
                       {account.email}
                     </th>
-                    <td className="px-3 py-2">{account.student_no ?? "—"}</td>
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td className="px-4 py-2">{account.student_no ?? "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-2">
                       {departmentById.get(account.department_id ?? "")?.name ??
                         "—"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td className="whitespace-nowrap px-4 py-2">
                       {ROLE_LABELS[account.role]}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td className="whitespace-nowrap px-4 py-2">
                       {positionById.get(account.position_id ?? "")?.name ?? "—"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td className="whitespace-nowrap px-4 py-2">
                       {ended
                         ? "소속 종료"
                         : activated
@@ -136,7 +136,7 @@ export async function ApprovedAccountsContent() {
                             ? "로그인 대기"
                             : "등록 취소"}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2">
                       {canManage && (
                         <AccountActions
                           account={account}

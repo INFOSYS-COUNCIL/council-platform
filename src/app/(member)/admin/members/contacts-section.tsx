@@ -44,7 +44,7 @@ export const matchesContact = (c: Contact, search: string) =>
 
 function ContactFields({ c, idPrefix }: { c?: Contact; idPrefix: string }) {
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-2">
       <TextField
         id={`${idPrefix}-name`}
         label="이름"
@@ -196,7 +196,7 @@ export function NameListButtons({
   );
 }
 
-const cell = "hidden whitespace-nowrap px-3 py-2 md:table-cell";
+const cell = "hidden whitespace-nowrap px-4 py-2 md:table-cell";
 const link = (href: string, text: string) => (
   <a href={href} className="underline">
     {text}
@@ -207,9 +207,9 @@ const link = (href: string, text: string) => (
 export function ContactRow({ c }: { c: Contact }) {
   return (
     <tr className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-zinc-200 p-4 last:border-b-0 md:table-row md:p-0 dark:border-zinc-800">
-      <th scope="row" className="min-w-0 text-left font-medium md:px-3 md:py-3">
+      <th scope="row" className="min-w-0 text-left font-medium md:px-4 md:py-4">
         {c.name}
-        <span className="mt-1 block text-xs font-normal text-muted md:hidden">
+        <span className="mt-2 block text-xs font-normal text-muted md:hidden">
           {[
             c.department,
             c.role && ROLE_LABELS[c.role],
@@ -222,13 +222,13 @@ export function ContactRow({ c }: { c: Contact }) {
         {c.phone && (
           <a
             href={`tel:${c.phone}`}
-            className="mt-1 block text-xs font-normal text-muted tabular-nums md:hidden"
+            className="mt-2 block text-xs font-normal text-muted tabular-nums md:hidden"
           >
             {c.phone}
           </a>
         )}
         {c.memo && (
-          <span className="mt-1 block text-xs font-normal text-muted md:hidden">
+          <span className="mt-2 block text-xs font-normal text-muted md:hidden">
             {c.memo}
           </span>
         )}
@@ -243,10 +243,10 @@ export function ContactRow({ c }: { c: Contact }) {
       <td className={cell}>{c.department || "—"}</td>
       <td className={cell}>{c.role ? ROLE_LABELS[c.role] : "—"}</td>
       <td className={cell}>{c.position || "—"}</td>
-      <td className="hidden min-w-32 px-3 py-2 text-muted md:table-cell">
+      <td className="hidden min-w-32 px-4 py-2 text-muted md:table-cell">
         {c.memo || "—"}
       </td>
-      <td className="col-start-2 row-start-1 md:px-3 md:py-2">
+      <td className="col-start-2 row-start-1 md:px-4 md:py-2">
         <ManageMenu
           title="명단 관리"
           subtitle={c.name}
@@ -267,9 +267,9 @@ export function ContactRow({ c }: { c: Contact }) {
               label: "삭제",
               danger: true,
               content: (
-                <ActionForm action={deleteContact} submitLabel="삭제">
+                <ActionForm action={deleteContact} undo submitLabel="삭제">
                   <p className="text-sm">
-                    {c.name} 님을 명단에서 지웁니다. 되돌릴 수 없습니다.
+                    {c.name} 님을 명단에서 지웁니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                   </p>
                   <input type="hidden" name="id" value={c.id} />
                 </ActionForm>

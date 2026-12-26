@@ -1,3 +1,5 @@
+import { ViewTransition } from "react";
+import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -59,7 +61,7 @@ export default function TasksPage(props: PageProps<"/tasks">) {
 
 function ListSkeleton() {
   return (
-    <div className="space-y-3" aria-hidden="true">
+    <div className="space-y-2" aria-hidden="true">
       <div className="h-9 w-32 animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-900" />
       {Array.from({ length: 5 }, (_, i) => (
         <div
@@ -165,7 +167,8 @@ async function TasksContent({
           task.assignees.some((a) => a.user_id === me)));
     const detailHref = `/tasks/${task.id}?returnTo=${encodeURIComponent(taskListHref(params, {}))}`;
     return (
-      <li key={task.id} className="flex items-center gap-2 pr-3">
+      <ViewTransition key={task.id} default="none" update="move">
+      <li className="flex items-center gap-2 pr-4">
         <Link
           href={detailHref}
           className={`min-w-0 flex-1 flex flex-col gap-2 p-4 lg:flex-row lg:items-center lg:justify-between ${FOCUS_RING} ${
@@ -176,26 +179,24 @@ async function TasksContent({
         >
           <span className="min-w-0">
             <span
-              title={task.title}
               className={`block truncate text-sm font-semibold ${isUrgent ? "text-red-800 dark:text-red-200" : ""}`}
             >
               {task.title}
             </span>
             <span
               className={`block truncate text-xs ${isUrgent ? "text-red-700 dark:text-red-300" : "text-zinc-600 dark:text-zinc-400"}`}
-              title={assigneeName}
             >
               {task.department?.name ?? "담당국 없음"} · {assigneeName}
               {task.due_date && ` · 마감 ${formatDate(task.due_date, today)}`}
             </span>
           </span>
-          <span className="flex flex-wrap items-center gap-1">
+          <span className="flex flex-wrap items-center gap-2">
             {canStatus ? (
               <StatusMenu
                 taskId={task.id}
                 options={(canManage ? TASK_STATUS_ORDER : TASK_STATUS_ORDER.filter((s) => s !== "DONE"))
                   .filter((s) => s !== task.status)
-                  .map((s) => ({ value: s, label: TASK_STATUS_LABELS[s] }))}
+                  .map((s) => ({ value: s, label: TASK_STATUS_LABELS[s], badge: <TaskStatusBadge status={s} /> }))}
               >
                 <TaskStatusBadge status={task.status} />
               </StatusMenu>
@@ -207,7 +208,7 @@ async function TasksContent({
               <StatusMenu
                 taskId={task.id}
                 field="priority"
-                options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p] }))}
+                options={TASK_PRIORITY_ORDER.filter((p) => p !== task.priority).map((p) => ({ value: p, label: TASK_PRIORITY_LABELS[p], badge: <TaskPriorityBadge priority={p} /> }))}
               >
                 <TaskPriorityBadge priority={task.priority} />
               </StatusMenu>
@@ -222,12 +223,12 @@ async function TasksContent({
             ) && <InactiveAssigneeBadge />}
           </span>
         </Link>
-        <DialogButton label="상세" title={task.title} placement="side">
+        <DialogButton label="상세" title={task.title} kind="drawer">
           <div className="flex flex-wrap gap-2">
             <TaskStatusBadge status={task.status} />
             <TaskPriorityBadge priority={task.priority} />
           </div>
-          <dl className="grid grid-cols-[80px_1fr] gap-x-4 gap-y-3 text-sm">
+          <dl className="grid grid-cols-[80px_1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted">담당자</dt>
             <dd>{assigneeName}</dd>
             <dt className="text-muted">담당 국</dt>
@@ -255,6 +256,7 @@ async function TasksContent({
           <LinkButton href={detailHref}>업무 전체 보기</LinkButton>
         </DialogButton>
       </li>
+      </ViewTransition>
     );
   };
 
@@ -269,10 +271,7 @@ async function TasksContent({
         }
       />
 
-      <nav
-        aria-label="업무 분류"
-        className="flex gap-2 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800"
-      >
+      <TabBar label="업무 분류" className="flex gap-6 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800">
         {tabs.map((t) => (
           <PillLink
             key={t}
@@ -282,11 +281,11 @@ async function TasksContent({
             {TASK_TABS[t]}
           </PillLink>
         ))}
-      </nav>
+      </TabBar>
 
       <div className="workspace-panel overflow-hidden">
         <TaskControls key={taskListHref(params, {})} params={params} />
-        <div className="border-t border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <div className="border-t border-zinc-200 px-4 py-4 dark:border-zinc-800">
           <StatusFilter params={params} />
         </div>
       </div>
@@ -305,13 +304,13 @@ async function TasksContent({
               <h2 className="text-sm font-semibold text-red-700 dark:text-red-300">
                 마감 임박·기한 초과 ({urgent.length})
               </h2>
-              <ul className="divide-y divide-red-200 rounded-md border border-red-300 bg-red-50 dark:divide-red-900 dark:border-red-800 dark:bg-red-950/50">
+              <ul className="divide-y divide-red-200 overflow-clip rounded-xl bg-danger-bg/50 dark:divide-red-900">
                 {urgent.map((task) => row(task, true))}
               </ul>
             </section>
           )}
           {tasks.length > 0 ? (
-            <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+            <ul className="workspace-list">
               {tasks.map((task) => row(task, false))}
             </ul>
           ) : (
@@ -346,7 +345,7 @@ function StatusFilter({ params }: { params: TaskListParams }) {
   const options = [null, ...TASK_STATUS_ORDER] as const;
   return (
     <div
-      className="flex items-center gap-2 overflow-x-auto pb-1 text-sm"
+      className="flex items-center gap-2 overflow-x-auto pb-2 text-sm"
       role="group"
       aria-label="상태로 거르기"
     >
@@ -355,7 +354,7 @@ function StatusFilter({ params }: { params: TaskListParams }) {
           key={s ?? "all"}
           href={taskListHref(params, { status: s })}
           aria-current={params.status === s ? "true" : undefined}
-          className={`inline-flex min-h-10 shrink-0 items-center rounded-full border px-3 py-2 ${FOCUS_RING} ${
+          className={`inline-flex min-h-12 shrink-0 items-center rounded-full border px-4 py-2 ${FOCUS_RING} ${
             params.status === s
               ? "border-accent/30 bg-accent-soft font-semibold text-accent"
               : "border-border-input bg-surface text-muted"

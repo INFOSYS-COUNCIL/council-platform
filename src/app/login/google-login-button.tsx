@@ -37,10 +37,11 @@ export function GoogleLoginButton({ next }: { next?: string }) {
     <div className="space-y-2">
       <Button
         type="button"
+        data-magnetic
         onClick={handleClick}
         disabled={pending}
         aria-busy={pending}
-        className="min-h-11 w-full"
+        className="min-h-12 w-full"
       >
         {pending ? "Google로 이동하는 중…" : "학교 Google 계정으로 로그인"}
       </Button>

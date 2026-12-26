@@ -9,7 +9,7 @@ import {
 } from "@/lib/pages/labels";
 
 const CHOICE =
-  "flex gap-3 rounded-md border border-zinc-300 p-3 has-checked:border-coral-700 dark:border-zinc-700 dark:has-checked:border-coral-400";
+  "flex gap-2 rounded-md border border-zinc-300 p-4 has-checked:border-coral-700 dark:border-zinc-700 dark:has-checked:border-coral-400";
 
 // 페이지 만들기·수정이 함께 쓰는 칸: 제목, 태그, 공개 범위(전체 / 담당국 / 지정)
 export function PageFields({
@@ -33,9 +33,9 @@ export function PageFields({
     initial?.scope ?? "ALL_COUNCIL",
   );
   const box =
-    "grid max-h-56 gap-2 overflow-y-auto rounded-md border border-zinc-200 p-3 sm:grid-cols-2 dark:border-zinc-800";
+    "grid max-h-56 gap-2 overflow-y-auto rounded-md border border-zinc-200 p-4 sm:grid-cols-2 dark:border-zinc-800";
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <TextField
         label="제목"
         name="title"
@@ -61,7 +61,7 @@ export function PageFields({
               value={s}
               checked={scope === s}
               onChange={() => setScope(s)}
-              className="mt-1 accent-coral-700"
+              className="mt-2 accent-coral-700"
             />
             <span>
               <span className="block font-medium">
@@ -106,7 +106,7 @@ export function PageFields({
           </div>
         )}
         {errors.scope && (
-          <p className="text-sm text-red-700 dark:text-red-400">
+          <p className="text-sm text-danger">
             {errors.scope}
           </p>
         )}

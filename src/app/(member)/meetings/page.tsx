@@ -1,3 +1,5 @@
+import { ViewTransition } from "react";
+import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -100,14 +102,14 @@ async function MeetingsContent({
           </>
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="회의록 상태" className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TabBar label="회의록 상태" className="flex flex-wrap gap-6">
           {MEETING_STATUS_ORDER.map((s) => (
             <PillLink key={s} href={href(s)} current={s === status}>
               {MEETING_STATUS_LABELS[s]}
             </PillLink>
           ))}
-        </nav>
+        </TabBar>
         <div className="flex flex-wrap items-center gap-2">
           {/* GET 폼이라 JavaScript 없이도 검색된다 */}
           <form
@@ -126,7 +128,7 @@ async function MeetingsContent({
               type="search"
               defaultValue={q}
               placeholder="회의록 제목 검색"
-              className={`h-11 w-44 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:bg-surface dark:bg-zinc-800 ${FOCUS_RING}`}
+              className={`h-12 w-44 rounded-lg border border-transparent bg-zinc-100 px-4 text-sm focus:bg-surface dark:bg-zinc-800 ${FOCUS_RING}`}
             />
             <Button type="submit" variant="secondary" icon="search">
               검색
@@ -162,13 +164,14 @@ async function MeetingsContent({
       ) : (
         <ul className="workspace-list">
           {meetings.map((m) => (
-            <li key={m.id} className="flex items-center gap-1 pr-2">
+            <ViewTransition key={m.id} default="none" update="move">
+            <li className="flex items-center gap-2 pr-2">
               <Link
                 href={`/meetings/${m.id}`}
                 className={`flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
               >
                 <span className="min-w-0">
-                  <span className="block font-semibold">{m.title}</span>
+                  <span className="block truncate font-semibold">{m.title}</span>
                   <span className="block text-sm text-zinc-600 dark:text-zinc-400">
                     회의 {formatDateTime(m.meeting_at, today)}
                   </span>
@@ -183,6 +186,7 @@ async function MeetingsContent({
                 items={meetingItems(m, status, membership.role, me)}
               />
             </li>
+            </ViewTransition>
           ))}
         </ul>
       )}
@@ -282,11 +286,11 @@ function meetingItems(
       label: "삭제",
       danger: true,
       content: (
-        <ActionForm action={deleteMeeting} submitLabel="삭제">
+        <ActionForm action={deleteMeeting} undo submitLabel="삭제">
           {hidden}
           <input type="hidden" name="status_tab" value={status} />
           <p className="text-sm">
-            이 회의록을 본문까지 완전히 삭제합니다. 되돌릴 수 없습니다.
+            이 회의록을 본문까지 완전히 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
           </p>
         </ActionForm>
       ),

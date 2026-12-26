@@ -31,9 +31,9 @@ export default function CardsPage() {
   );
 }
 
-const ROW = `flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`;
+const ROW = `flex min-w-0 flex-1 flex-col gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`;
 const LIST =
-  "divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900";
+  "workspace-list";
 
 async function CardsContent() {
   const membership = await requireMember("/cards");
@@ -64,7 +64,7 @@ async function CardsContent() {
   }));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <Section
         title="카드뉴스"
         action={
@@ -119,10 +119,10 @@ async function CardsContent() {
                         label: "삭제",
                         danger: true,
                         content: (
-                          <ActionForm action={deleteCard} submitLabel="삭제">
+                          <ActionForm action={deleteCard} undo submitLabel="삭제">
                             <input type="hidden" name="card_id" value={c.id} />
                             <p className="text-sm">
-                              이 카드뉴스를 삭제합니다. 되돌릴 수 없습니다.
+                              이 카드뉴스를 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                             </p>
                           </ActionForm>
                         ),
@@ -177,8 +177,8 @@ async function CardsContent() {
                     </span>
                   </Link>
                 ) : (
-                  <div className="flex flex-col gap-1 p-4">
-                    <span className="font-semibold">{t.name}</span>
+                  <div className="flex flex-col gap-2 p-4">
+                    <span className="truncate font-semibold">{t.name}</span>
                     <span className="text-sm text-muted">
                       {t.width}×{t.height}
                     </span>

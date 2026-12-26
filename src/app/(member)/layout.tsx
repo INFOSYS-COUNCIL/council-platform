@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/page-transition";
 import { Suspense, type ReactNode } from "react";
 import { ADMIN_ROLES, ADMIN_ROUTES } from "@/lib/admin/routes";
 import {
@@ -165,7 +166,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
   if (!membership)
     return (
       <div className="student-shell flex min-h-full flex-1 flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
+        <a href="#main" className="sr-only focus:not-sr-only focus:p-4">
           본문 바로가기
         </a>
         <StudentNav
@@ -175,9 +176,9 @@ async function MemberShell({ children }: { children: ReactNode }) {
         />
         <main
           id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-24 sm:px-8 sm:py-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:py-6"
         >
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     );
@@ -196,7 +197,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
       </div>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:text-zinc-900"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-zinc-900"
       >
         본문 바로가기
       </a>
@@ -206,8 +207,8 @@ async function MemberShell({ children }: { children: ReactNode }) {
         logoUrl={profile.logoUrl}
       />
       <main id="main" className="min-w-0 flex-1">
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
-          {children}
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-6 lg:px-6">
+          <PageTransition>{children}</PageTransition>
         </div>
       </main>
     </div>

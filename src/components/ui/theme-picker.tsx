@@ -56,7 +56,7 @@ export function ThemePicker() {
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800">
+    <section className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
       <h2 className="text-lg font-semibold">테마 설정</h2>
       <SelectField
         label="화면 모드"

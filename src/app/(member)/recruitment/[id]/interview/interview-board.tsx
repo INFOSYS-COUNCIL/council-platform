@@ -79,11 +79,11 @@ export function InterviewBoard({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger"
+          className="rounded-lg bg-danger-bg px-4 py-2 text-sm text-danger"
         >
           {error}
         </p>
@@ -108,13 +108,13 @@ export function InterviewBoard({
                   e.preventDefault();
                   drop(stage);
                 }}
-                className={`flex min-h-[32rem] min-w-0 flex-col rounded-xl border p-3 transition-colors ${
+                className={`flex min-h-[32rem] min-w-0 flex-col rounded-xl border p-4 transition-colors ${
                   active
                     ? "border-accent bg-blue-50 dark:bg-blue-950/30"
                     : "border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
                 } ${dragging && !canDrop(stage) ? "opacity-50" : ""}`}
               >
-                <h3 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
+                <h3 className="mb-2 flex items-center justify-between px-2 text-sm font-semibold">
                   {label}
                   <span className="font-normal text-muted tabular-nums">
                     {list.length}
@@ -125,7 +125,7 @@ export function InterviewBoard({
                     비어 있습니다.
                   </p>
                 ) : (
-                  <ul className="space-y-3">
+                  <ul className="space-y-2">
                     {list.map((c) => (
                       <li
                         key={c.id}
@@ -152,10 +152,10 @@ export function InterviewBoard({
                           <span className="block text-base font-semibold">
                             {c.name}
                           </span>
-                          <span className="mt-1 block text-xs text-muted">
+                          <span className="mt-2 block text-xs text-muted">
                             {c.time || "일정 미정"}
                           </span>
-                          <span className="mt-2 grid grid-cols-[4rem_1fr] gap-x-2 gap-y-0.5 text-xs">
+                          <span className="mt-2 grid grid-cols-[4rem_1fr] gap-x-2 gap-y-0 text-xs">
                             {c.choices.map((d, i) => (
                               <span key={d} className="contents">
                                 <span className="text-muted">{i + 1}지망</span>
@@ -195,14 +195,14 @@ export function InterviewBoard({
                               <button
                                 type="button"
                                 onClick={() => setPicking(c.id)}
-                                className="text-action text-action-primary min-h-10 text-sm font-semibold"
+                                className="text-action text-action-primary min-h-12 text-sm font-semibold"
                               >
                                 합격
                               </button>
                               <button
                                 type="button"
                                 onClick={() => moveTo(c.id, "FAILED")}
-                                className="text-action text-action-secondary min-h-10 text-sm font-semibold"
+                                className="text-action text-action-secondary min-h-12 text-sm font-semibold"
                               >
                                 불합격
                               </button>

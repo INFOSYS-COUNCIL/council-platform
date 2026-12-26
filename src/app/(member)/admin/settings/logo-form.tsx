@@ -110,7 +110,7 @@ export function LogoForm({ logoUrl }: { logoUrl: string }) {
         >
           사진 선택
         </Button>
-        <Button icon="save" disabled={pending || !file} onClick={() => save()}>
+        <Button icon="save" aria-busy={pending} disabled={pending || !file} onClick={() => save()}>
           {pending ? "저장 중…" : "사진 저장"}
         </Button>
         <Button

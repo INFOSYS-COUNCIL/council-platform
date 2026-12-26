@@ -22,7 +22,7 @@ export function PhotoDetail({
       <SecondaryLinkButton href="/photos">갤러리로</SecondaryLinkButton>
       <PageHeader icon="image" title={title} actions={actions} />
       {(description || tags.length > 0) && (
-        <div className="rounded-2xl border border-[#dfcdbd] bg-[#fff8f0] text-[#2a1a15] p-5 shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-[#dfcdbd] bg-[#fff8f0] text-[#2a1a15] p-4 shadow-sm sm:p-6">
           <Section title="활동 소개">
             {description && (
               <p className="whitespace-pre-wrap break-words text-base leading-8 text-[#2a1a15]">

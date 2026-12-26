@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { FINANCE_EVENTS } from "@/lib/finance/labels";
+import { Dialog } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
 import { ActionForm } from "@/components/ui/action-form";
 import { XlsxPreview } from "@/components/finance/xlsx-preview";
 import { downloadFinanceFile, uploadFinanceFile } from "@/lib/finance/files";
@@ -15,67 +17,12 @@ import {
 } from "@/app/(member)/finance/actions";
 
 const INPUT =
-  "h-11 w-full rounded-lg border border-border-input bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const LABEL = "block space-y-1 text-sm font-medium";
+  "h-12 w-full rounded-lg border border-border-input bg-surface px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const LABEL = "block space-y-2 text-sm font-medium";
 const PRIMARY =
-  "text-action text-action-primary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
+  "text-action text-action-primary inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 const SECONDARY =
-  "text-action text-muted inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
-
-// 화면 가운데 창(Esc·바깥 누르기로 닫힘)
-function Modal({
-  title,
-  subtitle,
-  wide,
-  onClose,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  wide?: boolean;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const d = ref.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className={`m-auto ${wide ? "w-[min(64rem,calc(100vw-2rem))]" : "w-[min(30rem,calc(100vw-2rem))]"} rounded-2xl border border-zinc-200 bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/45 dark:border-zinc-700`}
-    >
-      <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
-        <div>
-          <h2 id={titleId} className="text-lg font-bold">
-            {title}
-          </h2>
-          {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="닫기 (Esc)"
-          className="text-action grid size-10 place-items-center rounded-lg text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="max-h-[80vh] space-y-4 overflow-y-auto p-5">
-        {children}
-      </div>
-    </dialog>
-  );
-}
+  "text-action text-muted inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent";
 
 const ErrorText = ({ error }: { error: string | null }) =>
   error ? (
@@ -122,7 +69,7 @@ export function FormPreviewButton({
           setError(null);
           setRequestId(crypto.randomUUID());
         }}
-        className="flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-surface p-3.5 text-left shadow-sm hover:border-coral-300 dark:border-zinc-800 dark:hover:border-coral-800"
+        className="flex w-full items-center gap-2 rounded-xl border border-zinc-200 bg-surface p-4 text-left shadow-sm hover:border-coral-300 dark:border-zinc-800 dark:hover:border-coral-800"
       >
         <span
           aria-hidden="true"
@@ -138,15 +85,16 @@ export function FormPreviewButton({
         </span>
       </button>
       {open && (
-        <Modal
-          wide
+        <Dialog
+          kind="wide"
+          autoOpen
           title={form.name}
           subtitle={form.description || "원본 양식 · 읽기 전용 미리보기"}
           onClose={() => setOpen(false)}
         >
           <XlsxPreview path={form.path} />
           <form
-            className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
+            className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900"
             onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -168,7 +116,7 @@ export function FormPreviewButton({
             }}
           >
             <p className="font-semibold">이 양식으로 작업하기</p>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-3">
               <label className={`${LABEL} sm:col-span-3`}>
                 <span>문서 제목</span>
                 <input
@@ -238,7 +186,7 @@ export function FormPreviewButton({
               <button
                 type="submit"
                 className={`text-action ${PRIMARY}`}
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
               >
                 {busy ? "만드는 중…" : "업무 만들기"}
               </button>
@@ -251,7 +199,7 @@ export function FormPreviewButton({
               <input type="hidden" name="kind" value="form" />
             </ActionForm>
           )}
-        </Modal>
+        </Dialog>
       )}
     </>
   );
@@ -267,7 +215,7 @@ function FileField({ label = ".xlsx 파일" }: { label?: string }) {
         type="file"
         required
         accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        className="block w-full text-sm file:mr-3 file:rounded-lg file:border file:border-border-input file:bg-surface file:px-3 file:py-2"
+        className="block w-full text-sm file:mr-2 file:rounded-lg file:border file:border-border-input file:bg-surface file:px-4 file:py-2"
       />
     </label>
   );
@@ -294,12 +242,13 @@ export function RegisterFormButton({
         {label}
       </button>
       {open && (
-        <Modal
+        <Dialog
+          autoOpen
           title="양식 등록"
           onClose={() => setOpen(false)}
         >
           <form
-            className="space-y-3"
+            className="space-y-2"
             onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -336,13 +285,13 @@ export function RegisterFormButton({
                 placeholder="예: 회계장부"
               />
             </label>
-            <label className={LABEL}>설명 (선택)<textarea name="description" maxLength={300} className="w-full rounded-lg border border-border-input bg-surface p-3" /></label>
+            <label className={LABEL}>설명 (선택)<textarea name="description" maxLength={300} className="w-full rounded-xl border border-border-input bg-surface p-4" /></label>
             <FileField />
             <label className="flex items-start gap-2 text-sm">
               <input
                 name="sensitive"
                 type="checkbox"
-                className="mt-0.5 size-4 accent-coral-700"
+                className="mt-0 size-4 accent-coral-700"
               />
               <span>
                 민감 양식(개인정보 포함)
@@ -357,13 +306,13 @@ export function RegisterFormButton({
               <button
                 type="submit"
                 className={`text-action ${PRIMARY}`}
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
               >
                 {busy ? "업로드 중…" : "등록"}
               </button>
             </div>
           </form>
-        </Modal>
+        </Dialog>
       )}
     </>
   );
@@ -390,16 +339,18 @@ export function ImportDocButton({
         className={`text-action ${SECONDARY}`}
         onClick={() => setOpen(true)}
       >
-        + 참고 자료 등록
+        <Icon name="plus" />
+        참고 자료 등록
       </button>
       {open && (
-        <Modal
+        <Dialog
+          autoOpen
           title="참고 자료 등록"
           subtitle="업무 작성에 참고할 실제 사례를 등록합니다."
           onClose={() => setOpen(false)}
         >
           <form
-            className="space-y-3"
+            className="space-y-2"
             onSubmit={async (e) => {
               e.preventDefault();
               const form = e.currentTarget;
@@ -472,13 +423,13 @@ export function ImportDocButton({
               <button
                 type="submit"
                 className={`text-action ${PRIMARY}`}
-                disabled={busy}
+                aria-busy={busy} disabled={busy}
               >
                 {busy ? "업로드 중…" : "등록"}
               </button>
             </div>
           </form>
-        </Modal>
+        </Dialog>
       )}
     </>
   );
@@ -498,7 +449,7 @@ export function UploadVersionForm({
   );
   return (
     <form
-      className="space-y-3 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
+      className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
       onSubmit={async (e) => {
         e.preventDefault();
         const formEl = e.currentTarget;
@@ -550,7 +501,7 @@ export function UploadVersionForm({
         <button
           type="submit"
           className={`text-action ${PRIMARY}`}
-          disabled={busy}
+          aria-busy={busy} disabled={busy}
         >
           {busy ? "업로드 중…" : "새 버전 업로드"}
         </button>
@@ -571,11 +522,11 @@ export function DownloadButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <span className="inline-flex flex-col items-end gap-1">
+    <span className="inline-flex flex-col items-end gap-2">
       <button
         type="button"
         className={`text-action ${SECONDARY}`}
-        disabled={busy}
+        aria-busy={busy} disabled={busy}
         onClick={async () => {
           setBusy(true);
           setError(null);

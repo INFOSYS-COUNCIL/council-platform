@@ -154,25 +154,25 @@ async function Content({
 
         <div className="min-w-0 space-y-6">
           <Section title={`메모 ${reviews?.length ?? 0}`}>
-            <ul className="space-y-3">
+            <ul className="space-y-2">
               {(reviews ?? []).map((m) => (
                 <li
                   key={m.id}
-                  className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
+                  className="rounded-lg bg-zinc-50 p-4 text-sm dark:bg-zinc-900"
                 >
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="mt-2 text-xs text-muted">
                     {m.author?.display_name} · {formatDateTime(m.created_at)}
                   </p>
                 </li>
               ))}
             </ul>
-            <div className="mt-3">
+            <div className="mt-2">
               <DialogButton label="메모 추가하기" title="메모 추가" icon="plus">
                 <ActionForm
                   action={addReview}
                   submitLabel="메모 남기기"
-                  className="space-y-3"
+                  className="space-y-2"
                 >
                   <input type="hidden" name="applicationId" value={a.id} />
                   <TextareaField

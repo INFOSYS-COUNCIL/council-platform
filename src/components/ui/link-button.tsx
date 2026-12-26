@@ -19,13 +19,19 @@ export function LinkButton({
       : typeof props.href === "string" && /\/new(?:\?|$)/.test(props.href)
         ? "plus"
         : "arrow-right");
+  const text =
+    typeof children === "string" ? children.replace(/^\+\s*/, "") : children;
   return (
     <Link
-      className={`text-action text-action-primary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 ${FOCUS_RING} ${className}`}
+      className={`text-action text-action-primary ${leadingIcon === "plus" ? "plus-button" : ""} inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 ${FOCUS_RING} ${className}`}
       {...props}
     >
       {leadingIcon !== "external" && <Icon name={leadingIcon} />}
-      {typeof children === "string" ? children.replace(/^\+\s*/, "") : children}
+      {leadingIcon === "plus" ? (
+        <span>{text}</span>
+      ) : (
+        text
+      )}
       {leadingIcon === "external" && <Icon name="external" />}
     </Link>
   );
@@ -40,7 +46,7 @@ export function SecondaryLinkButton({
 }: ComponentProps<typeof Link> & { icon?: IconName }) {
   return (
     <Link
-      className={`text-action text-action-secondary inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING} ${className}`}
+      className={`text-action text-action-secondary inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-muted ${FOCUS_RING} ${className}`}
       {...props}
     >
       {icon && <Icon name={icon} />}

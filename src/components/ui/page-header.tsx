@@ -14,13 +14,13 @@ export function PageHeader({
   icon?: IconName;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5 dark:border-zinc-800">
+    <header className="page-header flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
       <div className="min-w-0 space-y-2">
-        <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-            <Icon name={icon} className="size-5" />
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+            <Icon name={icon} />
           </span>
-          {title}
+          <span className="line-clamp-2 min-w-0">{title}</span>
         </h1>
         {description && (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">

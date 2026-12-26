@@ -78,6 +78,7 @@ export function SelectMenu({
   };
   useEffect(() => {
     if (!position) return;
+    list.current?.showPopover();
     list.current
       ?.querySelectorAll<HTMLButtonElement>("[role=option]")
       [selected]?.focus();
@@ -113,13 +114,11 @@ export function SelectMenu({
             open();
           }
         }}
-        className={`text-action inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-muted disabled:opacity-50 ${FOCUS_RING}`}
+        className={`text-action inline-flex min-h-12 items-center gap-2 px-4 text-sm font-semibold text-muted disabled:opacity-50 ${FOCUS_RING}`}
       >
         <Icon name={icon} />
         <span>{options[selected]?.label ?? "선택"}</span>
-        <span aria-hidden="true" className="ml-3 text-muted">
-          ⌄
-        </span>
+        <Icon name="chevron-down" />
       </button>
       {position && (
         <div
@@ -127,6 +126,7 @@ export function SelectMenu({
           id={id}
           role="listbox"
           aria-label={label}
+          popover="manual"
           style={position}
           onKeyDown={(e) => {
             const buttons = [
@@ -158,7 +158,7 @@ export function SelectMenu({
               button.current?.focus();
             }
           }}
-          className="z-100 overflow-y-auto rounded-xl border border-zinc-200 bg-surface p-1.5 shadow-xl dark:border-zinc-700"
+          className="menu-pop overflow-y-auto"
         >
           {options.map((option) => (
             <button
@@ -171,7 +171,7 @@ export function SelectMenu({
                 setPosition(null);
                 button.current?.focus();
               }}
-              className={`text-action flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm ${FOCUS_RING} ${value === option.value ? "font-semibold text-accent" : "text-muted"}`}
+              className={`text-action flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left text-sm ${FOCUS_RING} ${value === option.value ? "font-semibold text-accent" : "text-muted"}`}
             >
               <span>{option.label}</span>
               {value === option.value && <Icon name="check" />}

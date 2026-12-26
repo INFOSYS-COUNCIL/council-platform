@@ -9,7 +9,7 @@ import type {
 // 스크린리더가 함께 읽게 한다. id를 주지 않으면 name을 id로 쓴다.
 
 const CONTROL =
-  "min-h-11 w-full rounded-lg border border-border-input bg-surface px-3 py-2 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "min-h-12 w-full rounded-lg border border-border-input bg-surface px-4 py-2 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 type FieldProps = {
   label: string;
@@ -40,30 +40,30 @@ function FieldFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-medium">
         {label}
         {required && (
-          <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">
+          <span className="ml-2 text-xs font-normal text-danger">
             (필수)
           </span>
         )}
       </label>
       {children}
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="text-sm text-danger"
+        >
+          {error}
+        </p>
+      )}
       {hint && (
         <p
           id={`${id}-hint`}
           className="whitespace-pre-line text-xs text-zinc-600 dark:text-zinc-400"
         >
           {hint}
-        </p>
-      )}
-      {error && (
-        <p
-          id={`${id}-error`}
-          className="text-sm text-red-700 dark:text-red-400"
-        >
-          {error}
         </p>
       )}
     </div>
@@ -155,7 +155,7 @@ export function MultiSelectField({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
             <input
               type="checkbox"

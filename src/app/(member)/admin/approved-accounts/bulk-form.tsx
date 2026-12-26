@@ -21,9 +21,9 @@ export function BulkForm({ termId, director }: { termId: string; director: boole
   );
 
   return (
-    <section aria-labelledby="bulk-heading" className="space-y-3 rounded-md border p-4">
+    <section aria-labelledby="bulk-heading" className="space-y-2 rounded-md border p-4">
       <h2 id="bulk-heading" className="text-lg font-semibold">일괄 등록</h2>
-      <form action={submit} className="space-y-3">
+      <form action={submit} className="space-y-2">
         <TextareaField
           label="승인 명단 붙여넣기"
           name="accounts"
@@ -42,7 +42,7 @@ export function BulkForm({ termId, director }: { termId: string; director: boole
         <div className="space-y-2">
           <FormMessage state={state.result} />
           {state.rows && (
-            <ol aria-label="행별 등록 결과" className="max-h-60 space-y-1 overflow-auto text-sm">
+            <ol aria-label="행별 등록 결과" className="max-h-60 space-y-2 overflow-auto text-sm">
               {state.rows.map(({ rowNo, email, error }) => (
                 <li key={rowNo} className="break-all">
                   {rowNo}행 {email} · {error ? `실패: ${error}` : "등록 완료"}

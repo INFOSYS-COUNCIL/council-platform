@@ -80,7 +80,7 @@ async function GuidesContent() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {sections.map(({ key, title, guides, writable, action, departmentId }) => {
         return (
           <Section
@@ -114,16 +114,16 @@ async function GuidesContent() {
               </p>
             ) : (
               /* 페이지 목록과 같은 모양: 한 줄씩, 제목·태그, 오른쪽 ⋯ 관리(일시는 넣지 않는다) */
-              <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+              <ul className="workspace-list">
                 {guides.map((g) => (
                   <li key={g.id} className="flex items-center gap-2 pr-2">
                     <Link
                       href={`/pages/${g.id}`}
-                      className={`flex min-w-0 flex-1 flex-col gap-1 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                      className={`flex min-w-0 flex-1 flex-col gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                     >
                       <span className="truncate font-semibold">{g.title}</span>
                       {g.tags.length > 0 && (
-                        <span className="flex flex-wrap items-center gap-1.5">
+                        <span className="flex flex-wrap items-center gap-2">
                           {g.tags.map((t) => (
                             <Badge key={t} tone="muted">{`#${t}`}</Badge>
                           ))}
@@ -141,7 +141,7 @@ async function GuidesContent() {
                             danger: true,
                             content: (
                               <ActionForm
-                                action={deletePage}
+                                action={deletePage} undo
                                 submitLabel="삭제"
                               >
                                 <input
@@ -155,7 +155,7 @@ async function GuidesContent() {
                                   value="/guides"
                                 />
                                 <p className="text-sm">
-                                  이 가이드라인을 삭제합니다. 되돌릴 수 없습니다.
+                                  이 가이드라인을 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                                 </p>
                               </ActionForm>
                             ),

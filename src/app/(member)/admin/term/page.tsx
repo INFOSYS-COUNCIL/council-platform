@@ -80,7 +80,7 @@ const IMPORT_CHOICES = [
 ];
 
 const box =
-  "space-y-3 rounded-lg border border-zinc-300 p-4 dark:border-zinc-700";
+  "space-y-2 rounded-lg border border-zinc-300 p-4 dark:border-zinc-700";
 const generationLabel = (n: number | null) => (n ? `제${n}대` : "번호 없음");
 
 export default function Page() {
@@ -197,7 +197,7 @@ function NextTerm({
             {p.next_executives.map((e) => (
               <li
                 key={e.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2"
               >
                 <span className="min-w-0 break-all">
                   {e.name ?? e.email}{" "}
@@ -233,7 +233,7 @@ function NextTerm({
         <h2 className="font-semibold">
           현재 회장단 동의 ({approved}/{p.approvals.length})
         </h2>
-        <ul className="space-y-1">
+        <ul className="space-y-2">
           {p.approvals.map((a) => (
             <li key={a.user_id} className="flex items-center gap-2">
               {a.name}{" "}
@@ -260,7 +260,7 @@ function NextTerm({
 
       <section className={box}>
         <h2 className="font-semibold">넘기면 바뀌는 것</h2>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-2 pl-4 text-sm">
           <li>
             {p.active.name}은(는) 닫혀 읽기 전용이 되고, {p.next.name}이(가)
             진행 중인 기수가 됩니다.
@@ -331,7 +331,7 @@ function ImportSection({ s }: { s: Summary }) {
                 name="parts"
                 value={c.value}
                 defaultChecked
-                className="mt-1 size-4"
+                className="mt-2 size-4"
               />
               <span>
                 {c.label}{" "}

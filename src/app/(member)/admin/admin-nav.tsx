@@ -16,7 +16,7 @@ export function AdminNav({ routes }: { routes: (Pick<AdminRoute, "href" | "label
 
   return (
     <nav aria-label={`${current!.group} 메뉴`}>
-      <ul className="flex flex-wrap gap-1">
+      <ul className="flex flex-wrap gap-2">
         {siblings.map((r) => {
           const active = r.href === current!.href;
           return (
@@ -24,7 +24,7 @@ export function AdminNav({ routes }: { routes: (Pick<AdminRoute, "href" | "label
               <Link
                 href={r.href}
                 aria-current={active ? "page" : undefined}
-                className={`block rounded-full border px-3 py-1 text-sm ${FOCUS} ${active
+                className={`block rounded-full border px-4 py-2 text-sm ${FOCUS} ${active
                     ? "border-foreground bg-foreground font-semibold text-background"
                     : "border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   }`}

@@ -1,7 +1,9 @@
 "use client";
 
+import { Dialog } from "@/components/ui/dialog";
+import { TabBar } from "@/components/ui/tab-bar";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { FOCUS_RING } from "@/components/ui/link-button";
@@ -40,7 +42,7 @@ export function StudentNav({
   end?: ReactNode;
 }) {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const more = useRef<HTMLDialogElement>(null);
   const account = loggedIn
     ? { href: "/me", label: "내 계정", icon: "user" as IconName }
     : { href: "/login", label: "로그인", icon: "user" as IconName };
@@ -59,12 +61,12 @@ export function StudentNav({
     )
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const primary = loggedIn ? PRIMARY : PRIMARY_LOGGED_OUT;
-  const more = items.filter((item) => !primary.includes(item.href));
-  const moreCurrent = more.some((item) => item.href === current);
+  const rest = items.filter((item) => !primary.includes(item.href));
+  const moreCurrent = rest.some((item) => item.href === current);
   const tab = (href: string) =>
-    `flex min-h-14 shrink-0 items-center gap-2 border-b-2 px-3 text-sm ${FOCUS_RING} ${href === current ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted hover:text-foreground"}`;
+    `flex min-h-14 shrink-0 items-center gap-2 text-sm ${FOCUS_RING} ${href === current ? "font-semibold text-foreground" : "text-muted hover:text-foreground"}`;
   const bottomTab = (active: boolean) =>
-    `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${FOCUS_RING} ${active ? "font-semibold text-accent" : "text-muted"}`;
+    `flex min-h-14 flex-col items-center justify-center gap-0 text-[11px] ${FOCUS_RING} ${active ? "font-semibold text-accent" : "text-muted"}`;
   return (
     <>
       <header
@@ -75,10 +77,10 @@ export function StudentNav({
         }`}
       >
         {/* 폰에서는 종만 남는다 */}
-        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-end gap-2 px-5">
-          <nav
-            aria-label="학생 메뉴"
-            className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:flex"
+        <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-end gap-2 px-4">
+          <TabBar
+            label="학생 메뉴"
+            className="hidden min-w-0 flex-1 items-center gap-6 overflow-x-auto sm:flex"
           >
             {items.map((item, i) => (
               <Link
@@ -94,7 +96,7 @@ export function StudentNav({
             {end && (
               <div className="ml-auto flex shrink-0 items-center">{end}</div>
             )}
-          </nav>
+          </TabBar>
           {bell && (
             <NotificationBell panelClassName="lg:right-[max(1rem,calc(50vw-36rem))]" />
           )}
@@ -104,39 +106,7 @@ export function StudentNav({
       <nav
         aria-label="학생 메뉴"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden dark:border-zinc-800"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setOpen(false);
-        }}
       >
-        {/* 바깥을 누르면 닫힌다 */}
-        {open && (
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 -z-10"
-            onClick={() => setOpen(false)}
-          />
-        )}
-        {open && (
-          <div
-            id="student-more"
-            className="absolute inset-x-3 bottom-full mb-2 space-y-1 rounded-xl border border-zinc-200 bg-surface p-2 shadow-lg dark:border-zinc-800"
-          >
-            {more.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                onClick={() => setOpen(false)}
-                aria-current={item.href === current ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm ${FOCUS_RING} ${item.href === current ? "font-semibold text-accent" : ""}`}
-              >
-                <Icon name={item.icon} />
-                {item.label}
-              </Link>
-            ))}
-            {end && <div onClick={() => setOpen(false)}>{end}</div>}
-          </div>
-        )}
         <div className="grid grid-cols-5">
           {primary
             .map((href) => [...items, account].find((i) => i.href === href)!)
@@ -154,15 +124,31 @@ export function StudentNav({
             ))}
           <button
             type="button"
-            aria-expanded={open}
-            aria-controls="student-more"
-            onClick={() => setOpen((v) => !v)}
-            className={bottomTab(open || moreCurrent)}
+            aria-haspopup="dialog"
+            onClick={() => more.current?.showModal()}
+            className={bottomTab(moreCurrent)}
           >
             <Icon name="menu" />
             더보기
           </button>
         </div>
+        <Dialog ref={more} kind="drawer" title="더보기">
+          <div onClick={() => more.current?.close()}>
+            {rest.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                aria-current={item.href === current ? "page" : undefined}
+                className={`flex min-h-12 items-center gap-2 rounded-lg text-sm ${FOCUS_RING} ${item.href === current ? "font-semibold text-accent" : ""}`}
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </Link>
+            ))}
+            {end}
+          </div>
+        </Dialog>
       </nav>
     </>
   );

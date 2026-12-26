@@ -280,7 +280,7 @@ blockquote{border-left:3px solid #ccc;margin-left:0;padding-left:12px;color:#555
   return (
     <div className="overflow-clip rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
       {/* 긴 글을 내려도 저장 상태가 보이게 위에 붙여 둔다(좁은 화면은 위쪽 막대 64px 아래). overflow-hidden이면 붙지 않는다 */}
-      <div className="sticky top-16 z-20 flex items-center gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-1.5 text-sm md:top-0 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="sticky top-16 z-20 flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-sm md:top-0 dark:border-zinc-800 dark:bg-zinc-900">
         <p aria-live="polite" className="min-w-0 flex-1 truncate text-zinc-600 dark:text-zinc-400">
           접속 중 {online.length}명{online.length > 0 && `: ${online.join(", ")}`}
           {!connected && " · 연결 끊김, 다시 연결하는 중"}

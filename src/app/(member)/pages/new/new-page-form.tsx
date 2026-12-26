@@ -19,7 +19,7 @@ export function NewPageForm({
   const [state, formAction] = useActionState(createPage, initialActionState);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-6">
       <PageFields departments={departments} members={members} errors={errors} />
       <FormMessage state={state} />
       <SubmitButton>페이지 만들기</SubmitButton>

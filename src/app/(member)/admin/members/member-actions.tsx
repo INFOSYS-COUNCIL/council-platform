@@ -2,12 +2,15 @@
 
 import { useActionState, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
+import { FOCUS_RING } from "@/components/ui/link-button";
 import {
   SelectField,
   TextField,
   type SelectOption,
 } from "@/components/ui/form-field";
-import { FormMessage } from "@/components/ui/form-message";
+import { FormMessage, withToast } from "@/components/ui/form-message";
 import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
@@ -22,7 +25,7 @@ const roleOptions = ROLE_ORDER.map((role) => ({
   label: ROLE_LABELS[role],
 }));
 const MENU_ITEM =
-  "block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:hover:bg-zinc-800";
+  "flex min-h-12 w-full items-center rounded-lg px-4 py-2 text-left text-sm";
 
 type Mode = "menu" | "edit" | "end";
 
@@ -56,9 +59,20 @@ export function MemberActions({
 }) {
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [mode, setMode] = useState<Mode>("menu");
-  const [saved, save] = useActionState(updateMember, initialActionState);
-  const [ended, end] = useActionState(endMembership, initialActionState);
+  const [mode, changeMode] = useState<Mode>("menu");
+  const [moved, setMoved] = useState(false);
+  const setMode = (next: Mode) => {
+    changeMode(next);
+    setMoved(true);
+  };
+  const [saved, save] = useActionState(
+    withToast(updateMember),
+    initialActionState,
+  );
+  const [ended, end] = useActionState(
+    withToast(endMembership),
+    initialActionState,
+  );
   const [role, setRole] = useState<string>(member.role);
   const [departmentId, setDepartmentId] = useState(member.department_id ?? "");
   const [positionId, setPositionId] = useState(member.position_id ?? "");
@@ -75,8 +89,12 @@ export function MemberActions({
     .filter(Boolean)
     .join(" · ");
   const back = (
-    <Button variant="secondary" onClick={() => setMode("menu")}>
-      ← 뒤로
+    <Button
+      variant="secondary"
+      icon="arrow-left"
+      onClick={() => setMode("menu")}
+    >
+      뒤로
     </Button>
   );
 
@@ -85,49 +103,34 @@ export function MemberActions({
       <button
         type="button"
         onClick={() => {
-          setMode("menu");
+          changeMode("menu");
+          setMoved(false);
           dialogRef.current?.showModal();
         }}
         aria-haspopup="dialog"
         aria-label={`${member.name} 설정`}
-        title="설정"
-        className="text-action grid size-8 place-items-center rounded-md text-lg leading-none text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+        data-tip="설정"
+        className={`text-action grid size-12 place-items-center text-muted ${FOCUS_RING}`}
       >
-        <span aria-hidden="true">⋯</span>
+        <Icon name="more" />
       </button>
 
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={`${id}-title`}
-        className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-zinc-200 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/40 dark:border-zinc-800"
-      >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id={`${id}-title`} className="font-semibold">
-              구성원 설정
-            </h2>
-            <p className="break-all text-sm text-zinc-600 dark:text-zinc-400">
-              {member.name} · {affiliation}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="닫기"
-            className="text-action grid size-8 shrink-0 place-items-center rounded-md hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
-          >
-            <span aria-hidden="true">✕</span>
-          </button>
-        </div>
-
+      <Dialog ref={dialogRef} title="구성원 설정" subtitle={`${member.name} · ${affiliation}`}>
+        {/* 안으로 들어가면 오른쪽에서, 뒤로 오면 왼쪽에서 들어온다 */}
+        <div
+          key={mode}
+          className={
+            mode !== "menu" ? "step-next" : moved ? "step-back" : undefined
+          }
+        >
         {mode === "menu" && (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {items.map((item) => (
               <li key={item.mode}>
                 <button
                   type="button"
                   onClick={() => setMode(item.mode)}
-                  className={`text-action ${`${MENU_ITEM} ${item.danger ? "text-red-700 dark:text-red-400" : ""}`}`}
+                  className={`text-action ${`${MENU_ITEM} ${item.danger ? "text-danger" : ""}`}`}
                 >
                   {item.label}
                 </button>
@@ -137,7 +140,7 @@ export function MemberActions({
         )}
 
         {mode === "edit" && (
-          <form action={save} onSubmit={keepInput(save)} className="space-y-3">
+          <form action={save} onSubmit={keepInput(save)} className="space-y-6">
             <input type="hidden" name="membershipId" value={member.id} />
             <TextField
               id={`${id}-name`}
@@ -231,7 +234,7 @@ export function MemberActions({
         )}
 
         {mode === "end" && (
-          <form action={end} className="space-y-3">
+          <form action={end} className="space-y-2">
             <div className="space-y-2 text-sm">
               <p>
                 <strong>{member.name}</strong>님을{" "}
@@ -252,7 +255,8 @@ export function MemberActions({
             <FormMessage state={ended} />
           </form>
         )}
-      </dialog>
+        </div>
+      </Dialog>
     </>
   );
 }

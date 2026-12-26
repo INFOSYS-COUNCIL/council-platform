@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -66,11 +67,11 @@ async function TemplatesContent({
           아직 양식이 없습니다. 아래에서 새 양식을 만들어 주세요.
         </p>
       ) : (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="workspace-list">
           {data.map((t) => (
             <li
               key={t.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-3"
+              className="flex flex-wrap items-center justify-between gap-2 p-4"
             >
               <span className="font-medium">
                 {t.name} {!t.is_active && <Badge tone="muted">사용 중지</Badge>}
@@ -83,7 +84,7 @@ async function TemplatesContent({
                     key: "edit",
                     label: "수정",
                     content: (
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         <p className="text-sm">
                           아래 편집 화면에서 이름과 본문을 고칩니다.
                         </p>
@@ -122,7 +123,7 @@ async function TemplatesContent({
                     label: "삭제",
                     danger: true,
                     content: (
-                      <ActionForm action={deleteTemplate} submitLabel="삭제">
+                      <ActionForm action={deleteTemplate} undo submitLabel="삭제">
                         <p className="text-sm">
                           양식을 완전히 삭제합니다. 이 양식으로 만든 회의록이
                           있으면 삭제할 수 없고, 대신 사용 중지할 수 있습니다.
@@ -143,9 +144,10 @@ async function TemplatesContent({
         {editing && (
           <Link
             href={ROUTE.href}
-            className={`inline-flex min-h-9 items-center rounded-md border border-zinc-300 px-3 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+            className={`inline-flex min-h-12 items-center rounded-md border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
           >
-            ← 수정 그만두고 새로 만들기
+            <Icon name="arrow-left" />
+            수정 그만두고 새로 만들기
           </Link>
         )}
         {/* key: 다른 Template을 고르면 편집기를 새로 만든다 */}

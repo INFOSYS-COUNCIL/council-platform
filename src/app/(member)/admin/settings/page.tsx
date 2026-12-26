@@ -47,7 +47,7 @@ async function SettingsForm() {
         <ActionForm
           action={saveCouncilName}
           submitLabel="이름 저장"
-          className="max-w-md space-y-3"
+          className="max-w-md space-y-2"
         >
           <TextField
             label="학생회 이름"
@@ -57,7 +57,7 @@ async function SettingsForm() {
             defaultValue={name}
             hint="예: 가온"
           />
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <p className="text-sm font-medium">기수</p>
             <p className="text-base">{generation ? `제${generation}대` : "표시 안 함"}</p>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">기수는 기수 관리에서 다음 기수로 넘길 때 함께 바뀝니다.</p>

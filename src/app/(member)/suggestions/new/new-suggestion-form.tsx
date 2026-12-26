@@ -15,7 +15,7 @@ export function NewSuggestionForm({ requestId }: { requestId: string }) {
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-5">
+    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-6">
       <Alert tone="info">
         {IDENTITY_NOTICE} 제출한 뒤에는 내용을 고칠 수 없고, 접수 상태일 때만 철회할 수 있습니다.
       </Alert>
@@ -33,8 +33,8 @@ export function NewSuggestionForm({ requestId }: { requestId: string }) {
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">공개 범위</legend>
         {(["COUNCIL", "PUBLIC"] as const).map((v) => (
-          <label key={v} className="flex cursor-pointer items-start gap-2 rounded-md border border-zinc-200 p-3 has-checked:border-coral-500 has-checked:bg-coral-50 dark:border-zinc-800 dark:has-checked:bg-coral-900/20">
-            <input type="radio" name="visibility" value={v} defaultChecked={v === "COUNCIL"} className="mt-1 accent-coral-700" />
+          <label key={v} className="flex cursor-pointer items-start gap-2 rounded-md border border-zinc-200 p-4 has-checked:border-coral-500 has-checked:bg-coral-50 dark:border-zinc-800 dark:has-checked:bg-coral-900/20">
+            <input type="radio" name="visibility" value={v} defaultChecked={v === "COUNCIL"} className="mt-2 accent-coral-700" />
             <span>
               <span className="block text-sm font-medium">{SUGGESTION_VISIBILITY[v].label}</span>
               <span className="block text-sm text-zinc-600 dark:text-zinc-400">{SUGGESTION_VISIBILITY[v].description}</span>

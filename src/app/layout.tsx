@@ -9,6 +9,8 @@ import { brandStyle } from "@/lib/brand";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { Suspense } from "react";
 import { StudentViewExit } from "@/components/account/student-view-exit";
+import { Interactions } from "@/components/ui/interactions";
+import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,6 +53,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         {children}
+        <Toaster />
+        <Interactions />
         <Suspense fallback={null}>
           <StudentViewExit />
         </Suspense>

@@ -97,34 +97,34 @@ export function QuestionCards({
 }
 
 const PREVIEW_CARD =
-  "rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800";
+  "rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800";
 
 // 지원자에게 보이는 모습(입력은 안 되는 미리보기)
 function QuestionPreview({ q, index }: { q: Question; index: number }) {
   return (
-    <span className="block space-y-3">
+    <span className="block space-y-2">
       <span className="block">
         <span className="block font-semibold">
           {index + 1}. {q.label || "(제목 없는 질문)"}
           {q.required && (
-            <span className="ml-1 text-red-700 dark:text-red-400">*</span>
+            <span className="ml-2 text-danger">*</span>
           )}
           {q.kind === "MULTI" && (
-            <span className="ml-1 text-xs font-normal text-muted">
+            <span className="ml-2 text-xs font-normal text-muted">
               (여러 개 선택)
             </span>
           )}
         </span>
         {q.description && (
-          <span className="mt-1 block whitespace-pre-line text-sm text-muted">
+          <span className="mt-2 block whitespace-pre-line text-sm text-muted">
             {q.description}
           </span>
         )}
       </span>
       {isChoiceKind(q.kind) ? (
-        <span className="block space-y-1.5">
+        <span className="block space-y-2">
           {q.options.map((o) => (
-            <span key={o} className="flex items-center gap-3 text-sm">
+            <span key={o} className="flex items-center gap-2 text-sm">
               <span
                 aria-hidden
                 className={`size-4 shrink-0 border border-zinc-400 ${q.kind === "SINGLE" ? "rounded-full" : "rounded"}`}
@@ -135,7 +135,7 @@ function QuestionPreview({ q, index }: { q: Question; index: number }) {
         </span>
       ) : (
         <span
-          className={`block border-b border-dotted border-zinc-400 pb-1 text-sm text-muted ${q.kind === "LONG" ? "w-full pt-6" : "w-full max-w-sm"}`}
+          className={`block border-b border-dotted border-zinc-400 pb-2 text-sm text-muted ${q.kind === "LONG" ? "w-full pt-6" : "w-full max-w-sm"}`}
         >
           {q.kind === "LINK"
             ? "https://"
@@ -235,7 +235,7 @@ function QuestionCard({
           )
             close();
         }}
-        className="space-y-3 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 shadow-sm dark:border-zinc-800 dark:border-l-accent"
+        className="space-y-2 rounded-xl border border-zinc-200 border-l-4 border-l-accent bg-surface p-4 shadow-sm dark:border-zinc-800 dark:border-l-accent"
       >
         <form
           ref={form}
@@ -244,11 +244,11 @@ function QuestionCard({
             e.preventDefault();
             saveNow();
           }}
-          className="space-y-3"
+          className="space-y-2"
         >
           <input type="hidden" name="recruitmentId" value={rid} />
           <input type="hidden" name="id" value={q.id} />
-          <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
+          <div className="grid gap-2 sm:grid-cols-[1fr_10rem]">
             <TextField
               id={`ql-${q.id}`}
               label={`${index + 1}. 질문`}
@@ -293,7 +293,7 @@ function QuestionCard({
                         options.map((x, j) => (j === i ? e.target.value : x)),
                       )
                     }
-                    className="min-h-11 flex-1 rounded-lg border border-border-input bg-surface px-3 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-accent"
+                    className="min-h-12 flex-1 rounded-lg border border-border-input bg-surface px-4 text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-accent"
                   />
                   <Button
                     variant="secondary"
@@ -329,7 +329,7 @@ function QuestionCard({
               className="max-w-40"
             />
           )}
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-12 items-center gap-2 text-sm">
             <input
               type="checkbox"
               name="required"
@@ -357,7 +357,7 @@ function QuestionCard({
                     : status}
           </p>
         </form>
-        <div className="flex flex-wrap items-start gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+        <div className="flex flex-wrap items-start gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
           <Button variant="secondary" icon="collapse" onClick={close}>
             접기
           </Button>

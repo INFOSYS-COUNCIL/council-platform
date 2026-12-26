@@ -21,9 +21,9 @@ export default function LoginPage({
         aria-hidden="true"
         className="brand-gradient absolute inset-0 -z-10 opacity-10"
       />
-      <div className="flex flex-1 items-center justify-center px-4 py-12">
-        <div className="workspace-panel w-full max-w-sm space-y-6 p-6 sm:p-8">
-          <div className="space-y-3">
+      <div className="flex flex-1 items-center justify-center px-4 py-6">
+        <div className="workspace-panel w-full rounded-2xl! max-w-sm space-y-6 p-6">
+          <div className="space-y-2">
             <Suspense fallback={null}>
               <Logo />
             </Suspense>

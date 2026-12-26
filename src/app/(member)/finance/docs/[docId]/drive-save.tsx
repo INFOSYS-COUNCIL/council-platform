@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import Script from "next/script";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -136,8 +137,8 @@ export function SaveToGaonDrive({ path, fileName }: { path: string; fileName: st
       <Button type="button" variant="secondary" disabled={!pickerReady || !authReady || busy} onClick={chooseFolder}>가온 Drive 폴더 선택</Button>
       {selection && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm">{fileName} → {selection.folder.name}</span>
-          <Button type="button" disabled={busy} onClick={save}>{busy ? "저장 중…" : "Drive에 저장"}</Button>
+          <span className="inline-flex flex-wrap items-center gap-2 text-sm">{fileName} <Icon name="arrow-right" /> {selection.folder.name}</span>
+          <Button type="button" aria-busy={busy} disabled={busy} onClick={save}>{busy ? "저장 중…" : "Drive에 저장"}</Button>
         </div>
       )}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
