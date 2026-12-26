@@ -114,7 +114,7 @@ export const pageLinkSpec = createInlineContentSpec(
     toExternalHTML: (inline) => {
       const a = document.createElement("a");
       a.href = `/pages/${inline.props.pageId}`;
-      a.textContent = `📄 ${inline.props.title}`;
+      a.textContent = inline.props.title;
       return { dom: a };
     },
   },

@@ -48,12 +48,12 @@ async function PublicSuggestions() {
     return <EmptyState title="아직 공개된 건의가 없습니다." />;
 
   return (
-    <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+    <ul className="workspace-list">
       {data.map((s) => (
         <li key={s.id}>
           <Link
             href={`/suggestions/public/${s.id}`}
-            className={`flex items-center justify-between gap-3 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+            className={`flex items-center justify-between gap-2 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
           >
             <span className="min-w-0">
               <span className="block truncate font-medium">{s.title}</span>

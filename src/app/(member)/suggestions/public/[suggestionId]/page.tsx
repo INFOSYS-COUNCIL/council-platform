@@ -58,7 +58,7 @@ async function PublicSuggestion({
   if (!s) notFound();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         icon="chat"
         title={s.title}
@@ -66,12 +66,11 @@ async function PublicSuggestion({
         actions={<SuggestionStatusBadge status={s.status} />}
       />
       <p>
-        <SecondaryLinkButton href="/suggestions/public">
-          ← 모두의 건의
+        <SecondaryLinkButton icon="arrow-left" href="/suggestions/public">모두의 건의
         </SecondaryLinkButton>
       </p>
       <Section title="내용">
-        <p className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
           {s.content}
         </p>
       </Section>
@@ -81,14 +80,14 @@ async function PublicSuggestion({
         ) : !answers || answers.length === 0 ? (
           <p className="text-sm">아직 답변이 없습니다.</p>
         ) : (
-          <ol className="space-y-3">
+          <ol className="space-y-2">
             {answers.map((a) => (
               <li
                 key={a.id}
-                className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-3 dark:bg-zinc-900"
+                className="rounded-md border-l-4 border-coral-500 bg-coral-50 p-4 dark:bg-zinc-900"
               >
                 <p className="whitespace-pre-wrap">{a.body}</p>
-                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                   {new Date(a.updated_at ?? a.created_at).toLocaleString(
                     "ko-KR",
                     {

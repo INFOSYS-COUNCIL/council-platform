@@ -32,12 +32,12 @@ export function OrgChart({ executives, departments }: { executives: ChartPerson[
 function Card({ id, title, people }: { id: string; title: string; people: ChartPerson[] }) {
   return (
     <div className="rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <h3 id={id} className="border-b border-zinc-200 px-4 py-3 font-bold dark:border-zinc-800">
+      <h3 id={id} className="border-b border-zinc-200 px-4 py-4 font-bold dark:border-zinc-800">
         {title}
       </h3>
       <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
         {people.map((p, i) => (
-          <li key={i} className={`flex items-center gap-2 py-2.5 pr-4 ${p.role === "MEMBER" ? "pl-8" : "pl-4"}`}>
+          <li key={i} className={`flex items-center gap-2 py-2 pr-4 ${p.role === "MEMBER" ? "pl-6" : "pl-4"}`}>
             {p.role === "MEMBER" && <span aria-hidden="true" className="text-zinc-400">└</span>}
             <span className="truncate font-medium">{p.name}</span>
             <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{p.position ?? (p.role === "EXECUTIVE" ? "" : ROLE_LABELS[p.role])}</span>

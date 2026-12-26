@@ -118,16 +118,17 @@ export function Sidebar({
         aria-expanded={!collapsed}
         aria-controls="member-nav"
         aria-label={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
-        title={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+        data-tip={collapsed ? "사이드바 펼치기" : "사이드바 접기"}
+        data-tip-side="right"
         className={`text-action sidebar-collapse ${`absolute top-1/2 -right-5 z-10 -translate-y-1/2 hidden size-10 place-items-center rounded-full border border-zinc-300 bg-surface text-zinc-600 shadow-sm hover:text-zinc-950 md:grid dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-50 ${FOCUS}`}`}
       >
         <Icon name={collapsed ? "expand" : "collapse"} />
       </button>
-      <div className={`flex h-16 items-center gap-2 px-4 md:h-auto md:px-3 md:pt-4 md:pb-2 ${collapsed ? "md:flex-col" : ""}`}>
+      <div className={`flex h-16 items-center gap-2 px-4 md:h-auto md:px-4 md:pt-4 md:pb-2 ${collapsed ? "md:flex-col" : ""}`}>
         {/* 로고를 누르면 첫 화면으로 */}
         <Link
           href="/"
-          className={`mr-auto flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1 ${FOCUS}`}
+          className={`mr-auto flex min-w-0 items-center gap-2 rounded-md px-2 py-2 ${FOCUS}`}
         >
           <CouncilLogo src={logoUrl} />
           <span className={`min-w-0 ${hideWide}`}>
@@ -149,7 +150,7 @@ export function Sidebar({
           aria-expanded={open}
           aria-controls="member-nav"
           onClick={() => setOpenedAt(open ? null : pathname)}
-          className={`text-action ${`inline-flex items-center gap-1.5 rounded-md border border-zinc-300 px-2.5 py-1.5 text-sm font-medium hover:bg-zinc-100 md:hidden dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS}`}`}
+          className={`text-action ${`inline-flex items-center gap-2 rounded-md border border-zinc-300 px-2 py-2 text-sm font-medium hover:bg-zinc-100 md:hidden dark:border-zinc-700 dark:hover:bg-zinc-800 ${FOCUS}`}`}
         >
           <Icon name={open ? "close" : "menu"} />
           <span className="sr-only">메뉴</span>
@@ -159,17 +160,17 @@ export function Sidebar({
       <nav
         id="member-nav"
         aria-label="주 메뉴"
-        className={`${open ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] flex-col justify-between gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-zinc-200 px-3 pt-3 pb-4 md:flex md:max-h-none md:min-h-0 md:flex-1 md:border-t-0 md:pt-2 dark:border-zinc-800`}
+        className={`${open ? "flex" : "hidden"} max-h-[calc(100dvh-4rem)] flex-col justify-between gap-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-zinc-200 px-4 pt-4 pb-4 md:flex md:max-h-none md:min-h-0 md:flex-1 md:border-t-0 md:pt-2 dark:border-zinc-800`}
       >
-        <div className="space-y-5">
+        <div className="space-y-6">
           {groups.map((group) => (
             <div key={group.label}>
               <p
-                className={`px-2 pb-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 ${hideWide}`}
+                className={`px-2 pb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 ${hideWide}`}
               >
                 {group.label}
               </p>
-              <ul className="space-y-0.5">
+              <ul className="space-y-0">
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <NavLink
@@ -183,7 +184,7 @@ export function Sidebar({
             </div>
           ))}
         </div>
-        <ul className="space-y-0.5 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+        <ul className="space-y-0 border-t border-zinc-200 pt-4 dark:border-zinc-800">
           {footer.map((item) => (
             <li key={item.href}>
               <NavLink
@@ -207,7 +208,7 @@ export function SidebarFallback() {
       aria-hidden="true"
       className="h-16 shrink-0 border-b border-zinc-200 bg-sidebar md:h-screen md:w-62 md:border-r md:border-b-0 dark:border-zinc-800"
     >
-      <div className="flex items-center gap-2.5 px-4 py-3.5 md:px-4 md:pt-5">
+      <div className="flex items-center gap-2 px-4 py-4 md:px-4 md:pt-4">
         <span className="bg-coral-gradient size-9 rounded-lg" />
         <span className="h-4 w-28 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
       </div>
@@ -224,14 +225,6 @@ function NavLink({
   current: boolean;
   collapsed: boolean;
 }) {
-  // 접힌 사이드바: 아이콘에 마우스를 올리거나 키보드로 옮기면 메뉴 이름을 옆에 바로 띄운다(QA 3차).
-  // 메뉴 목록이 세로 스크롤 영역이라 absolute로는 잘리므로 화면 기준(fixed)으로 띄운다.
-  const [tip, setTip] = useState<{ top: number; left: number } | null>(null);
-  const showTip = (e: { currentTarget: HTMLElement }) => {
-    if (!collapsed) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setTip({ top: r.top + r.height / 2, left: r.right + 8 });
-  };
   const Anchor = item.reload ? "a" : Link;
   return (
     // prefetch={false}: 좁은 화면에서 메뉴를 열면 링크 10개가 한꺼번에 보이며 동시에 미리 불러온다.
@@ -242,11 +235,9 @@ function NavLink({
       href={item.href}
       {...(item.reload ? {} : { prefetch: false })}
       aria-current={current ? "page" : undefined}
-      onMouseEnter={showTip}
-      onFocus={showTip}
-      onMouseLeave={() => setTip(null)}
-      onBlur={() => setTip(null)}
-      className={`flex items-center gap-2.5 min-h-11 rounded-lg px-3 py-2 text-sm ${FOCUS} ${
+      data-tip={collapsed ? item.label : undefined}
+      data-tip-side="right"
+      className={`flex items-center gap-2 min-h-12 rounded-lg px-4 py-2 text-sm ${FOCUS} ${
         current
           ? "bg-accent-soft font-semibold text-accent"
           : "text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-50"
@@ -262,15 +253,6 @@ function NavLink({
         <Icon name={item.icon} />
       </span>
       <span className={collapsed ? "md:sr-only" : ""}>{item.label}</span>
-      {collapsed && tip && (
-        <span
-          aria-hidden="true"
-          style={tip}
-          className="pointer-events-none fixed z-50 hidden -translate-y-1/2 rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white shadow-lg md:block dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          {item.label}
-        </span>
-      )}
     </Anchor>
   );
 }

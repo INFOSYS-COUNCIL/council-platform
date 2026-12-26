@@ -1,3 +1,4 @@
+import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Form from "next/form";
@@ -86,7 +87,7 @@ async function FinanceContent({
       <div className="space-y-6">
         <PageHeader icon="wallet" title="재무국 업무" />
         {membership.role === "EXECUTIVE" ? (
-          <section className="max-w-md space-y-3 rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800">
+          <section className="max-w-md space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
             <p className="font-semibold">재무 담당 부서를 정해 주세요</p>
             <p className="text-sm text-muted">
               이 부서의 국장·국원이 양식과 재무 문서를 다룹니다. 기수마다 한
@@ -233,13 +234,13 @@ async function FinanceContent({
     );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         icon="wallet"
         title="재무국 업무"
         description={`${finance.department.name} · ${semesterOf(today)}학기`}
         actions={
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-2">
             {canManage && (
               <RegisterFormButton
                 termId={membership.termId}
@@ -259,9 +260,9 @@ async function FinanceContent({
               : "아직 등록된 양식이 없습니다."}
           </p>
         ) : (
-          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {formRows.map((f) => (
-              <li key={f.id} className="flex items-center gap-1">
+              <li key={f.id} className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <FormPreviewButton
                     form={f}
@@ -302,8 +303,8 @@ async function FinanceContent({
       </Section>
 
       <Section title={`업무 파일 (${rows.length})`}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <nav aria-label="문서 상태" className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+          <TabBar label="문서 상태" className="flex flex-wrap gap-6">
             <PillLink href={href(null)} current={tab === null}>
               전체
             </PillLink>
@@ -312,7 +313,7 @@ async function FinanceContent({
                 {FINANCE_STATUS_LABELS[s]}
               </PillLink>
             ))}
-          </nav>
+          </TabBar>
           <WorkFilters
             key={`${sort}:${event ?? ""}`}
             status={tab}
@@ -342,9 +343,9 @@ async function FinanceContent({
               defaultValue={q}
               maxLength={50}
               placeholder="제목·작성자 검색"
-              className={`h-11 w-48 min-w-0 rounded-lg border border-border-input bg-surface px-3 text-sm ${FOCUS_RING}`}
+              className={`h-12 w-48 min-w-0 rounded-lg border border-border-input bg-surface px-4 text-sm ${FOCUS_RING}`}
             />
-            <Button type="submit" className="h-11 shrink-0">
+            <Button type="submit" className="h-12 shrink-0">
               검색
             </Button>
           </Form>
@@ -357,7 +358,7 @@ async function FinanceContent({
               : "문서가 없습니다. 위의 양식을 눌러 업무를 시작하세요."}
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+          <ul className="workspace-list">
             {rows.map((d) => {
               const mine = !!d.task && d.task.assignee_id === me;
               return (
@@ -367,34 +368,35 @@ async function FinanceContent({
                 >
                   <Link
                     href={`/finance/docs/${d.id}`}
-                    className={`flex min-w-0 flex-1 flex-col gap-1.5 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                    className={`flex min-w-0 flex-1 flex-col gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                   >
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-semibold">{d.title}</span>
                       {mine && (
-                        <span className="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger">
+                        <span className="rounded-full bg-danger-bg px-2 py-0 text-xs font-bold text-danger">
                           나에게 배정된
                         </span>
                       )}
                       {d.sensitive && (
-                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="rounded-full bg-zinc-100 px-2 py-0 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           민감
                         </span>
                       )}
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-muted">
                       {(() => {
-                        const badge = (
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE[d.status]}`}>
-                            {FINANCE_STATUS_LABELS[d.status]}
+                        const badgeOf = (status: FinanceStatus) => (
+                          <span className={`rounded-full px-2 py-0 text-xs font-bold ${BADGE[status]}`}>
+                            {FINANCE_STATUS_LABELS[status]}
                           </span>
                         );
+                        const badge = badgeOf(d.status);
                         // 연결된 업무의 상태를 바꾼다: 재무국장·회장단은 모두, 담당자는 완료 전까지(완료는 승인 필요). DB가 다시 검사한다
                         const canChange = !!d.task && (canManage || (mine && d.status !== "DONE"));
                         if (!canChange) return badge;
                         const options = FINANCE_TASK_STATUSES.filter(
                           (o) => o.status !== d.status && (canManage || o.value !== "DONE"),
-                        );
+                        ).map((o) => ({ ...o, badge: badgeOf(o.status) }));
                         return (
                           <StatusMenu taskId={d.task!.id} options={options}>
                             {badge}

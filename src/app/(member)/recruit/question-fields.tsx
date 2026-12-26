@@ -14,7 +14,7 @@ type Question = Pick<
 
 // 구글 폼처럼 질문마다 카드 하나
 export const QUESTION_CARD =
-  "space-y-3 rounded-xl border border-zinc-200 bg-surface p-5 dark:border-zinc-800";
+  "space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800";
 
 // 지원서 질문 입력칸. 이름은 q:<질문 id>(체크박스는 m:<질문 id>로 여러 값)이고 readAnswers가 다시 모은다.
 // enforceRequired=false: 회장단이 대신 넣을 때는 필수 질문도 비워 둘 수 있다
@@ -33,16 +33,16 @@ export function QuestionFields({
     q.kind === "SINGLE" || q.kind === "MULTI" ? (
       <fieldset key={q.id} className={QUESTION_CARD}>
         <legend className="sr-only">{q.label}</legend>
-        <div aria-hidden="true" className="space-y-1">
+        <div aria-hidden="true" className="space-y-2">
           <p className="font-semibold">
             {q.label}
             {q.required && (
-              <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">
+              <span className="ml-2 text-xs font-normal text-danger">
                 (필수)
               </span>
             )}
             {q.kind === "MULTI" && (
-              <span className="ml-1 text-xs font-normal text-muted">
+              <span className="ml-2 text-xs font-normal text-muted">
                 (여러 개 선택)
               </span>
             )}
@@ -53,11 +53,11 @@ export function QuestionFields({
             </p>
           )}
         </div>
-        <div className="space-y-0.5">
+        <div className="space-y-0">
           {q.options.map((o) => (
             <label
               key={o}
-              className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md px-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               <input
                 type={q.kind === "SINGLE" ? "radio" : "checkbox"}

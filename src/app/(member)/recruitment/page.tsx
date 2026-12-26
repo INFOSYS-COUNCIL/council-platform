@@ -102,7 +102,7 @@ async function Content() {
                     {(depts ?? []).map((d) => (
                       <label
                         key={d.id}
-                        className="flex min-h-11 items-center gap-2 text-sm"
+                        className="flex min-h-12 items-center gap-2 text-sm"
                       >
                         <input
                           type="checkbox"
@@ -143,23 +143,23 @@ async function Content() {
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {list.map((r) => {
             const phase = recruitmentPhase(r);
             return (
               <li key={r.id}>
                 <Link
                   href={`/recruitment/${r.id}`}
-                  className={`flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-zinc-200 bg-surface px-5 py-4 hover:border-accent dark:border-zinc-800 ${FOCUS_RING}`}
+                  className={`flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-zinc-200 bg-surface px-4 py-4 hover:border-accent dark:border-zinc-800 ${FOCUS_RING}`}
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={PHASE_TONES[phase]}>
                         {PHASE_LABELS[phase]}
                       </Badge>
                       <span className="text-xs text-muted">{r.term?.name}</span>
                     </div>
-                    <p className="font-semibold">{r.title}</p>
+                    <p className="truncate font-semibold">{r.title}</p>
                   </div>
                   <p className="text-sm text-muted tabular-nums">
                     {formatDateTime(r.starts_at)} ~ {formatDateTime(r.ends_at)}

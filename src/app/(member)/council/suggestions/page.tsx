@@ -133,7 +133,7 @@ async function CouncilSuggestions({
             defaultValue={search}
             maxLength={80}
             placeholder="건의 제목 검색"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
+            className="h-12 min-w-0 flex-1 rounded-lg border border-transparent bg-zinc-100 px-4 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
           />
           <Button type="submit" variant="secondary" icon="search">
             검색
@@ -172,10 +172,10 @@ async function CouncilSuggestions({
       ) : (
         <ul className="workspace-list">
           {data.map((s) => (
-            <li key={s.id} className="flex items-center gap-1 pr-2">
+            <li key={s.id} className="flex items-center gap-2 pr-2">
               <Link
                 href={`/council/suggestions/${s.id}`}
-                className={`flex min-w-0 flex-1 items-center justify-between gap-3 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                className={`flex min-w-0 flex-1 items-center justify-between gap-2 p-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{s.title}</span>
@@ -240,11 +240,11 @@ function suggestionItems(
       label: "삭제",
       danger: true,
       content: (
-        <ActionForm action={deleteSuggestion} submitLabel="삭제">
+        <ActionForm action={deleteSuggestion} undo submitLabel="삭제">
           {hidden}
           <p className="text-sm">
             이 건의와 답변·메모를 모두 삭제합니다. 작성자 화면에서도 사라지고
-            되돌릴 수 없습니다.
+            삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
           </p>
         </ActionForm>
       ),

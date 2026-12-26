@@ -1,5 +1,7 @@
 "use client";
 
+import { TabBar } from "@/components/ui/tab-bar";
+import { Icon } from "@/components/ui/icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
@@ -61,29 +63,18 @@ export function NotificationBell({
     <div className="shrink-0">
       <button
         type="button"
+        data-tip="알림"
         popoverTarget={`${id}-list`}
-        className={`text-action text-action-secondary ${`relative inline-flex size-11 items-center justify-center rounded-lg border border-zinc-200 bg-surface shadow-xs hover:border-accent dark:border-zinc-800 ${FOCUS_RING}`}`}
+        className={`text-action text-action-secondary ${`relative inline-flex size-12 items-center justify-center rounded-lg border border-zinc-200 bg-surface shadow-xs hover:border-accent dark:border-zinc-800 ${FOCUS_RING}`}`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-          <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-        </svg>
+        <Icon name="bell" />
         <span className="sr-only">
           알림{unread > 0 ? ` (읽지 않은 알림 ${unread}개)` : ""}
         </span>
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-xs leading-5 font-semibold text-white tabular-nums"
+            className="absolute -top-1 -right-1 min-w-5 rounded-full bg-danger px-1 text-center text-xs leading-5 font-semibold text-surface tabular-nums"
           >
             {unread > 99 ? "99+" : unread}
           </span>
@@ -93,25 +84,25 @@ export function NotificationBell({
         ref={panelRef}
         id={`${id}-list`}
         popover="auto"
-        className={`fixed inset-auto top-16 right-4 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-zinc-200 bg-surface text-foreground shadow-xl dark:border-zinc-800 ${panelClassName}`}
+        className={`fixed top-16 right-4 w-96 max-w-[calc(100vw-2rem)] menu-pop overflow-hidden ${panelClassName}`}
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
           <p className="text-sm font-semibold">
             알림 <span className="text-muted">{unread}</span>
           </p>
           <button
             type="button"
-            disabled={pending || unread === 0}
+            aria-busy={pending} disabled={pending || unread === 0}
             onClick={markAll}
-            className={`text-action ${`min-h-10 rounded-md px-2 text-xs font-medium text-accent disabled:opacity-50 ${FOCUS_RING}`}`}
+            className={`text-action ${`min-h-12 rounded-md px-2 text-xs font-medium text-accent disabled:opacity-50 ${FOCUS_RING}`}`}
           >
             {pending ? "처리 중…" : "모두 읽음"}
           </button>
         </div>
-        <div
-          className="flex gap-1 px-3 pt-3"
+        <TabBar
+          label="알림 보기"
           role="group"
-          aria-label="알림 보기"
+          className="flex gap-6 px-4 pt-2"
         >
           {[false, true].map((only) => (
             <button
@@ -119,12 +110,12 @@ export function NotificationBell({
               type="button"
               aria-pressed={unreadOnly === only}
               onClick={() => setUnreadOnly(only)}
-              className={`text-action ${`min-h-10 rounded-md px-3 text-xs font-medium ${FOCUS_RING} ${unreadOnly === only ? "bg-accent-soft text-accent" : "text-muted hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}`}
+              className={`text-action ${`text-tab min-h-12 text-sm font-medium ${FOCUS_RING} ${unreadOnly === only ? "" : "text-muted"}`}`}
             >
               {only ? "안 읽음" : "전체"}
             </button>
           ))}
-        </div>
+        </TabBar>
         {failed && (
           <p role="alert" className="px-4 py-2 text-xs text-danger">
             알림을 불러오지 못했습니다. 새로고침해 주세요.
@@ -136,11 +127,11 @@ export function NotificationBell({
           </p>
         )}
         {visibleItems.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-muted">
+          <p className="px-4 py-6 text-center text-sm text-muted">
             {unreadOnly ? "읽지 않은 알림이 없습니다." : "알림이 없습니다."}
           </p>
         ) : (
-          <ul className="max-h-96 space-y-1 overflow-y-auto p-2">
+          <ul className="max-h-96 space-y-2 overflow-y-auto p-2">
             {visibleItems.map((n) => {
               const body = (
                 <>
@@ -148,7 +139,7 @@ export function NotificationBell({
                     {n.unread && (
                       <span
                         aria-label="새 알림"
-                        className="mt-1.5 size-2 shrink-0 rounded-full bg-accent"
+                        className="mt-2 size-2 shrink-0 rounded-full bg-accent"
                       />
                     )}
                     <span
@@ -157,7 +148,7 @@ export function NotificationBell({
                       {n.text}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="mt-0 block text-xs text-zinc-600 dark:text-zinc-400">
                     {n.when}
                   </span>
                 </>

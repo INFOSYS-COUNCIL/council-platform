@@ -110,7 +110,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         description={doc.is_reference ? `참고 자료 · ${doc.semester}학기` : `업무 파일 · ${doc.base_date}`}
         actions={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-bold dark:bg-zinc-800">
+            <span className="rounded-full bg-zinc-100 px-4 py-2 text-sm font-bold dark:bg-zinc-800">
               {FINANCE_STATUS_LABELS[status]}
             </span>
             {canManage && task && status === "DRAFT" && (
@@ -138,12 +138,12 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
               />
             )}
             {isAssignee && (
-              <span className="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-bold text-danger">
+              <span className="rounded-full bg-danger-bg px-2 py-0 text-xs font-bold text-danger">
                 나에게 배정된
               </span>
             )}
             {doc.sensitive && (
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold dark:bg-zinc-800">
+              <span className="rounded-full bg-zinc-100 px-2 py-0 text-xs font-semibold dark:bg-zinc-800">
                 민감
               </span>
             )}
@@ -151,12 +151,12 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         }
       />
       <p>
-        <SecondaryLinkButton href="/finance">← 재무국 업무</SecondaryLinkButton>
+        <SecondaryLinkButton icon="arrow-left" href="/finance">재무국 업무</SecondaryLinkButton>
       </p>
 
       {/* 검토·승인: 연결된 업무의 기존 흐름(검토 요청 → 승인/다시 하기) */}
       {task && status === "DRAFT" && isAssignee && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
           <p className="text-sm">
             {versions.length === 0
               ? "Excel에서 작성한 파일을 먼저 올린 뒤 검토를 요청하세요."
@@ -174,7 +174,7 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
         </div>
       )}
       {task && status === "REVIEW" && isManager && (
-        <div className="space-y-3 rounded-lg border border-coral-300 bg-coral-50 p-4 dark:border-coral-800 dark:bg-coral-900/20">
+        <div className="space-y-2 rounded-lg border border-coral-300 bg-coral-50 p-4 dark:border-coral-800 dark:bg-coral-900/20">
           <p className="font-semibold">검토 요청이 왔습니다</p>
           <p className="text-sm">
             최신 파일을 내려받아 확인한 뒤 승인하거나, 고칠 점이 있으면 다시
@@ -301,11 +301,11 @@ async function FinanceDoc({ params }: { params: Promise<{ docId: string }> }) {
           {versions.length === 0 ? (
             <p className="text-sm text-muted">아직 올린 파일이 없습니다.</p>
           ) : (
-            <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+            <ul className="workspace-list">
               {versions.map((v) => (
                 <li
                   key={v.id}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4"
+                  className="flex flex-wrap items-center justify-between gap-2 p-4"
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold">

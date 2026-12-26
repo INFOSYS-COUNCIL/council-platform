@@ -16,7 +16,7 @@ export function ColorField({
   const [draft, setDraft] = useState<string | null>(null);
   const invalid = draft !== null && normalizeBrandColor(draft) === null;
   return (
-    <div className="space-y-1.5 text-sm font-medium">
+    <div className="space-y-2 text-sm font-medium">
       <span>{label}</span>
       <span className="flex items-center gap-2">
         <input
@@ -27,7 +27,7 @@ export function ColorField({
             setDraft(null);
             onChange(e.target.value);
           }}
-          className="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-border-input bg-surface"
+          className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-border-input bg-surface"
         />
         <input
           aria-label={`${label} 헥스 코드`}
@@ -37,7 +37,7 @@ export function ColorField({
           required
           spellCheck={false}
           aria-invalid={invalid}
-          className="h-11 min-w-0 w-full rounded-lg border border-border-input bg-surface px-3 font-mono uppercase focus-visible:outline-2 focus-visible:outline-accent aria-[invalid=true]:border-danger"
+          className="h-12 min-w-0 w-full rounded-lg border border-border-input bg-surface px-4 font-mono uppercase focus-visible:outline-2 focus-visible:outline-accent aria-[invalid=true]:border-danger"
           onChange={(e) => {
             setDraft(e.target.value);
             const color = normalizeBrandColor(e.target.value);

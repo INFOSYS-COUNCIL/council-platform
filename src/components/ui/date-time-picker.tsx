@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./icon";
 import { useId, useRef, useState } from "react";
 import { formatDate, todayInSeoul } from "@/lib/dates";
 import { addMonths, monthGrid } from "@/lib/schedules/week";
@@ -93,7 +94,7 @@ export function DateTimePicker({
       <span id={`${id}-label`} className="block text-sm font-medium">
         {label}
         {required && (
-          <span className="ml-1 text-xs font-normal text-red-700 dark:text-red-400">
+          <span className="ml-1 text-xs font-normal text-danger">
             (필수)
           </span>
         )}
@@ -110,22 +111,12 @@ export function DateTimePicker({
             .join(" ") || undefined
         }
         onClick={() => setOpen(!open)}
-        className={`flex w-full items-center justify-between gap-2 min-h-11 rounded-lg border bg-surface px-3 py-2 text-left text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        className={`flex w-full items-center justify-between gap-2 min-h-12 rounded-lg border bg-surface px-3 py-2 text-left text-base sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
           error ? "border-danger" : "border-border-input"
         } ${value ? "" : "text-zinc-500 dark:text-zinc-400"}`}
       >
         <span id={`${id}-value`}>{display}</span>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          className="size-4 shrink-0 text-coral-700 dark:text-coral-300"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        >
-          <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" />
-          <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" />
-        </svg>
+        <Icon name="calendar" />
       </button>
       {hint && (
         <p
@@ -138,7 +129,7 @@ export function DateTimePicker({
       {error && (
         <p
           id={`${id}-error`}
-          className="text-sm text-red-700 dark:text-red-400"
+          className="text-sm text-danger"
         >
           {error}
         </p>
@@ -150,7 +141,7 @@ export function DateTimePicker({
           onKeyDown={(e) => {
             if (e.key === "Escape") setOpen(false);
           }}
-          className="grid gap-4 rounded-xl border border-coral-200 bg-surface p-3 shadow-lg shadow-coral-900/5 dark:border-zinc-800"
+          className="grid gap-4 rounded-xl border border-coral-200 bg-surface p-4 shadow-lg shadow-coral-900/5 dark:border-zinc-800"
         >
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -160,7 +151,7 @@ export function DateTimePicker({
                 onClick={() => setMonth(addMonths(month, -1))}
                 className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}
               >
-                ←
+                <Icon name="chevron-left" />
               </button>
               <span className="text-sm font-semibold" aria-live="polite">
                 {year}년 {monthNo}월
@@ -171,7 +162,7 @@ export function DateTimePicker({
                 onClick={() => setMonth(addMonths(month, 1))}
                 className={`${CELL} w-9 hover:bg-coral-50 dark:hover:bg-zinc-800`}
               >
-                →
+                <Icon name="chevron-right" />
               </button>
             </div>
             <div
@@ -348,7 +339,7 @@ function TimeFields({
           if (isHour) commit(next, other);
           else commit(other, next);
         }}
-        className={`min-h-11 w-14 rounded-lg border bg-surface text-center text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${error ? "border-danger" : "border-border-input"}`}
+        className={`min-h-12 w-14 rounded-lg border bg-surface text-center text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${error ? "border-danger" : "border-border-input"}`}
       />
       {label}
     </label>
@@ -364,7 +355,7 @@ function TimeFields({
         <p
           id={`${id}-time-error`}
           role="alert"
-          className="mt-1 text-sm text-red-700 dark:text-red-400"
+          className="mt-1 text-sm text-danger"
         >
           {error}
         </p>

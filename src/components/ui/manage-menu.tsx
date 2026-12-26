@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Dialog } from "./dialog";
 import { Icon, type IconName } from "./icon";
+import { FOCUS_RING } from "./link-button";
 
 // 만든 항목(바로가기·템플릿·부서·일정 등) 옆의 ⋯ "관리" 버튼.
 // 누르면 버튼 바로 옆에 작은 메뉴가 뜨고, 할 일(수정·삭제 등)을 고르면 그 폼이 창으로 열린다.
@@ -28,12 +30,15 @@ export function ManageMenu({
   items,
   label,
   icon,
+  trigger,
 }: {
   title: string;
   subtitle?: string;
   items: ManageItem[];
   label?: string;
   icon?: IconName;
+  // 배지처럼 누르면 메뉴가 열리는 내용. 주면 항목이 하나여도 메뉴로 묻는다
+  trigger?: ReactNode;
 }) {
   const id = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -49,6 +54,7 @@ export function ManageMenu({
 
   useEffect(() => {
     if (!menuAt) return;
+    menuRef.current?.showPopover();
     menuRef.current
       ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
       ?.focus({ preventScroll: true });
@@ -93,7 +99,7 @@ export function ManageMenu({
   };
 
   const toggleMenu = () => {
-    if (items.length === 1) return openDialog(items[0].key);
+    if (items.length === 1 && !trigger) return openDialog(items[0].key);
     if (menuAt) return setMenuAt(null);
     const r = buttonRef.current!.getBoundingClientRect();
     // 버튼 오른쪽 끝에 맞추되 화면 밖으로 나가지 않게, 아래 공간이 모자라면 위로 연다
@@ -101,7 +107,7 @@ export function ManageMenu({
       8,
       Math.min(r.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8),
     );
-    const below = window.innerHeight - r.bottom > items.length * 40 + 16;
+    const below = window.innerHeight - r.bottom > items.length * 48 + 24;
     setMenuAt(
       below
         ? { top: r.bottom + 4, left }
@@ -126,19 +132,19 @@ export function ManageMenu({
         type="button"
         onClick={toggleMenu}
         aria-haspopup={
-          items.length === 1 && !items[0].onSelect ? "dialog" : "menu"
+          items.length === 1 && !trigger && !items[0].onSelect ? "dialog" : "menu"
         }
-        aria-expanded={items.length === 1 ? undefined : menuAt !== null}
+        aria-expanded={items.length === 1 && !trigger ? undefined : menuAt !== null}
         aria-controls={menuAt ? `${id}-menu` : undefined}
         aria-label={label ?? `${subtitle ?? title} 관리`}
-        title={label ?? "관리"}
-        className="text-action inline-flex min-h-11 shrink-0 items-center justify-center gap-2 px-3 text-sm font-semibold text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        data-tip={label || trigger ? undefined : "관리"}
+        className={trigger ? `inline-flex items-center rounded-lg pointer-coarse:min-h-12 pointer-coarse:min-w-12 ${FOCUS_RING}` : "text-action inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 px-4 text-sm font-semibold text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"}
       >
-        {icon ? <Icon name={icon} /> : <span aria-hidden="true">⋯</span>}
+        {trigger ?? <Icon name={icon ?? "more"} />}
         {label && (
           <>
             {label}
-            <span aria-hidden="true">⌄</span>
+            <Icon name="chevron-down" />
           </>
         )}
       </button>
@@ -148,6 +154,7 @@ export function ManageMenu({
           ref={menuRef}
           id={`${id}-menu`}
           role="menu"
+          popover="manual"
           aria-label={`${subtitle ?? title} 관리`}
           style={{ position: "fixed", ...menuAt, width: MENU_WIDTH }}
           onKeyDown={(e) => {
@@ -164,7 +171,7 @@ export function ManageMenu({
               setMenuAt(null);
             }
           }}
-          className="z-50 rounded-lg border border-zinc-200 bg-surface p-1 shadow-lg dark:border-zinc-700"
+          className="menu-pop"
         >
           {items.map((item) => (
             <li key={item.key} role="none">
@@ -173,7 +180,7 @@ export function ManageMenu({
                 role="menuitem"
                 disabled={item.disabled}
                 onClick={() => openDialog(item.key)}
-                className={`text-action flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`text-action flex min-h-12 w-full items-center gap-2 px-4 py-2 text-left text-sm disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent ${
                   item.danger ? "text-danger" : "text-muted"
                 }`}
               >
@@ -185,34 +192,15 @@ export function ManageMenu({
         </ul>
       )}
 
-      <dialog
+      <Dialog
         ref={dialogRef}
-        aria-labelledby={`${id}-title`}
+        kind={current?.danger ? "confirm" : current?.wide ? "wide" : "modal"}
+        title={current?.danger ? `${current.label}할까요?` : (current?.label ?? title)}
+        subtitle={subtitle}
         onClose={() => buttonRef.current?.focus({ preventScroll: true })}
-        className={`m-auto ${current?.wide ? "w-[min(52rem,calc(100vw-2rem))]" : "w-[min(30rem,calc(100vw-2rem))]"} rounded-xl border border-zinc-200 bg-surface p-5 text-foreground shadow-xl backdrop:bg-zinc-950/40 dark:border-zinc-800`}
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id={`${id}-title`} className="text-base font-semibold">
-              {current?.label ?? title}
-            </h2>
-            {subtitle && (
-              <p className="break-all text-sm text-zinc-600 dark:text-zinc-400">
-                {subtitle}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="닫기"
-            className="text-action grid size-8 shrink-0 place-items-center rounded-md hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-zinc-800"
-          >
-            <span aria-hidden="true">✕</span>
-          </button>
-        </div>
         {current?.content}
-      </dialog>
+      </Dialog>
     </>
   );
 }

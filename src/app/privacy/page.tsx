@@ -33,18 +33,18 @@ const ROWS = [
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 py-10 sm:px-8">
+    <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-tight">
         <Suspense fallback="학생회">
           <CouncilName />
         </Suspense>{" "}
         개인정보처리방침
       </h1>
-      <dl className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800">
+      <dl className="workspace-list">
         {ROWS.map(([term, detail]) => (
           <div
             key={term}
-            className="grid gap-1 p-4 sm:grid-cols-[9rem_1fr] sm:gap-4"
+            className="grid gap-2 p-4 sm:grid-cols-[9rem_1fr] sm:gap-4"
           >
             <dt className="font-semibold">{term}</dt>
             <dd className="text-sm leading-relaxed">{detail}</dd>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
       </dl>
       <p className="text-sm text-muted">시행일 {PRIVACY_VERSION}</p>
       {/* 로그인 화면·하단 링크 등 어디서 왔든 갈 수 있는 곳으로 돌려보낸다(정보 입력 전이면 홈이 다시 입력 화면으로 보낸다) */}
-      <SecondaryLinkButton href="/">← 홈으로</SecondaryLinkButton>
+      <SecondaryLinkButton icon="arrow-left" href="/">홈으로</SecondaryLinkButton>
     </main>
   );
 }

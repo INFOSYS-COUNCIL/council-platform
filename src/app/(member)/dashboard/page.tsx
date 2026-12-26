@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/count-up";
 import { Icon, type IconName } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -192,7 +193,7 @@ async function DashboardContent({
         />
       </div>
       <div
-        className="grid grid-cols-2 gap-3 xl:grid-cols-5"
+        className="stagger grid grid-cols-2 gap-2 xl:grid-cols-5"
         aria-label="업무 요약"
       >
         {[
@@ -245,8 +246,8 @@ async function DashboardContent({
               <Icon name={item.icon} />
               {item.label}
             </span>
-            <span className="mt-3 block text-2xl font-semibold tabular-nums">
-              {item.count ?? "—"}
+            <span className="mt-2 block text-2xl font-semibold tabular-nums">
+              {item.count == null ? "—" : <CountUp value={item.count} />}
             </span>
           </Link>
         ))}
@@ -259,16 +260,16 @@ async function DashboardContent({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`text-action text-action-secondary px-3 py-2 text-sm ${FOCUS_RING}`}
+              className={`text-action text-action-secondary px-4 py-2 text-sm ${FOCUS_RING}`}
             >
-              {link.name} <span aria-hidden="true">↗</span>
+              {link.name}<Icon name="external" />
               <span className="sr-only">(새 창)</span>
             </a>
           ))}
         </nav>
       )}
-      <div className="grid items-start gap-5 md:grid-cols-2">
-        <div className="order-2 space-y-5 md:order-1">
+      <div className="grid items-start gap-6 md:grid-cols-2">
+        <div className="order-2 space-y-6 md:order-1">
           <Column
             title="내 업무"
             count={mine.count}
@@ -278,7 +279,7 @@ async function DashboardContent({
             action={
               <Link
                 href={isMember ? "/tasks" : "/tasks/new"}
-                className={`text-action text-action-primary inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-semibold ${FOCUS_RING}`}
+                className={`text-action text-action-primary inline-flex min-h-12 items-center gap-2 px-4 py-2 text-sm font-semibold ${FOCUS_RING}`}
               >
                 {isMember ? (
                   "전체 보기"
@@ -328,7 +329,7 @@ async function DashboardContent({
             </Column>
           )}
         </div>
-        <div className="order-1 space-y-5 md:order-2">
+        <div className="order-1 space-y-6 md:order-2">
           <Column
             title="내 일정"
             count={upcomingCount}
@@ -345,7 +346,7 @@ async function DashboardContent({
               )
             }
             action={
-              <div className="flex items-center gap-1 text-sm text-muted">
+              <div className="flex items-center gap-2 text-sm text-muted">
                 {sunday !== thisSunday && (
                   <Link
                     href="/dashboard"
@@ -359,21 +360,17 @@ async function DashboardContent({
                   href={weekHref(addDays(sunday, -7))}
                   scroll={false}
                   aria-label="지난주"
-                  className={`grid size-9 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                  className={`grid size-12 place-items-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                 >
-                  <span aria-hidden="true" className="text-lg leading-none">
-                    ‹
-                  </span>
+                  <Icon name="chevron-left" />
                 </Link>
                 <Link
                   href={weekHref(addDays(sunday, 7))}
                   scroll={false}
                   aria-label="다음 주"
-                  className={`grid size-9 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                  className={`grid size-12 place-items-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                 >
-                  <span aria-hidden="true" className="text-lg leading-none">
-                    ›
-                  </span>
+                  <Icon name="chevron-right" />
                 </Link>
                 <Link href="/schedule" className={`px-2 ${FOCUS_RING}`}>
                   달력
@@ -411,7 +408,7 @@ async function DashboardContent({
         </div>
       </div>
       <section
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-surface px-5 py-4 text-sm dark:border-zinc-800"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface px-4 py-4 text-sm dark:border-zinc-800"
         aria-label="최근 회의록"
       >
         {meetings.error ? (
@@ -460,7 +457,7 @@ function WeekStrip({
             <Link
               href={`/schedule?date=${day}`}
               aria-label={`${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일 ${WEEKDAYS[i]}요일${isToday ? " (오늘)" : ""}, 일정 ${items.length}개`}
-              className={`flex h-full min-h-24 flex-col gap-1 px-1 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${day < today ? "opacity-60" : ""} ${FOCUS_RING}`}
+              className={`flex h-full min-h-24 flex-col gap-2 px-2 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${day < today ? "opacity-60" : ""} ${FOCUS_RING}`}
             >
               <span
                 className={`text-center text-xs ${i === 0 ? "text-red-600 dark:text-red-400" : i === 6 ? "text-sky-600 dark:text-sky-400" : "text-muted"}`}
@@ -468,20 +465,20 @@ function WeekStrip({
                 {WEEKDAYS[i]}
               </span>
               <span
-                className={`mx-auto flex size-7 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-accent font-semibold text-on-accent" : ""}`}
+                className={`mx-auto flex size-8 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-accent font-semibold text-on-accent" : ""}`}
               >
                 {Number(day.slice(8))}
               </span>
               {items.slice(0, 2).map((s) => (
                 <span
                   key={s.id}
-                  className={`truncate rounded px-1 text-[11px] leading-5 ${scheduleColor(s.color).chip}`}
+                  className={`truncate rounded px-2 text-[11px] leading-5 ${scheduleColor(s.color).chip}`}
                 >
                   {s.title}
                 </span>
               ))}
               {items.length > 2 && (
-                <span className="px-1 text-[11px] text-muted">
+                <span className="px-2 text-[11px] text-muted">
                   +{items.length - 2}
                 </span>
               )}
@@ -514,7 +511,7 @@ function Column({
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800">
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
         <h2 className="flex items-center gap-2 font-semibold">
           <Icon
             name={
@@ -534,11 +531,11 @@ function Column({
       </div>
       {top}
       {failed ? (
-        <p className="px-4 py-5 text-sm text-danger">
+        <p className="px-4 py-4 text-sm text-danger">
           불러오지 못했습니다. 새로고침해 주세요.
         </p>
       ) : empty ? (
-        <p className="px-4 py-5 text-sm text-muted">{emptyText}</p>
+        <p className="px-4 py-4 text-sm text-muted">{emptyText}</p>
       ) : (
         <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {children}
@@ -561,11 +558,11 @@ function Card({
     <li>
       <Link
         href={href}
-        className={`block px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+        className={`block px-4 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
       >
         <span className="block text-sm font-medium">{title}</span>
         {meta && (
-          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
             {meta}
           </span>
         )}

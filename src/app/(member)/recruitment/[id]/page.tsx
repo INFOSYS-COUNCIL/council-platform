@@ -235,7 +235,7 @@ async function Content({
                 label="지원서 추가"
                 title="지원서 추가"
                 icon="plus"
-                placement="side"
+                kind="drawer"
                 variant="secondary"
               >
                 <ActionForm action={addApplication} submitLabel="지원서 추가">
@@ -254,7 +254,7 @@ async function Content({
                     required
                     placeholder="아이디@hanyang.ac.kr"
                   />
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-2 sm:grid-cols-2">
                     <TextField
                       id="add-app-name"
                       label="이름"
@@ -355,7 +355,7 @@ async function Content({
           </>
         }
       />
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <SecondaryLinkButton href="/recruitment" icon="arrow-left">
           모집 목록
         </SecondaryLinkButton>
@@ -409,7 +409,7 @@ async function Content({
                 <li key={a.id} data-applicant={a.name}>
                   <Link
                     href={`/recruitment/${r.id}/applications/${a.id}`}
-                    className={`flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 ${FOCUS_RING}`}
+                    className={`flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 ${FOCUS_RING}`}
                   >
                     <span className="min-w-0">
                       <span className="block font-medium">
@@ -459,7 +459,7 @@ async function Content({
                     <th
                       key={h}
                       scope="col"
-                      className="whitespace-nowrap border-b border-zinc-200 px-3 py-4 font-medium dark:border-zinc-800"
+                      className="whitespace-nowrap border-b border-zinc-200 px-4 py-4 font-medium dark:border-zinc-800"
                     >
                       {h}
                     </th>
@@ -482,7 +482,7 @@ async function Content({
                     >
                       <th
                         scope="row"
-                        className="whitespace-nowrap px-3 py-4 font-medium"
+                        className="whitespace-nowrap px-4 py-4 font-medium"
                       >
                         {a.name}
                         {a.status === "WITHDRAWN" && (
@@ -491,12 +491,12 @@ async function Content({
                           </span>
                         )}
                       </th>
-                      <td className="whitespace-nowrap px-3 py-4 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                         {a.student_no}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4">{pick(1)}</td>
-                      <td className="whitespace-nowrap px-3 py-4">{pick(2)}</td>
-                      <td className="whitespace-nowrap px-3 py-4">
+                      <td className="whitespace-nowrap px-4 py-4">{pick(1)}</td>
+                      <td className="whitespace-nowrap px-4 py-4">{pick(2)}</td>
+                      <td className="whitespace-nowrap px-4 py-4">
                         {!res ? (
                           <span className="text-muted">미정</span>
                         ) : res.result === "PASSED" ? (
@@ -507,10 +507,10 @@ async function Content({
                           <Badge>불합격</Badge>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4 tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                         {formatDateTime(a.submitted_at)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2">
+                      <td className="whitespace-nowrap px-4 py-2">
                         <SecondaryLinkButton
                           href={`/recruitment/${r.id}/applications/${a.id}`}
                           aria-label={`${a.name} 지원서 보기`}

@@ -36,7 +36,7 @@ export function PassPicker({
         defaultValue={defaultId}
         required
         autoFocus
-        className="min-h-10 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+        className="min-h-12 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
       >
         {departments.map((d) => (
           <option key={d.id} value={d.id}>
@@ -48,14 +48,14 @@ export function PassPicker({
         <button
           type="submit"
           disabled={disabled}
-          className="text-action text-action-primary min-h-10 text-sm font-semibold disabled:opacity-50"
+          className="text-action text-action-primary min-h-12 text-sm font-semibold disabled:opacity-50"
         >
           합격 확정
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="text-action text-action-secondary min-h-10 text-sm font-semibold"
+          className="text-action text-action-secondary min-h-12 text-sm font-semibold"
         >
           취소
         </button>

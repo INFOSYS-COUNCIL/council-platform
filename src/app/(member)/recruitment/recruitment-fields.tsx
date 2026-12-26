@@ -23,7 +23,7 @@ export function RecruitmentFields({
   };
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {value && <input type="hidden" name="id" value={value.id} />}
       <TextField
         id={`title-${value?.id ?? "new"}`}
@@ -43,7 +43,7 @@ export function RecruitmentFields({
         defaultValue={value?.term_id ?? terms[0]?.value}
         hint="합격자를 이 기수의 학생회 등록 명단에 넣습니다. 다음 기수는 기수 관리에서 준비하면 고를 수 있습니다."
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         <DateTimeRange
           startLabel="접수 시작"
           endLabel="접수 마감"

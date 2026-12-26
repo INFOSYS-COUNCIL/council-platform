@@ -1,3 +1,4 @@
+import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -81,14 +82,14 @@ async function Content({
         description="학생회 여부와 상관없이 한 번이라도 로그인한 계정입니다. 회장단만 봅니다."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="계정 종류" className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TabBar label="계정 종류" className="flex flex-wrap gap-6">
           {FILTERS.map((f) => (
             <PillLink key={f.key} href={href(f.key)} current={f.key === filter}>
               {f.label}
             </PillLink>
           ))}
-        </nav>
+        </TabBar>
         {/* GET 폼이라 JavaScript 없이도 검색된다 */}
         <form
           action={ROUTE.href}
@@ -105,7 +106,7 @@ async function Content({
             type="search"
             defaultValue={q}
             placeholder="이름·학번·이메일"
-            className={`h-11 w-44 rounded-xl border border-transparent bg-zinc-100 px-3 text-sm focus:bg-surface dark:bg-zinc-800 ${FOCUS_RING}`}
+            className={`h-12 w-44 rounded-lg border border-transparent bg-zinc-100 px-4 text-sm focus:bg-surface dark:bg-zinc-800 ${FOCUS_RING}`}
           />
           <Button type="submit" variant="secondary" icon="search">
             검색
@@ -132,7 +133,7 @@ async function Content({
             {rows.map((a) => (
               <li
                 key={a.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
+                className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800"
               >
                 <span className="min-w-0">
                   <span className="block font-medium">{a.name ?? "-"}</span>
@@ -140,7 +141,7 @@ async function Content({
                     {a.student_no ?? "학번 없음"} · {a.email}
                   </span>
                   {a.role && (
-                    <span className="mt-1 block">
+                    <span className="mt-2 block">
                       <CouncilBadge a={a} />
                     </span>
                   )}
@@ -170,7 +171,7 @@ async function Content({
                     <th
                       key={h}
                       scope="col"
-                      className="whitespace-nowrap border-b border-zinc-200 px-3 py-4 font-medium dark:border-zinc-800"
+                      className="whitespace-nowrap border-b border-zinc-200 px-4 py-4 font-medium dark:border-zinc-800"
                     >
                       {h}
                     </th>
@@ -185,24 +186,24 @@ async function Content({
                   >
                     <th
                       scope="row"
-                      className="whitespace-nowrap px-3 py-4 font-medium"
+                      className="whitespace-nowrap px-4 py-4 font-medium"
                     >
                       {a.name ?? "-"}
                     </th>
-                    <td className="whitespace-nowrap px-3 py-4 tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                       {a.student_no ?? "-"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-4">{a.email}</td>
-                    <td className="whitespace-nowrap px-3 py-4">
+                    <td className="whitespace-nowrap px-4 py-4">{a.email}</td>
+                    <td className="whitespace-nowrap px-4 py-4">
                       <CouncilBadge a={a} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-4 tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                       {formatDateTime(a.created_at)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-4 tabular-nums">
+                    <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                       {formatDateTime(a.last_sign_in_at) || "-"}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td className="whitespace-nowrap px-4 py-2">
                       <Detail a={a} />
                     </td>
                   </tr>
@@ -243,7 +244,7 @@ function Detail({ a }: { a: Account }) {
   ];
   return (
     <DialogButton label="보기" title={a.name ?? a.email}>
-      <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 text-sm">
+      <dl className="grid grid-cols-[6rem_1fr] gap-x-2 gap-y-2 text-sm">
         {items.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted">{k}</dt>

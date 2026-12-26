@@ -11,10 +11,9 @@ export function NameFilter({ target }: { target: string }) {
       <label htmlFor="applicant-filter" className="sr-only">
         지원자 이름 검색
       </label>
-      <Icon
-        name="search"
-        className="pointer-events-none absolute top-[22px] left-3 size-4 -translate-y-1/2 text-muted"
-      />
+      <span className="pointer-events-none absolute top-4 left-4 text-muted">
+        <Icon name="search" />
+      </span>
       <input
         id="applicant-filter"
         type="search"
@@ -32,11 +31,11 @@ export function NameFilter({ target }: { target: string }) {
             });
           setShown(q ? count : null);
         }}
-        className="min-h-11 w-full rounded-lg border border-zinc-300 bg-surface pr-3 pl-10 text-sm dark:border-zinc-700"
+        className="min-h-12 w-full rounded-lg border border-zinc-300 bg-surface pr-4 pl-10 text-sm dark:border-zinc-700"
       />
       <p
         role="status"
-        className={shown === null ? "sr-only" : "mt-1 text-xs text-muted"}
+        className={shown === null ? "sr-only" : "mt-2 text-xs text-muted"}
       >
         {shown === null
           ? ""

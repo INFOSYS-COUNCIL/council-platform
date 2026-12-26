@@ -66,11 +66,11 @@ export function ScheduleItem({
   prefix?: string;
 }) {
   return (
-    <li className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface px-3 py-3 dark:border-zinc-800">
-      <span className="flex min-w-0 items-start gap-2.5">
+    <li className="flex flex-wrap items-center justify-end gap-2 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+      <span className="flex min-w-40 flex-1 items-start gap-2">
         <span
           aria-hidden="true"
-          className={`mt-1.5 size-2.5 shrink-0 rounded-full ${scheduleColor(s.color).dot}`}
+          className={`mt-2 size-2.5 shrink-0 rounded-full ${scheduleColor(s.color).dot}`}
         />
         <span className="min-w-0">
           <span className="mr-2 text-sm font-semibold text-coral-800 dark:text-coral-300">
@@ -87,8 +87,8 @@ export function ScheduleItem({
           </span>
         </span>
       </span>
-      <DialogButton label="상세" title={s.title} placement="side">
-        <dl className="grid grid-cols-[64px_1fr] gap-3 text-sm">
+      <DialogButton label="상세" title={s.title} kind="drawer">
+        <dl className="grid grid-cols-[64px_1fr] gap-2 text-sm">
           {!s.event && (
             <>
               <dt className="text-muted">분류</dt>
@@ -143,9 +143,9 @@ export function ScheduleItem({
               label: "삭제",
               danger: true,
               content: (
-                <ActionForm action={deleteSchedule} submitLabel="삭제">
+                <ActionForm action={deleteSchedule} undo submitLabel="삭제">
                   <p className="text-sm">
-                    이 일정을 삭제합니다. 되돌릴 수 없습니다.
+                    이 일정을 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
                   </p>
                   <input type="hidden" name="schedule_id" value={s.id} />
                 </ActionForm>

@@ -20,7 +20,7 @@ export function ResultCard({
     return (
       <section
         aria-labelledby="result-title"
-        className="brand-gradient relative isolate overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-10"
+        className="brand-gradient relative isolate overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-6"
       >
         {/* 장식: 흐린 원과 작은 반짝이 */}
         <div
@@ -35,27 +35,27 @@ export function ResultCard({
           <span className="absolute top-1/2 left-1/2 size-1.5 rounded-full bg-white/60" />
         </div>
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/85">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2">
             <Icon name="check" />
             최종 합격
           </span>
         </p>
         <h2
           id="result-title"
-          className="mt-5 text-3xl leading-tight font-bold tracking-tight sm:text-5xl"
+          className="mt-6 text-3xl leading-tight font-bold tracking-tight sm:text-5xl"
         >
           합격을 축하합니다!
         </h2>
         {department && (
-          <div className="mt-6 max-w-xl rounded-xl bg-white/15 p-4 backdrop-blur-sm sm:p-5">
+          <div className="mt-6 max-w-xl rounded-xl bg-white/15 p-4 backdrop-blur-sm sm:p-4">
             <p className="text-xs font-medium tracking-wide text-white/75">
               함께할 부서
             </p>
-            <p className="mt-1 text-2xl font-semibold sm:text-3xl">
+            <p className="mt-2 text-2xl font-semibold sm:text-3xl">
               {department.name}
             </p>
             {department.description && (
-              <p className="mt-1 text-sm whitespace-pre-wrap text-white/85">
+              <p className="mt-2 text-sm whitespace-pre-wrap text-white/85">
                 {department.description}
               </p>
             )}
@@ -72,7 +72,7 @@ export function ResultCard({
   return (
     <section
       aria-labelledby="result-title"
-      className="rounded-2xl border border-zinc-200 bg-surface p-6 sm:p-8 dark:border-zinc-800"
+      className="rounded-2xl border border-zinc-200 bg-surface p-6 sm:p-6 dark:border-zinc-800"
     >
       <p className="text-sm font-medium text-muted">{title} 결과</p>
       <h2
@@ -83,14 +83,14 @@ export function ResultCard({
           ? "이번에는 함께하지 못하게 되었습니다"
           : "결과가 아직 정해지지 않았습니다"}
       </h2>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
         {result === "FAILED"
           ? "지원해 주셔서 진심으로 감사합니다. 다음 모집에서 다시 만날 수 있기를 바랍니다."
           : "학생회에 문의해 주세요."}
       </p>
       {published && <p className="mt-4 text-xs text-muted">{published}</p>}
       {result === "FAILED" && (
-        <div className="mt-5">
+        <div className="mt-6">
           <SecondaryLinkButton href="/recruit">
             다른 모집 공고 보기
           </SecondaryLinkButton>

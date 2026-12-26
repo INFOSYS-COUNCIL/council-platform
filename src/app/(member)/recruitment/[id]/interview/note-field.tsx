@@ -53,7 +53,7 @@ export function NoteField({
   );
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
@@ -71,7 +71,7 @@ export function NoteField({
           timer.current = setTimeout(() => void save(next), 1000);
         }}
         onBlur={() => void save(value)}
-        className="w-full rounded-lg border border-zinc-300 bg-surface px-3 py-2 text-sm leading-relaxed dark:border-zinc-700"
+        className="w-full rounded-lg border border-zinc-300 bg-surface px-4 py-2 text-sm leading-relaxed dark:border-zinc-700"
       />
       <p
         aria-live="polite"

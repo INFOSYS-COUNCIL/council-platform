@@ -7,7 +7,7 @@ import { SelectMenu } from "@/components/ui/select-menu";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { FINANCE_EVENTS } from "@/lib/finance/labels";
 
-const control = `h-11 rounded-lg border border-border-input bg-surface px-3 text-sm ${FOCUS_RING}`;
+const control = `h-12 rounded-lg border border-border-input bg-surface px-4 text-sm ${FOCUS_RING}`;
 
 export function WorkFilters({
   status,
@@ -88,7 +88,7 @@ export function ReferenceList({
     document.title.toLocaleLowerCase().includes(search),
   );
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       <input
         type="search"
         aria-label="참고 자료 제목 검색"
@@ -102,14 +102,14 @@ export function ReferenceList({
           검색어와 일치하는 참고 자료가 없습니다.
         </p>
       ) : (
-        <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-surface dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="workspace-list">
           {matches.map((document) => (
             <li key={document.id}>
               <Link
                 href={`/finance/docs/${document.id}`}
-                className={`block rounded p-3 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                className={`block rounded p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
               >
-                <span className="font-semibold">{document.title}</span>
+                <span className="truncate font-semibold">{document.title}</span>
                 {document.sensitive && (
                   <span className="ml-2 text-xs text-muted">민감</span>
                 )}

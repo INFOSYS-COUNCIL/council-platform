@@ -32,9 +32,9 @@ export function StageButtons({
   const button = (next: InterviewStage, label: string, primary = false) => (
     <button
       type="button"
-      disabled={pending}
+      aria-busy={pending} disabled={pending}
       onClick={() => move(next)}
-      className={`text-action ${primary ? "text-action-primary" : "text-action-secondary"} min-h-11 px-4 text-sm font-semibold disabled:opacity-50`}
+      className={`text-action ${primary ? "text-action-primary" : "text-action-secondary"} min-h-12 px-4 text-sm font-semibold disabled:opacity-50`}
     >
       {label}
     </button>
@@ -63,9 +63,9 @@ export function StageButtons({
           {button("FAILED", "불합격")}
           <button
             type="button"
-            disabled={pending}
+            aria-busy={pending} disabled={pending}
             onClick={() => setPicking(true)}
-            className="text-action text-action-primary min-h-11 px-4 text-sm font-semibold disabled:opacity-50"
+            className="text-action text-action-primary min-h-12 px-4 text-sm font-semibold disabled:opacity-50"
           >
             합격
           </button>

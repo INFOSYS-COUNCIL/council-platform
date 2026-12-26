@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -122,7 +123,7 @@ function GroupCard({
   ).size;
   return (
     <div className="rounded-xl border border-zinc-200 bg-surface shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
         <h2 id={headingId} className="font-bold">
           {group.title}
         </h2>
@@ -131,7 +132,7 @@ function GroupCard({
         </span>
       </div>
       {group.people.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="px-4 py-4 text-sm text-zinc-600 dark:text-zinc-400">
           구성원이 없습니다.
         </p>
       ) : (
@@ -144,7 +145,7 @@ function GroupCard({
       {group.unassigned.length > 0 && (
         <details className="border-t border-zinc-200 dark:border-zinc-800">
           <summary
-            className={`cursor-pointer px-4 py-2.5 text-sm text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 ${FOCUS_RING}`}
+            className={`cursor-pointer px-4 py-2 text-sm text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800/60 ${FOCUS_RING}`}
           >
             담당자 없는 업무 {group.unassigned.length}건
           </summary>
@@ -166,12 +167,12 @@ function PersonRow({
     isOverdue(t.due_date, false, today),
   ).length;
   // 국원은 국장 아래에 들여 써서 조직도처럼 보이게 한다
-  const indent = person.role === "MEMBER" ? "pl-8" : "pl-4";
+  const indent = person.role === "MEMBER" ? "pl-6" : "pl-4";
   return (
     <li>
       <details className="group">
         <summary
-          className={`flex cursor-pointer list-none items-center justify-between gap-2 py-2.5 pr-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${indent} ${FOCUS_RING}`}
+          className={`flex cursor-pointer list-none items-center justify-between gap-2 py-2 pr-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${indent} ${FOCUS_RING}`}
         >
           <span className="flex min-w-0 items-center gap-2">
             {person.role === "MEMBER" && (
@@ -184,26 +185,24 @@ function PersonRow({
               {ROLE_LABELS[person.role]}
             </span>
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-xs">
+          <span className="flex shrink-0 items-center gap-2 text-xs">
             <span className="text-zinc-600 dark:text-zinc-400">
               업무 {person.tasks.length}
             </span>
             {overdue > 0 && (
-              <span className="font-semibold text-red-700 dark:text-red-400">
+              <span className="font-semibold text-danger">
                 마감 지남 {overdue}
               </span>
             )}
             <span
               aria-hidden="true"
               className="text-zinc-400 transition-transform group-open:rotate-90"
-            >
-              ›
-            </span>
+            ><Icon name="chevron-right" /></span>
           </span>
         </summary>
         {person.tasks.length === 0 ? (
           <p
-            className={`pb-3 text-sm text-zinc-600 dark:text-zinc-400 ${indent}`}
+            className={`pb-4 text-sm text-zinc-600 dark:text-zinc-400 ${indent}`}
           >
             맡은 업무가 없습니다.
           </p>
@@ -217,16 +216,16 @@ function PersonRow({
 
 function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
   return (
-    <ul className="space-y-1 px-4 pb-3">
+    <ul className="space-y-2 px-4 pb-4">
       {tasks.map((t) => (
         <li key={t.id}>
           <Link
             href={`/tasks/${t.id}`}
-            className={`block rounded-md bg-zinc-50 px-3 py-1.5 text-sm hover:bg-coral-50 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+            className={`block rounded-md bg-zinc-50 px-4 py-2 text-sm hover:bg-coral-50 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
           >
             {/* 국 카드는 좁아서 제목을 한 줄 다 쓰고, 마감일·상태는 아랫줄에 둔다 */}
             <span className="block truncate font-medium">{t.title}</span>
-            <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
               {t.due_date && <span>{formatDate(t.due_date, today)}</span>}
               <TaskStatusBadge status={t.status} />
               {isOverdue(t.due_date, false, today) && <OverdueBadge />}

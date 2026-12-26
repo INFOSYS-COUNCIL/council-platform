@@ -188,22 +188,31 @@ const ICON_PATHS = {
   "arrow-left": <path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" />,
   cursor: <path d="m3 2 10 7-5 .5L6 14Z" />,
   close: <path d="m4 4 8 8M12 4l-8 8" />,
+  more: <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.2" />,
+  "chevron-down": <path d="m4 6 4 4 4-4" />,
+  "chevron-left": <path d="M10 4 6 8l4 4" />,
+  "chevron-right": <path d="m6 4 4 4-4 4" />,
+  bell: <path d="M4.5 6.5a3.5 3.5 0 0 1 7 0c0 3 1.5 4.5 1.5 4.5H3s1.5-1.5 1.5-4.5M6.7 13.5a1.4 1.4 0 0 0 2.6 0" />,
+  bulb: <path d="M6 11.5c0-1.2-2-2-2-4.6a4 4 0 0 1 8 0c0 2.6-2 3.4-2 4.6ZM6.5 14h3" />,
+  link: <path d="M7 5 8.5 3.5a2.8 2.8 0 0 1 4 4L11 9M9 11l-1.5 1.5a2.8 2.8 0 0 1-4-4L5 7M6.3 9.7l3.4-3.4" />,
+  alert: <path d="M8 2.5 14 13H2ZM8 6.5v3M8 11.3h.01" />,
+  info: (
+    <>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 7.5v3M8 5.3h.01" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof ICON_PATHS;
 
-export function Icon({
-  name,
-  className = "size-4",
-}: {
-  name: IconName;
-  className?: string;
-}) {
+// 모든 화면이 같은 크기(16px)·같은 선 굵기(1.4)를 쓴다. 다르게 쓰지 않도록 고르는 값을 두지 않는다.
+export function Icon({ name }: { name: IconName }) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 16 16"
-      className={`${className} shrink-0`}
+      className="size-4 shrink-0"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.4"

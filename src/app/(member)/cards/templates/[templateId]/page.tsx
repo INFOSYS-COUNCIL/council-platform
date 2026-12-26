@@ -83,7 +83,7 @@ async function TemplateDetail({
         }
       />
       <p>
-        <SecondaryLinkButton href="/cards">← 카드뉴스</SecondaryLinkButton>
+        <SecondaryLinkButton icon="arrow-left" href="/cards">카드뉴스</SecondaryLinkButton>
       </p>
       <TemplateEditor
         termId={data.term_id ?? membership.termId}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -182,11 +183,12 @@ async function ScheduleContent({
     mode === "agenda" ? days.filter((d) => byDay.get(d)!.length > 0) : days;
   const canCreate = membership.role !== "MEMBER";
   const [year, monthNo] = month.split("-").map(Number);
-  const navLink = (href: string, label: string, ariaLabel?: string) => (
+  const navLink = (href: string, label: ReactNode, ariaLabel?: string) => (
     <Link
       href={href}
       aria-label={ariaLabel}
-      className={`text-action inline-flex min-h-11 items-center justify-center px-3 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}
+      data-tip={ariaLabel}
+      className={`text-action inline-flex min-h-12 items-center justify-center px-4 py-2 text-sm font-semibold text-muted ${FOCUS_RING}`}
     >
       {label}
     </Link>
@@ -213,7 +215,7 @@ async function ScheduleContent({
           </>
         }
       />
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800">
         <nav
           aria-label="일정 보기"
           className="mb-2 grid w-full grid-cols-3 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 sm:flex sm:w-auto dark:border-zinc-800 dark:bg-zinc-800"
@@ -230,9 +232,9 @@ async function ScheduleContent({
               aria-current={mode === m ? "page" : undefined}
               aria-label={label}
               title={label}
-              className={`flex h-11 items-center justify-center gap-1.5 text-sm sm:w-11 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "bg-surface text-muted hover:text-foreground"}`}
+              className={`flex h-12 items-center justify-center gap-2 text-sm sm:w-11 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "bg-surface text-muted hover:text-foreground"}`}
             >
-              <Icon name={icon} className="size-5" />
+              <Icon name={icon} />
               <span className="sm:hidden">{label}</span>
             </Link>
           ))}
@@ -274,12 +276,12 @@ async function ScheduleContent({
       <div
         className={
           mode === "month" || mode === "day"
-            ? "grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]"
-            : "space-y-5"
+            ? "grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]"
+            : "space-y-6"
         }
       >
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               className="text-xl font-semibold tracking-tight"
               aria-live="polite"
@@ -293,9 +295,9 @@ async function ScheduleContent({
                     : `${formatDate(days[0], today)} – ${formatDate(days[6], today)}`}
             </h2>
             <nav aria-label="기간 이동" className="flex gap-2">
-              {navLink(href(step(-1)), "←", `이전 ${unit}`)}
+              {navLink(href(step(-1)), <Icon name="chevron-left" />, `이전 ${unit}`)}
               {navLink(href({ date: today }), "오늘")}
-              {navLink(href(step(1)), "→", `다음 ${unit}`)}
+              {navLink(href(step(1)), <Icon name="chevron-right" />, `다음 ${unit}`)}
             </nav>
           </div>
 
@@ -350,7 +352,7 @@ async function ScheduleContent({
                             aria-current={isSelected ? "date" : undefined}
                             aria-label={`${formatDate(day, today)}${isToday ? " 오늘" : ""}, 일정 ${items.length}개`}
                             style={{ gridColumn: i + 1, gridRow: "1 / -1" }}
-                            className={`flex min-h-16 min-w-0 flex-col gap-0.5 border-r border-zinc-200 p-1 text-left last:border-r-0 sm:min-h-24 sm:p-1.5 dark:border-zinc-800 ${FOCUS_RING} -outline-offset-2 ${
+                            className={`flex min-h-16 min-w-0 flex-col gap-0 border-r border-zinc-200 p-2 text-left last:border-r-0 sm:min-h-24 sm:p-2 dark:border-zinc-800 ${FOCUS_RING} -outline-offset-2 ${
                               isSelected
                                 ? "bg-coral-50 dark:bg-coral-900/30"
                                 : "hover:bg-zinc-50 dark:hover:bg-zinc-900"
@@ -374,11 +376,11 @@ async function ScheduleContent({
                               }}
                             />
                             {/* 넓은 화면: 제목 두 개까지, 좁은 화면: 점 */}
-                            <span className="hidden min-w-0 space-y-0.5 sm:block">
+                            <span className="hidden min-w-0 space-y-0 sm:block">
                               {singles.slice(0, 2).map((x) => (
                                 <span
                                   key={x.id}
-                                  className={`block truncate rounded px-1 text-[11px] leading-4 ${scheduleColor(x.color).chip}`}
+                                  className={`block truncate rounded px-2 text-[11px] leading-4 ${scheduleColor(x.color).chip}`}
                                 >
                                   {x.title}
                                 </span>
@@ -391,7 +393,7 @@ async function ScheduleContent({
                             </span>
                             {singles.length > 0 && (
                               <span
-                                className="flex gap-0.5 px-1 sm:hidden"
+                                className="flex gap-0 px-2 sm:hidden"
                                 aria-hidden="true"
                               >
                                 {singles.slice(0, 3).map((x) => (
@@ -417,9 +419,9 @@ async function ScheduleContent({
                               gridColumn: `${b.col + 1} / span ${b.span}`,
                               gridRow: b.lane + 2,
                             }}
-                            className={`pointer-events-none z-10 my-px truncate px-1 text-[11px] leading-[18px] font-medium ${scheduleColor(b.item.color).chip} ${
-                              b.fromPrev ? "rounded-l-none" : "ml-1 rounded-l"
-                            } ${b.toNext ? "rounded-r-none" : "mr-1 rounded-r"}`}
+                            className={`pointer-events-none z-10 my-px truncate px-2 text-[11px] leading-[18px] font-medium ${scheduleColor(b.item.color).chip} ${
+                              b.fromPrev ? "rounded-l-none" : "ml-2 rounded-l"
+                            } ${b.toNext ? "rounded-r-none" : "mr-2 rounded-r"}`}
                           >
                             <span className="hidden sm:inline">
                               {b.item.title}
@@ -448,13 +450,13 @@ async function ScheduleContent({
                 return (
                   <li
                     key={m}
-                    className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-3 shadow-sm dark:border-zinc-800"
+                    className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 shadow-sm dark:border-zinc-800"
                   >
                     <h3 className="text-center text-sm font-semibold">
                       <Link
                         href={href({ mode: "month", month: m })}
                         prefetch={false}
-                        className={`rounded px-2 py-1 ${FOCUS_RING}`}
+                        className={`rounded px-2 py-2 ${FOCUS_RING}`}
                       >
                         {i + 1}월
                       </Link>
@@ -486,7 +488,7 @@ async function ScheduleContent({
           />
         )}
         {(mode === "week" || mode === "agenda") && !error && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             {listDays.map((day) => {
               const ids = new Set(
                 (byDay.get(day) ?? []).map((item) => item.id),
@@ -497,7 +499,7 @@ async function ScheduleContent({
                   title={`${day === today ? "오늘 · " : ""}${formatDate(day, today)}`}
                 >
                   {ids.size === 0 ? (
-                    <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-3 text-sm text-muted dark:border-zinc-800">
+                    <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-4 text-sm text-muted dark:border-zinc-800">
                       {day === today ? "오늘은" : "이날은"} 일정이 없어요.
                     </p>
                   ) : (
@@ -522,7 +524,7 @@ async function ScheduleContent({
                           <li key={task.id}>
                             <Link
                               href={`/tasks/${task.id}`}
-                              className={`flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-surface px-4 py-3 dark:border-zinc-800 ${FOCUS_RING}`}
+                              className={`flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-surface px-4 py-4 dark:border-zinc-800 ${FOCUS_RING}`}
                             >
                               <span className="text-sm text-muted">종일</span>
                               <span className="min-w-0 flex-1">
@@ -546,7 +548,7 @@ async function ScheduleContent({
                 <div className="flex items-center justify-between">
                   {navLink(
                     href({ date: `${addMonths(month, -1)}-01` }),
-                    "←",
+                    <Icon name="chevron-left" />,
                     "이전 달",
                   )}
                   <span className="text-sm font-semibold">
@@ -554,7 +556,7 @@ async function ScheduleContent({
                   </span>
                   {navLink(
                     href({ date: `${addMonths(month, 1)}-01` }),
-                    "→",
+                    <Icon name="chevron-right" />,
                     "다음 달",
                   )}
                 </div>
@@ -591,7 +593,7 @@ async function ScheduleContent({
                     <li key={t.id}>
                       <Link
                         href={`/tasks/${t.id}`}
-                        className={`flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-surface px-3 py-2 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                        className={`flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-surface px-4 py-2 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                       >
                         <span className="min-w-0">
                           <span className="block truncate font-medium">

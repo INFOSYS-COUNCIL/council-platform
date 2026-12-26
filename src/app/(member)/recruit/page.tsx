@@ -65,7 +65,7 @@ async function Content() {
     (mine ?? []).map((a) => [a.recruitment_id, a.status]),
   );
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-2">
       {sortRecruitments(list).map((r) => {
         const phase = recruitmentPhase(r);
         const my = applied.get(r.id);
@@ -83,7 +83,7 @@ async function Content() {
                 {my === "SUBMITTED" && <Badge tone="success">지원함</Badge>}
                 {my === "WITHDRAWN" && <Badge>지원 취소</Badge>}
               </div>
-              <p className="font-semibold">{r.title}</p>
+              <p className="truncate font-semibold">{r.title}</p>
               <p className="text-sm text-muted">
                 {formatDateTime(r.starts_at)} ~ {formatDateTime(r.ends_at)}
               </p>

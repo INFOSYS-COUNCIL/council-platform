@@ -49,7 +49,7 @@ async function CardDetail({ params }: { params: Promise<{ cardId: string }> }) {
         description={`틀: ${template.name} (${template.width}×${template.height})`}
       />
       <p>
-        <SecondaryLinkButton href="/cards">← 카드뉴스</SecondaryLinkButton>
+        <SecondaryLinkButton icon="arrow-left" href="/cards">카드뉴스</SecondaryLinkButton>
       </p>
       <CardEditor
         cardId={data.id}

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PillLink, pageNumber } from "@/components/ui/pagination";
@@ -50,7 +51,7 @@ async function PhotosContent({
   const canManage =
     membership && PHOTO_MANAGER_ROLES.some((role) => role === membership.role);
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         icon="image"
         title="갤러리"
@@ -67,7 +68,7 @@ async function PhotosContent({
         method="get"
         role="search"
         aria-label="갤러리 검색"
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-border-input/50 bg-surface p-3 sm:gap-3 sm:p-5"
+        className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-border-input/50 bg-surface p-4 sm:gap-2 sm:p-4"
       >
         {tag && <input type="hidden" name="tag" value={tag} />}
         <div className="min-w-0 flex-1">
@@ -84,46 +85,25 @@ async function PhotosContent({
           <Button
             type="submit"
             aria-label="검색"
-            title="검색"
-            className="h-11 w-11 shrink-0 px-0!"
+            data-tip="검색"
+            className="size-12 shrink-0 px-0!"
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <Icon name="search" />
           </Button>
           {search && (
             <SecondaryLinkButton
               href={tag ? photoTagHref(tag) : "/photos"}
               aria-label="검색 초기화"
-              title="검색 초기화"
-              className="h-11 w-11 shrink-0 px-0!"
+              data-tip="검색 초기화"
+              className="size-12 shrink-0 px-0!"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.93 9h-2.02a6 6 0 1 1-1.85-5.23L13 11h7V4l-2.35 2.35Z" />
-              </svg>
+              <Icon name="reset" />
             </SecondaryLinkButton>
           )}
         </div>
       </form>
       {tag && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <p className="break-all text-base font-semibold">#{tag} 사진</p>
           <PillLink href="/photos" current={false}>
             전체 보기

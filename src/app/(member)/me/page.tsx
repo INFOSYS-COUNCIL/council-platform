@@ -61,7 +61,7 @@ async function AccountDetails() {
   return (
     <div className="space-y-6">
       {/* 이름·학번·전화번호: 이름·학번은 처음 넣은 뒤 잠기고 전화번호만 고친다. 학번·전화번호는 본인과 회장단만 본다 */}
-      <section className="space-y-3 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+      <section className="space-y-2 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
         <h2 className="text-lg font-semibold">내 정보</h2>
         <PrivateInfoForm
           welcome={false}
@@ -74,8 +74,8 @@ async function AccountDetails() {
         />
       </section>
 
-      <dl className="space-y-4 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
-        <div className="space-y-1">
+      <dl className="space-y-4 rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
+        <div className="space-y-2">
           <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
             이메일
           </dt>
@@ -93,7 +93,7 @@ async function AccountDetails() {
             구성원이라면 회장단이나 소속 국장에게 승인 등록을 요청하세요.
           </p>
         ) : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {memberships.map((m) => (
               <li key={m.id}>
                 {m.term?.name} · {ROLE_LABELS[m.role]}

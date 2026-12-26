@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "면접" };
 
 export default function Page(props: PageProps<"/recruitment/[id]/interview">) {
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-6">
       <Suspense fallback={<p role="status">불러오는 중…</p>}>
         <Content params={props.params} searchParams={props.searchParams} />
       </Suspense>
@@ -204,19 +204,19 @@ async function Content({
       <div key={q.id}>
         <p className="text-sm font-semibold">{q.label}</p>
         {qNotes.length === 0 ? (
-          <p className="mt-1 text-sm text-muted">아직 기록이 없습니다.</p>
+          <p className="mt-2 text-sm text-muted">아직 기록이 없습니다.</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {qNotes.map((n) => (
               <li
                 key={n.interviewer_id}
-                className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
+                className="rounded-lg bg-zinc-50 p-4 text-sm dark:bg-zinc-900"
               >
                 <p className="text-xs font-semibold">
                   {n.interviewer?.display_name ?? "면접관"}
                   {n.interviewer_id === me && " (나)"}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap break-words">{n.body}</p>
+                <p className="mt-2 whitespace-pre-wrap break-words">{n.body}</p>
               </li>
             ))}
           </ul>
@@ -263,7 +263,7 @@ async function Content({
         open={shared.length === 0 && editable}
         className="group rounded-xl border border-zinc-200 bg-surface dark:border-zinc-800"
       >
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 px-4 py-4">
           <span>
             <span className="text-lg font-semibold">면접 질문</span>
             <span className="ml-2 text-sm text-muted">
@@ -271,15 +271,15 @@ async function Content({
               {shared.filter((q) => q.department_id).length}개
             </span>
           </span>
-          <span className="text-action text-action-secondary inline-flex min-h-10 items-center px-4 text-sm font-semibold">
+          <span className="text-action text-action-secondary inline-flex min-h-12 items-center px-4 text-sm font-semibold">
             <span className="group-open:hidden">
               {editable ? "펼쳐서 관리" : "펼쳐 보기"}
             </span>
             <span className="hidden group-open:inline">접기</span>
           </span>
         </summary>
-        <div className="space-y-4 border-t border-zinc-200 p-5 dark:border-zinc-800">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-4 border-t border-zinc-200 p-4 dark:border-zinc-800">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <p className="text-sm text-muted">
               공통 질문은 모든 지원자에게, 부서별 질문은 그 부서를
               1지망·2지망으로 고른 지원자에게 나옵니다.
@@ -325,9 +325,9 @@ async function Content({
             ].map((g) => (
               <section
                 key={g.key}
-                className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800"
+                className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
               >
-                <h3 className="mb-3 font-semibold">{g.title}</h3>
+                <h3 className="mb-2 font-semibold">{g.title}</h3>
                 <QuestionList
                   recruitmentId={r.id}
                   departmentId={g.deptId}
@@ -343,7 +343,7 @@ async function Content({
       </details>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="text-lg font-semibold">면접자 {cards.length}명</h2>
             <p className="text-sm text-muted">
@@ -409,7 +409,7 @@ async function Content({
             aria-label={`${open.name} 면접 기록지`}
             className="fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-white shadow-xl sm:w-[40rem] dark:bg-zinc-950"
           >
-            <header className="flex items-start justify-between gap-3 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
+            <header className="flex items-start justify-between gap-2 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
               <div className="min-w-0">
                 <h2 className="flex flex-wrap items-center gap-2 text-xl font-bold">
                   면접 기록지
@@ -431,7 +431,7 @@ async function Content({
                           : "면접 전"}
                   </Badge>
                 </h2>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-2 text-sm text-muted">
                   지원자 정보와 면접 기록을 확인합니다.
                 </p>
               </div>
@@ -439,13 +439,13 @@ async function Content({
                 href={href({})}
                 scroll={false}
                 aria-label="닫기"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="inline-flex size-12 shrink-0 items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <Icon name="close" />
               </Link>
             </header>
 
-            <div className="flex-1 space-y-10 overflow-y-auto px-6 py-6">
+            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
               <Block title="지원자 정보">
                 <dl className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
                   {[
@@ -509,7 +509,7 @@ async function Content({
                   ].map((row) => (
                     <div
                       key={row.label}
-                      className="grid grid-cols-[7rem_1fr] items-center gap-3 py-3"
+                      className="grid grid-cols-[7rem_1fr] items-center gap-2 py-4"
                     >
                       <dt className="text-muted">{row.label}</dt>
                       <dd className="min-w-0 break-words">{row.value}</dd>
@@ -519,9 +519,9 @@ async function Content({
               </Block>
 
               <details className="group">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2">
                   <span className="text-lg font-bold">지원서 내용</span>
-                  <span className="text-action text-action-secondary inline-flex min-h-10 items-center px-4 text-sm font-semibold">
+                  <span className="text-action text-action-secondary inline-flex min-h-12 items-center px-4 text-sm font-semibold">
                     <span className="group-open:hidden">펼치기</span>
                     <span className="hidden group-open:inline">접기</span>
                   </span>
@@ -566,7 +566,7 @@ async function Content({
                   )}
                   <Link
                     href={`/recruitment/${r.id}/applications/${open.id}`}
-                    className="text-action text-action-secondary mt-4 inline-flex min-h-10 items-center px-4 text-sm"
+                    className="text-action text-action-secondary mt-4 inline-flex min-h-12 items-center px-4 text-sm"
                   >
                     지원서 메모 보기
                   </Link>
@@ -576,7 +576,7 @@ async function Content({
               {!readOnly && (
                 <nav
                   aria-label="면접 기록 보기"
-                  className="sticky -top-6 z-10 -mx-6 flex gap-1 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950"
+                  className="sticky -top-6 z-10 -mx-6 flex gap-2 border-b border-zinc-200 bg-white px-6 dark:border-zinc-800 dark:bg-zinc-950"
                 >
                   {[
                     { key: "mine", label: "내 기록" },
@@ -590,7 +590,7 @@ async function Content({
                       })}
                       scroll={false}
                       aria-current={tab === t.key ? "page" : undefined}
-                      className="-mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm aria-[current]:border-accent aria-[current]:font-semibold"
+                      className="-mb-px inline-flex min-h-12 items-center border-b-2 border-transparent px-4 text-sm aria-[current]:border-accent aria-[current]:font-semibold"
                     >
                       {t.label}
                     </Link>
@@ -615,7 +615,7 @@ async function Content({
                 </Block>
               ))}
               <Block title="기타 질문">
-                <div className="space-y-5">
+                <div className="space-y-6">
                   {qs
                     .filter((q) => q.application_id === open.id)
                     .sort(byOrder)
@@ -625,7 +625,7 @@ async function Content({
                       <summary className="cursor-pointer text-sm font-semibold">
                         이 지원자에게만 묻는 질문 관리
                       </summary>
-                      <div className="mt-3">
+                      <div className="mt-2">
                         <QuestionList
                           recruitmentId={r.id}
                           applicationId={open.id}
@@ -673,7 +673,7 @@ function Block({
 }) {
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-lg font-bold">{title}</h3>
         {action}
       </div>
@@ -691,5 +691,5 @@ function QuestionNotes({
 }) {
   if (items.length === 0)
     return <p className="text-sm text-muted">질문이 없습니다.</p>;
-  return <div className="space-y-5">{items.map(render)}</div>;
+  return <div className="space-y-6">{items.map(render)}</div>;
 }

@@ -64,7 +64,7 @@ export function RegisterPassedForm({
         사람은 고를 수 없습니다.
       </p>
 
-      <label className="flex min-h-11 items-center gap-3 rounded-xl border border-zinc-200 px-4 text-sm font-semibold dark:border-zinc-800">
+      <label className="flex min-h-12 items-center gap-2 rounded-lg border border-zinc-200 px-4 text-sm font-semibold dark:border-zinc-800">
         <input
           ref={allRef}
           type="checkbox"
@@ -85,7 +85,7 @@ export function RegisterPassedForm({
         </span>
       </label>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {groups
           .filter((g) => g.people.length > 0)
           .map((g) => {
@@ -98,7 +98,7 @@ export function RegisterPassedForm({
                 aria-label={`${g.name} 합격자`}
                 className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"
               >
-                <label className="flex min-h-11 items-center gap-3 bg-zinc-50 px-4 text-sm font-semibold dark:bg-zinc-900">
+                <label className="flex min-h-12 items-center gap-2 bg-zinc-50 px-4 text-sm font-semibold dark:bg-zinc-900">
                   <input
                     type="checkbox"
                     className={CHECK}
@@ -116,7 +116,7 @@ export function RegisterPassedForm({
                   {g.people.map((p) => (
                     <li key={p.id}>
                       <label
-                        className={`flex min-h-12 items-center gap-3 px-4 py-2 text-sm ${p.registered ? "opacity-60" : "cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900"}`}
+                        className={`flex min-h-12 items-center gap-2 px-4 py-2 text-sm ${p.registered ? "opacity-60" : "cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900"}`}
                       >
                         <input
                           type="checkbox"
