@@ -11,8 +11,8 @@ export function ReplyForm({ suggestionId, isPublic }: { suggestionId: string; is
   return (
     <div className="space-y-2 rounded-xl border border-border-input bg-surface p-4">
       <div role="group" aria-label="답변 공개 범위" className="flex gap-2">
-        <Button variant="secondary" aria-pressed={mode === "AUTHOR_VISIBLE"} onClick={() => setMode("AUTHOR_VISIBLE")} className={mode === "AUTHOR_VISIBLE" ? "bg-foreground! text-background" : ""}>공개 답변</Button>
-        <Button variant="secondary" aria-pressed={mode === "INTERNAL"} onClick={() => setMode("INTERNAL")} className={mode === "INTERNAL" ? "bg-foreground! text-background" : ""}>내부 메모</Button>
+        <Button variant="secondary" aria-pressed={mode === "AUTHOR_VISIBLE"} onClick={() => setMode("AUTHOR_VISIBLE")}>공개 답변</Button>
+        <Button variant="secondary" aria-pressed={mode === "INTERNAL"} onClick={() => setMode("INTERNAL")}>내부 메모</Button>
       </div>
       <ActionForm action={addSuggestionMessage} submitLabel={mode === "AUTHOR_VISIBLE" ? "답변 보내기 (승인 대기)" : "메모 저장"}>
         <input type="hidden" name="suggestion_id" value={suggestionId} />
