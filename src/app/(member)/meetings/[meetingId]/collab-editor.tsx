@@ -13,7 +13,7 @@ import { Alert } from "@/components/ui/alert";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { useColorScheme } from "@/components/ui/theme-picker";
 import { rpcErrorMessage } from "@/lib/actions/result";
-import { blocksFilePaste, MARKDOWN_PASTE, MEETING_DICTIONARY, MEETING_IMAGE_MAX_BYTES, MEETING_IMAGE_TYPES, MeetingSlashMenu } from "@/lib/meetings/editor-parts";
+import { blocksFilePaste, MEETING_DICTIONARY, MEETING_IMAGE_MAX_BYTES, MEETING_IMAGE_TYPES, MeetingSlashMenu, pasteText, typingFixes } from "@/lib/meetings/editor-parts";
 import { fromBytea, MEETING_FRAGMENT, toBytea } from "@/lib/meetings/labels";
 import { meetingSchema } from "@/lib/meetings/schema";
 import { shrinkImage } from "@/lib/shrink-image";
@@ -65,6 +65,7 @@ export function CollabEditor({
       schema: meetingSchema,
       dictionary: MEETING_DICTIONARY,
       extensions: [
+        typingFixes,
         CollaborationExtension({
           fragment: doc.getXmlFragment(MEETING_FRAGMENT),
           user: { name: user.name, color: colorFor(user.id) },
@@ -87,12 +88,12 @@ export function CollabEditor({
         return `/api/meeting-images/${path}`;
       },
       // 마크다운 글(# 제목, - 목록, **굵게**, 표 등)을 붙여 넣으면 형식이 그대로 살아 있는 블록이 된다.
-      pasteHandler: ({ event, defaultPasteHandler }) => {
+      pasteHandler: ({ event, editor, defaultPasteHandler }) => {
         if (blocksFilePaste(event)) {
           setNotice("이미지(PNG·JPG·WEBP·GIF, 5MB 이하)만 넣을 수 있습니다. 다른 파일은 행사 자료에 올리고 링크를 붙여 주세요.");
           return true;
         }
-        return defaultPasteHandler(MARKDOWN_PASTE);
+        return pasteText(event, editor, defaultPasteHandler);
       },
     },
     [],
@@ -305,7 +306,7 @@ blockquote{border-left:3px solid #ccc;margin-left:0;padding-left:12px;color:#555
       )}
       {notice && <Alert tone="info">{notice}</Alert>}
       <div className="min-h-64 bg-surface py-4" onKeyDownCapture={onEditorKeyDown} onPasteCapture={onEditorPaste} onDropCapture={beforeInput} onBeforeInputCapture={beforeInput}>
-        <BlockNoteView editor={editor} theme={colorScheme} editable={editable} slashMenu={false}>
+        <BlockNoteView editor={editor} theme={colorScheme} editable={editable} slashMenu={false} emojiPicker={false} linkToolbar={false}>
           <MeetingSlashMenu editor={editor} onNewPage={newPage} />
         </BlockNoteView>
       </div>

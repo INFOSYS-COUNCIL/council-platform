@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { FormMessage } from "@/components/ui/form-message";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { TextField } from "@/components/ui/form-field";
+import { PalettePicker } from "@/components/ui/palette-picker";
+import { scheduleColor } from "@/lib/schedules/colors";
 import { SortableList } from "@/components/ui/sortable-list";
 import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -17,6 +19,7 @@ export type OrgItem = {
   name: string;
   sort_order: number;
   is_active: boolean;
+  color?: string; // 부서만: 일정에 보이는 색
 };
 type Action = (previous: ActionState, data: FormData) => Promise<ActionState>;
 
@@ -146,6 +149,12 @@ function OrgRow({
       className={`flex items-center justify-between gap-2 pr-2 ${item.is_active ? "" : "opacity-65"}`}
     >
       <p className="min-w-0 font-medium">
+        {item.color && (
+          <span
+            aria-hidden="true"
+            className={`mr-2 inline-block size-3 rounded-full ${scheduleColor(item.color).dot}`}
+          />
+        )}
         {item.name}
         {!item.is_active && (
           <span className="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">
@@ -180,6 +189,9 @@ function OrgRow({
                       : undefined
                   }
                 />
+                {item.color && (
+                  <PalettePicker legend="색 (일정에 보이는 부서 색)" defaultValue={item.color} />
+                )}
                 <SubmitButton>수정 저장</SubmitButton>
                 <FormMessage state={updateState} />
               </form>

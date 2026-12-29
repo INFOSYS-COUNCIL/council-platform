@@ -34,7 +34,7 @@ export function NewSuggestionForm({ requestId }: { requestId: string }) {
         <legend className="text-sm font-medium">공개 범위</legend>
         {(["COUNCIL", "PUBLIC"] as const).map((v) => (
           <label key={v} className="flex cursor-pointer items-start gap-2 rounded-md border border-zinc-200 p-4 has-checked:border-coral-500 has-checked:bg-coral-50 dark:border-zinc-800 dark:has-checked:bg-coral-900/20">
-            <input type="radio" name="visibility" value={v} defaultChecked={v === "COUNCIL"} className="mt-2 accent-coral-700" />
+            <input type="radio" name="visibility" value={v} defaultChecked={v === "COUNCIL"} />
             <span>
               <span className="block text-sm font-medium">{SUGGESTION_VISIBILITY[v].label}</span>
               <span className="block text-sm text-zinc-600 dark:text-zinc-400">{SUGGESTION_VISIBILITY[v].description}</span>

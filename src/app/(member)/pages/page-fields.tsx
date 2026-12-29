@@ -61,7 +61,6 @@ export function PageFields({
               value={s}
               checked={scope === s}
               onChange={() => setScope(s)}
-              className="mt-2 accent-coral-700"
             />
             <span>
               <span className="block font-medium">
@@ -82,7 +81,6 @@ export function PageFields({
                   name="department_ids"
                   value={d.value}
                   defaultChecked={initial?.departmentIds.includes(d.value)}
-                  className="accent-coral-700"
                 />
                 {d.label}
               </label>
@@ -98,7 +96,6 @@ export function PageFields({
                   name="user_ids"
                   value={m.value}
                   defaultChecked={initial?.userIds.includes(m.value)}
-                  className="accent-coral-700"
                 />
                 {m.label}
               </label>

@@ -291,7 +291,6 @@ export function RegisterFormButton({
               <input
                 name="sensitive"
                 type="checkbox"
-                className="mt-0 size-4 accent-coral-700"
               />
               <span>
                 민감 양식(개인정보 포함)
@@ -413,7 +412,6 @@ export function ImportDocButton({
               <input
                 name="sensitive"
                 type="checkbox"
-                className="size-4 accent-coral-700"
               />{" "}
               민감 자료(재무국장·회장단만)
             </label>

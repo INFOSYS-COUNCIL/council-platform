@@ -66,7 +66,6 @@ export function QuestionFields({
                 value={o}
                 required={enforceRequired && q.kind === "SINGLE" && q.required}
                 defaultChecked={answer(q.id).split("\n").includes(o)}
-                className="size-4 accent-accent"
               />
               {o}
             </label>

@@ -7,6 +7,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { keepInput } from "@/components/ui/keep-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { initialActionState } from "@/lib/actions/result";
+import { MEETING_CATEGORY_OPTIONS } from "@/lib/meetings/labels";
 import { createMeeting } from "../actions";
 import type { MemberOption } from "@/lib/org/options";
 import { MeetingEditorFields } from "../editor-fields";
@@ -14,6 +15,7 @@ import { MeetingScopeFields } from "../scope-fields";
 
 export function NewMeetingForm({
   me,
+  category,
   defaultMeetingAt,
   members,
   editorCandidates,
@@ -21,6 +23,7 @@ export function NewMeetingForm({
   templates,
 }: {
   me: string;
+  category: string;
   defaultMeetingAt: string;
   members: SelectOption[];
   editorCandidates: MemberOption[];
@@ -37,6 +40,8 @@ export function NewMeetingForm({
         <DateTimePicker label="회의 일시" name="meeting_at" required defaultValue={defaultMeetingAt} hint="한국 시간" error={errors.meeting_at} />
         <SelectField label="회의록 양식" name="template_id" options={templates} placeholder="빈 문서로 시작" error={errors.template_id} />
       </div>
+
+      <SelectField label="구분" name="category" required options={MEETING_CATEGORY_OPTIONS} defaultValue={category} hint="회의록 목록에서 이 구분의 탭에 모입니다." error={errors.category} />
 
       <MeetingScopeFields departments={departments} error={errors.scope} />
 

@@ -79,7 +79,7 @@ export function NewTaskForm({
         <legend className="text-sm font-medium">공개 모드</legend>
         {(["DEFAULT", "RESTRICTED"] as const).map((mode) => (
           <label key={mode} className="flex gap-2 rounded-md border border-zinc-300 p-4 has-checked:border-coral-700 dark:border-zinc-700 dark:has-checked:border-coral-400">
-            <input type="radio" name="visibility_mode" value={mode} defaultChecked={mode === "DEFAULT"} className="mt-2 accent-coral-700" />
+            <input type="radio" name="visibility_mode" value={mode} defaultChecked={mode === "DEFAULT"} />
             <span>
               <span className="block font-medium">{VISIBILITY_LABELS[mode].label}</span>
               <span className="block text-sm text-zinc-600 dark:text-zinc-400">

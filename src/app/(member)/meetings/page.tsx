@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/detail";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/form-field";
+import { SelectField, TextField } from "@/components/ui/form-field";
 import { FOCUS_RING, LinkButton, SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ViewSelect } from "@/components/ui/select-menu";
@@ -18,13 +18,17 @@ import { ManageMenu, type ManageItem } from "@/components/ui/manage-menu";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, isoToSeoulLocal, todayInSeoul } from "@/lib/dates";
 import {
+  isMeetingCategory,
+  MEETING_CATEGORY_LABELS,
+  MEETING_CATEGORY_OPTIONS,
   MEETING_CREATE_ROLES,
+  type MeetingCategory,
   MEETING_STATUS_LABELS,
   MEETING_STATUS_ORDER,
   type MeetingStatus,
 } from "@/lib/meetings/labels";
 import { createClient } from "@/lib/supabase/server";
-import { changeMeetingStatus, deleteMeeting, updateMeeting } from "./actions";
+import { changeMeetingStatus, deleteMeeting, moveMeetingToPage, updateMeeting } from "./actions";
 
 export const metadata: Metadata = {
   title: "회의록",
@@ -51,25 +55,28 @@ async function MeetingsContent({
   // 보관한 회의록은 "보관" 탭에서만 보인다(기획서 6.8절)
   const status: MeetingStatus =
     MEETING_STATUS_ORDER.find((s) => s === raw.status) ?? "DRAFT";
+  // 구분: 공운위·학생회·이외. 고르지 않으면 모두
+  const category = isMeetingCategory(raw.category) ? raw.category : null;
   const page = pageNumber(raw.page);
   // 정렬: 회의 날짜 최신순(기본) / 오래된순
   const sort: "desc" | "asc" = raw.sort === "asc" ? "asc" : "desc";
   // 제목 검색(QA 3차). 본문은 공동 편집 기록이라 검색하지 않는다
   const q = typeof raw.q === "string" ? raw.q.trim().slice(0, 50) : "";
-  const href = (s: MeetingStatus, p = 1, o = sort) =>
-    `/meetings?status=${s}${o === "asc" ? "&sort=asc" : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}${p > 1 ? `&page=${p}` : ""}`;
+  const href = (s: MeetingStatus, p = 1, o = sort, c: MeetingCategory | null = category) =>
+    `/meetings?status=${s}${c ? `&category=${c}` : ""}${o === "asc" ? "&sort=asc" : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}${p > 1 ? `&page=${p}` : ""}`;
 
   // 볼 수 있는 회의록만 RLS가 돌려준다
   const supabase = await createClient();
   const from = (page - 1) * PER_PAGE;
   let query = supabase
     .from("meeting_minutes")
-    .select("id, title, meeting_at, updated_at, created_by, author_id", {
+    .select("id, title, category, meeting_at, updated_at, created_by, author_id", {
       count: "exact",
     })
     .eq("term_id", membership.termId)
     .eq("kind", "MEETING")
     .eq("status", status);
+  if (category) query = query.eq("category", category);
   // 검색어의 %·_는 글자 그대로 찾는다
   if (q)
     query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
@@ -83,7 +90,7 @@ async function MeetingsContent({
     .range(from, from + PER_PAGE - 1);
 
   const canCreate = MEETING_CREATE_ROLES.includes(membership.role);
-  const newHref = "/meetings/new";
+  const newHref = category ? `/meetings/new?category=${category}` : "/meetings/new";
   const today = todayInSeoul();
 
   return (
@@ -103,10 +110,10 @@ async function MeetingsContent({
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <TabBar label="회의록 상태" className="flex flex-wrap gap-6">
-          {MEETING_STATUS_ORDER.map((s) => (
-            <PillLink key={s} href={href(s)} current={s === status}>
-              {MEETING_STATUS_LABELS[s]}
+        <TabBar label="회의록 구분" className="flex flex-wrap gap-6">
+          {([null, ...Object.keys(MEETING_CATEGORY_LABELS)] as (MeetingCategory | null)[]).map((c) => (
+            <PillLink key={c ?? "all"} href={href(status, 1, sort, c)} current={c === category}>
+              {c ? MEETING_CATEGORY_LABELS[c] : "전체"}
             </PillLink>
           ))}
         </TabBar>
@@ -118,6 +125,7 @@ async function MeetingsContent({
             className="flex items-center gap-2"
           >
             <input type="hidden" name="status" value={status} />
+            {category && <input type="hidden" name="category" value={category} />}
             {sort === "asc" && <input type="hidden" name="sort" value="asc" />}
             <label htmlFor="meetings-q" className="sr-only">
               회의록 제목 검색
@@ -134,6 +142,11 @@ async function MeetingsContent({
               검색
             </Button>
           </form>
+          <ViewSelect
+            label="회의록 상태"
+            value={status}
+            options={MEETING_STATUS_ORDER.map((s) => ({ value: s, label: MEETING_STATUS_LABELS[s], href: href(s) }))}
+          />
           <ViewSelect
             label="날짜 정렬"
             value={sort}
@@ -173,7 +186,7 @@ async function MeetingsContent({
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{m.title}</span>
                   <span className="block text-sm text-zinc-600 dark:text-zinc-400">
-                    회의 {formatDateTime(m.meeting_at, today)}
+                    {!category && `${MEETING_CATEGORY_LABELS[m.category as MeetingCategory]} · `}회의 {formatDateTime(m.meeting_at, today)}
                   </span>
                 </span>
                 <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -207,6 +220,7 @@ function meetingItems(
   m: {
     id: string;
     title: string;
+    category: string;
     meeting_at: string;
     created_by: string;
     author_id: string;
@@ -239,6 +253,12 @@ function meetingItems(
               maxLength={100}
               defaultValue={m.title}
             />
+            <SelectField
+              label="구분"
+              name="category"
+              options={MEETING_CATEGORY_OPTIONS}
+              defaultValue={m.category}
+            />
             <DateTimePicker
               label="회의 일시"
               name="meeting_at"
@@ -246,6 +266,18 @@ function meetingItems(
               defaultValue={isoToSeoulLocal(m.meeting_at)}
               hint="한국 시간"
             />
+          </ActionForm>
+        ),
+      },
+      {
+        key: "to-page",
+        label: "페이지로 옮기기",
+        content: (
+          <ActionForm action={moveMeetingToPage} submitLabel="페이지로 옮기기">
+            {hidden}
+            <p className="text-sm">
+              본문은 그대로 두고 회의록 목록에서 페이지 목록으로 옮깁니다. 페이지는 볼 수 있는 사람이 모두 고칠 수 있고, 다시 회의록으로 되돌릴 수 없습니다.
+            </p>
           </ActionForm>
         ),
       },

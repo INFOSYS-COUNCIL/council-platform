@@ -148,7 +148,6 @@ export function PrivateInfoForm({
               name="consent"
               required
               defaultChecked={initial.consented}
-              className="mt-0 size-4 accent-accent"
               aria-invalid={errors.consent ? true : undefined}
               aria-describedby={errors.consent ? "consent-error" : "consent-detail"}
             />

@@ -33,7 +33,6 @@ export function MeetingScopeFields({
             value={s}
             checked={scope === s}
             onChange={() => setScope(s)}
-            className="mt-2 accent-coral-700"
           />
           <span>
             <span className="block font-medium">{MEETING_SCOPE_LABELS[s].label}</span>
@@ -50,7 +49,6 @@ export function MeetingScopeFields({
                 name="department_ids"
                 value={d.value}
                 defaultChecked={defaultDepartmentIds.includes(d.value)}
-                className="accent-coral-700"
               />
               {d.label}
             </label>

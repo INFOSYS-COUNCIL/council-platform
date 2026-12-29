@@ -14,7 +14,7 @@ import { PillLink } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDate, todayInSeoul } from "@/lib/dates";
-import { getTermOrgOptions } from "@/lib/org/options";
+import { departmentSelectOptions, getTermOrgOptions } from "@/lib/org/options";
 import { fetchSchedules, fetchTaskSchedules } from "@/lib/schedules/queries";
 import { scheduleColor } from "@/lib/schedules/colors";
 import {
@@ -30,7 +30,7 @@ import {
   weekDays,
 } from "@/lib/schedules/week";
 import { ColorGuideButton } from "./color-guide";
-import { audienceValue, NewScheduleForm, ScheduleItem } from "./schedule-parts";
+import { NewScheduleForm, ScheduleItem } from "./schedule-parts";
 import { MiniMonth, TimeGrid, WEEKDAY_HEADERS } from "./schedule-views";
 
 export const metadata: Metadata = {
@@ -109,20 +109,30 @@ async function ScheduleContent({
   ]);
   const error = schedules?.error ?? tasks?.error;
   const isExecutive = membership.role === "EXECUTIVE";
-  // 볼 수 있는 분류만 고를 수 있다(회장단은 모두). 실제 열람은 RLS가 막는다. 만들 때 고르는 분류도 같다
-  const audiences = [
+  // 볼 수 있는 분류만 고를 수 있다(회장단은 모두). 실제 열람은 RLS가 막는다
+  const baseAudiences = [
     { value: "COUNCIL", label: "학생회 전체" },
     ...(isExecutive ? [{ value: "EXECUTIVE", label: "회장단" }] : []),
     ...(membership.role !== "MEMBER"
       ? [{ value: "DIRECTOR", label: "국장단" }]
       : []),
+  ];
+  const audiences = [
+    ...baseAudiences,
     ...org.departments
       .filter((d) => isExecutive || d.id === membership.departmentId)
       .map((d) => ({ value: d.id, label: d.name })),
   ];
+  // 만들고 고칠 때는 "부서 선택"을 고른 뒤 부서를 여러 개 고른다
+  const choices = {
+    audiences: [...baseAudiences, { value: "DEPARTMENT", label: "부서 선택" }],
+    departments: departmentSelectOptions(org.departments),
+    own: isExecutive ? null : membership.departmentId,
+  };
   const cat = audiences.find((o) => o.value === params.cat)?.value ?? null;
+  const catDepartment = org.departments.find((d) => d.id === cat);
   const scheduleRows = (schedules?.data ?? []).filter(
-    (s) => !cat || audienceValue(s) === cat,
+    (s) => !cat || s.audience === cat || s.department_ids.includes(cat),
   );
   const data = (tasks?.data ?? scheduleRows) as {
     id: string;
@@ -201,14 +211,15 @@ async function ScheduleContent({
         title="일정"
         actions={
           <>
-            <ColorGuideButton />
+            <ColorGuideButton departments={org.departments} />
             {canCreate && view === "all" && (
               <DialogButton label="일정 만들기" icon="plus" variant="primary">
                 <NewScheduleForm
                   key={`${selected}-${cat}`}
                   defaultDate={selected}
-                  audiences={audiences}
-                  audience={cat ?? "COUNCIL"}
+                  choices={choices}
+                  audience={catDepartment ? "DEPARTMENT" : (cat ?? "COUNCIL")}
+                  departmentIds={catDepartment ? [catDepartment.id] : []}
                 />
               </DialogButton>
             )}
@@ -510,7 +521,7 @@ async function ScheduleContent({
                           <ScheduleItem
                             key={schedule.id}
                             s={schedule}
-                            audiences={audiences}
+                            choices={choices}
                             canManage={
                               isExecutive ||
                               (membership.role === "DIRECTOR" &&
@@ -582,7 +593,7 @@ async function ScheduleContent({
                     <ScheduleItem
                       key={s.id}
                       s={s}
-                      audiences={audiences}
+                      choices={choices}
                       canManage={
                         isExecutive ||
                         (membership.role === "DIRECTOR" && s.created_by === me)
