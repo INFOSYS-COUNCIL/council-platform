@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { requireMember } from "@/lib/auth/session";
+import { SCHEDULE_COLORS } from "@/lib/schedules/colors";
 import { createClient } from "@/lib/supabase/server";
 import { actionFailure, actionSuccess, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 
@@ -20,8 +21,10 @@ export async function updateItem(_previous: ActionState, data: FormData): Promis
   if (value.error) return value.error;
   const id = String(data.get("id") ?? "");
   if (!id) return actionFailure("대상을 확인해 주세요.");
+  const color = String(data.get("color") ?? "");
+  if (color && !(color in SCHEDULE_COLORS)) return actionFailure("색을 다시 골라 주세요.");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("update_department", { p_department_id: id, p_name: value.name!, p_sort_order: null as unknown as number });
+  const { error } = await supabase.rpc("update_department", { p_department_id: id, p_name: value.name!, p_sort_order: null as unknown as number, p_color: color || undefined });
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
   return actionSuccess("부서를 변경했습니다.");

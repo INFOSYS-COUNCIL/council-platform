@@ -175,14 +175,14 @@ isOneToOne: false
                   ]
                 },"departments": {
                   Row: {
-                    "created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"lineage_id": string,"name": string,"sort_order": number,"term_id": string
+                    "color": string,"created_at": string,"id": string,"is_active": boolean,"is_finance": boolean,"lineage_id": string,"name": string,"sort_order": number,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name": string,"sort_order"?: number,"term_id": string
+                    "color": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name": string,"sort_order"?: number,"term_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name"?: string,"sort_order"?: number,"term_id"?: string
+                    "color"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_finance"?: boolean,"lineage_id"?: string,"name"?: string,"sort_order"?: number,"term_id"?: string
                   }
                   Relationships: [
                     {
@@ -567,14 +567,14 @@ isOneToOne: false
                   ]
                 },"meeting_minutes": {
                   Row: {
-                    "author_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"crdt_seq": number,"created_at": string,"created_by": string,"event_id": string | null,"guide_department_id": string | null,"id": string,"is_council_guide": boolean,"kind": string,"meeting_at": string,"status": Database["public"]['Enums']["meeting_status"],"tags": (string)[],"template_id": string | null,"term_id": string,"title": string,"updated_at": string
+                    "author_id": string,"category": string,"confirmed_at": string | null,"confirmed_by": string | null,"crdt_seq": number,"created_at": string,"created_by": string,"event_id": string | null,"guide_department_id": string | null,"id": string,"is_council_guide": boolean,"kind": string,"meeting_at": string,"status": Database["public"]['Enums']["meeting_status"],"tags": (string)[],"template_id": string | null,"term_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by": string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at": string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id": string,"title": string,"updated_at"?: string
+                    "author_id": string,"category"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by": string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at": string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "author_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at"?: string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
+                    "author_id"?: string,"category"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"crdt_seq"?: number,"created_at"?: string,"created_by"?: string,"event_id"?: string | null,"guide_department_id"?: string | null,"id"?: string,"is_council_guide"?: boolean,"kind"?: string,"meeting_at"?: string,"status"?: Database["public"]['Enums']["meeting_status"],"tags"?: (string)[],"template_id"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1169,14 +1169,14 @@ isOneToOne: false
                   ]
                 },"schedules": {
                   Row: {
-                    "audience": string,"color": string,"created_at": string,"created_by": string,"department_id": string | null,"description": string,"end_date": string | null,"ends_at": string | null,"event_id": string | null,"id": string,"is_all_day": boolean,"location": string,"start_date": string | null,"starts_at": string | null,"term_id": string,"title": string,"updated_at": string
+                    "audience": string,"color": string,"created_at": string,"created_by": string,"department_id": string | null,"department_ids": (string)[],"description": string,"end_date": string | null,"ends_at": string | null,"event_id": string | null,"id": string,"is_all_day": boolean,"location": string,"start_date": string | null,"starts_at": string | null,"term_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by": string,"department_id"?: string | null,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day": boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id": string,"title": string,"updated_at"?: string
+                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by": string,"department_id"?: string | null,"department_ids"?: (string)[],"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day": boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by"?: string,"department_id"?: string | null,"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day"?: boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
+                    "audience"?: string,"color"?: string,"created_at"?: string,"created_by"?: string,"department_id"?: string | null,"department_ids"?: (string)[],"description"?: string,"end_date"?: string | null,"ends_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_all_day"?: boolean,"location"?: string,"start_date"?: string | null,"starts_at"?: string | null,"term_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1722,6 +1722,7 @@ isOneToOne: false
 "change_meeting_status":
 { Args: { "p_meeting_id": string,"p_reason"?: string,"p_status": Database["public"]['Enums']["meeting_status"] }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -1799,6 +1800,7 @@ isOneToOne: false
 "confirm_meeting":
 { Args: { "p_last_sequence_no": number,"p_meeting_id": string,"p_state": string,"p_state_vector": string }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -1850,7 +1852,8 @@ isOneToOne: false
       } },
 "create_department":
 { Args: { "p_name": string,"p_sort_order"?: number,"p_term_id": string }; Returns: {
-              "created_at": string,
+              "color": string,
+"created_at": string,
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
@@ -1899,6 +1902,7 @@ isOneToOne: false
 "create_meeting":
 { Args: { "p_author_id": string,"p_department_ids": (string)[],"p_editor_ids": (string)[],"p_event_id"?: string,"p_meeting_at": string,"p_scope": string,"p_state": string,"p_state_vector": string,"p_template_id"?: string,"p_term_id": string,"p_title": string }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -1943,6 +1947,7 @@ isOneToOne: false
 "create_page":
 { Args: { "p_department_ids"?: (string)[],"p_scope"?: string,"p_state": string,"p_state_vector": string,"p_tags"?: (string)[],"p_term_id": string,"p_title": string,"p_user_ids"?: (string)[] }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -1983,12 +1988,13 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "create_schedule":
-{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_event_id": string,"p_is_all_day": boolean,"p_location"?: string,"p_start_date": string,"p_starts_at": string,"p_term_id": string,"p_title": string }; Returns: {
+{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_department_ids"?: (string)[],"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_event_id": string,"p_is_all_day": boolean,"p_location"?: string,"p_start_date": string,"p_starts_at": string,"p_term_id": string,"p_title": string }; Returns: {
               "audience": string,
 "color": string,
 "created_at": string,
 "created_by": string,
 "department_id": string | null,
+"department_ids": (string)[],
 "description": string,
 "end_date": string | null,
 "ends_at": string | null,
@@ -2181,6 +2187,9 @@ isOneToOne: false
 { Args: { "p_membership_id": string }; Returns: {
               "assigned_open_tasks": number,"managed_open_tasks": number,"restricted_managed_tasks": number
             }[]
+                           },
+"move_meeting_to_page":
+{ Args: { "p_meeting_id": string }; Returns: undefined
                            },
 "move_recruitment_interview_stage":
 { Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
@@ -2436,7 +2445,8 @@ isOneToOne: false
                            },
 "set_department_active":
 { Args: { "p_active": boolean,"p_department_id": string }; Returns: {
-              "created_at": string,
+              "color": string,
+"created_at": string,
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
@@ -2482,6 +2492,7 @@ isOneToOne: false
 "set_meeting_author":
 { Args: { "p_author_id": string,"p_meeting_id": string }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -2506,6 +2517,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_meeting_category":
+{ Args: { "p_category": string,"p_meeting_id": string }; Returns: undefined
+                           },
 "set_meeting_scope":
 { Args: { "p_department_ids"?: (string)[],"p_meeting_id": string,"p_scope": string }; Returns: undefined
                            },
@@ -2744,8 +2758,9 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "update_department":
-{ Args: { "p_department_id": string,"p_name": string,"p_sort_order": number }; Returns: {
-              "created_at": string,
+{ Args: { "p_color"?: string,"p_department_id": string,"p_name": string,"p_sort_order": number }; Returns: {
+              "color": string,
+"created_at": string,
 "id": string,
 "is_active": boolean,
 "is_finance": boolean,
@@ -2785,6 +2800,7 @@ isOneToOne: false
 "update_meeting":
 { Args: { "p_meeting_at": string,"p_meeting_id": string,"p_title": string }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -2832,6 +2848,7 @@ isOneToOne: false
 "update_page":
 { Args: { "p_department_ids"?: (string)[],"p_page_id": string,"p_scope": string,"p_tags": (string)[],"p_title": string,"p_user_ids"?: (string)[] }; Returns: {
               "author_id": string,
+"category": string,
 "confirmed_at": string | null,
 "confirmed_by": string | null,
 "crdt_seq": number,
@@ -2872,12 +2889,13 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "update_schedule":
-{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_is_all_day": boolean,"p_location"?: string,"p_schedule_id": string,"p_start_date": string,"p_starts_at": string,"p_title": string }; Returns: {
+{ Args: { "p_audience"?: string,"p_color"?: string,"p_department_id"?: string,"p_department_ids"?: (string)[],"p_description"?: string,"p_end_date": string,"p_ends_at": string,"p_is_all_day": boolean,"p_location"?: string,"p_schedule_id": string,"p_start_date": string,"p_starts_at": string,"p_title": string }; Returns: {
               "audience": string,
 "color": string,
 "created_at": string,
 "created_by": string,
 "department_id": string | null,
+"department_ids": (string)[],
 "description": string,
 "end_date": string | null,
 "ends_at": string | null,

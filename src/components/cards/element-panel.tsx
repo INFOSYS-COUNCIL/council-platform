@@ -168,7 +168,6 @@ export function ElementPanel({
               type="checkbox"
               checked={element.editable}
               onChange={(e) => onChange({ editable: e.target.checked })}
-              className="size-4 accent-coral-700"
             />
             카드뉴스에서 고칠 수 있음
           </label>
@@ -286,7 +285,6 @@ export function ElementPanel({
                 type="checkbox"
                 checked={element.bold}
                 onChange={(e) => onChange({ bold: e.target.checked })}
-                className="size-4 accent-coral-700"
               />{" "}
               굵게
             </label>
@@ -336,7 +334,6 @@ export function ElementPanel({
               type="checkbox"
               checked={element.shadow}
               onChange={(e) => onChange({ shadow: e.target.checked })}
-              className="size-4 accent-coral-700"
             />{" "}
             그림자
           </label>

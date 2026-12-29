@@ -13,7 +13,6 @@ export type PassedPerson = {
   registered: boolean;
 };
 
-const CHECK = "size-4 shrink-0 accent-accent";
 
 // 합격자를 국별로 보여 주고, 체크한 사람만 학생회 등록 명단에 넣는다. 이미 등록된 사람은 고를 수 없다
 export function RegisterPassedForm({
@@ -68,7 +67,6 @@ export function RegisterPassedForm({
         <input
           ref={allRef}
           type="checkbox"
-          className={CHECK}
           checked={all}
           disabled={open.length === 0}
           onChange={(e) =>
@@ -101,7 +99,6 @@ export function RegisterPassedForm({
                 <label className="flex min-h-12 items-center gap-2 bg-zinc-50 px-4 text-sm font-semibold dark:bg-zinc-900">
                   <input
                     type="checkbox"
-                    className={CHECK}
                     checked={groupAll}
                     disabled={ids.length === 0}
                     onChange={(e) => toggle(ids, e.target.checked)}
@@ -122,7 +119,6 @@ export function RegisterPassedForm({
                           type="checkbox"
                           name="app"
                           value={p.id}
-                          className={CHECK}
                           checked={!p.registered && picked.has(p.id)}
                           disabled={p.registered}
                           onChange={(e) => toggle([p.id], e.target.checked)}

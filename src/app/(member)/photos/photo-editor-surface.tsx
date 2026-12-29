@@ -8,8 +8,9 @@ import { Alert } from "@/components/ui/alert";
 import { useColorScheme } from "@/components/ui/theme-picker";
 import {
   MEETING_DICTIONARY,
-  MARKDOWN_PASTE,
   MeetingSlashMenu,
+  pasteText,
+  typingFixes,
 } from "@/lib/meetings/editor-parts";
 import { meetingSchema, type MeetingBlock } from "@/lib/meetings/schema";
 import {
@@ -47,6 +48,7 @@ export function PhotoEditorSurface({
     {
       schema: meetingSchema,
       dictionary: MEETING_DICTIONARY,
+      extensions: [typingFixes],
       // 저장된 JSON은 이 편집기의 스키마로 작성한다.
       initialContent:
         Array.isArray(initialBody) && initialBody.length
@@ -79,7 +81,7 @@ export function PhotoEditorSurface({
           onUploading?.(pendingUploads.current > 0);
         }
       },
-      pasteHandler: ({ event, defaultPasteHandler }) => {
+      pasteHandler: ({ event, editor, defaultPasteHandler }) => {
         if (
           [...(event.clipboardData?.files ?? [])].some((file) =>
             validatePhotoFile(file),
@@ -90,7 +92,7 @@ export function PhotoEditorSurface({
           );
           return true;
         }
-        return defaultPasteHandler(MARKDOWN_PASTE);
+        return pasteText(event, editor, defaultPasteHandler);
       },
     },
     [],
@@ -175,6 +177,7 @@ export function PhotoEditorSurface({
           theme={theme}
           editable={!readOnly && !adding}
           slashMenu={false}
+          emojiPicker={false} linkToolbar={false}
           onChange={() => {
             const serialized = JSON.stringify(editor.document);
             bodyRef.current = JSON.parse(serialized);

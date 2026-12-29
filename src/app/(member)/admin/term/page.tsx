@@ -331,7 +331,6 @@ function ImportSection({ s }: { s: Summary }) {
                 name="parts"
                 value={c.value}
                 defaultChecked
-                className="mt-2 size-4"
               />
               <span>
                 {c.label}{" "}

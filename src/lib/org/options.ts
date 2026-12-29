@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 // 담당자·관리 책임자·열람 대상 선택 목록에 쓰는 같은 기수의 부서와 활성 구성원.
 // 여러 화면이 같은 목록을 쓰므로 한곳에서 조회한다. 읽기 권한은 RLS가 정한다.
 
-export type DepartmentOption = { id: string; name: string };
+export type DepartmentOption = { id: string; name: string; color: string };
 
 export type MemberOption = {
   userId: string;
@@ -31,7 +31,7 @@ export const getTermOrgOptions = cache(
     const [departmentsResult, membersResult] = await Promise.all([
       supabase
         .from("departments")
-        .select("id, name, sort_order")
+        .select("id, name, color")
         .eq("term_id", termId)
         .eq("is_active", true)
         .order("sort_order")
@@ -71,7 +71,7 @@ export const getTermOrgOptions = cache(
     const members = rows.map((r) => r.member);
 
     return {
-      departments: departmentsResult.data.map(({ id, name }) => ({ id, name })),
+      departments: departmentsResult.data,
       members,
     };
   },

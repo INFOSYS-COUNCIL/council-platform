@@ -85,7 +85,6 @@ export function PeoplePicker({
                   setPicked(next);
                   onChange?.(next.size);
                 }}
-                className="size-4 accent-accent"
               />
               <span className="min-w-0">
                 <span className="font-medium">{p.name}</span>

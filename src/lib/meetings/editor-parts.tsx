@@ -1,15 +1,29 @@
 "use client";
 
-import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from "@blocknote/core/extensions";
+import { createExtension } from "@blocknote/core";
+import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu, LinkToolbarExtension } from "@blocknote/core/extensions";
 import { ko } from "@blocknote/core/locales";
-import { getDefaultReactSlashMenuItems, SuggestionMenuController } from "@blocknote/react";
+import {
+  DeleteLinkButton,
+  EmojiPickerController,
+  getDefaultReactSlashMenuItems,
+  LinkToolbar,
+  LinkToolbarController,
+  OpenLinkButton,
+  SuggestionMenuController,
+  useComponentsContext,
+  useExtension,
+  type LinkToolbarProps,
+} from "@blocknote/react";
 import type { BlockNoteEditor } from "@blocknote/core";
+import { Plugin } from "prosemirror-state";
 import type { meetingSchema } from "./schema";
 import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
 import { installPageLinkHandlers } from "./page-link";
+import { linkFromPaste, looksLikeMarkdown, pasteToMarkdown } from "./paste";
 
 // 회의록 편집기와 Template 편집기가 함께 쓰는 한국어 사전과 Slash 메뉴 (기획서 6.1절)
 
@@ -37,7 +51,47 @@ export const MEETING_DICTIONARY = {
   },
 };
 
-// BlockNoteView 안에 넣는다. BlockNoteView에는 slashMenu={false}를 준다.
+// "/"·":" 메뉴는 줄 처음이나 띄어쓰기 뒤에서만 연다. "12/29"·"찬성/표"·"10:30"을 쓰고 Enter를 누르면
+// 줄이 안 바뀌거나 표·이모지가 들어가던 문제를 막는다. 표 안에서는 BlockNote 기본처럼 열지 않는다.
+const menuShouldOpen: NonNullable<Parameters<typeof EmojiPickerController>[0]["shouldOpen"]> = (tr) => {
+  const { parent, parentOffset } = tr.selection.$from;
+  return !parent.type.isInGroup("tableContent") && /^\s?$/.test(parent.textBetween(Math.max(0, parentOffset - 1), parentOffset, "", "\ufffc"));
+};
+
+const LISTS = ["bulletListItem", "numberedListItem", "checkListItem", "toggleListItem"];
+
+// 줄바꿈·목록 자동 변환 고침. 편집기를 만들 때 extensions에 넣는다.
+export const typingFixes = createExtension({
+  key: "typing-fixes",
+  runsBefore: ["numbered-list-item-shortcuts"],
+  keyboardShortcuts: {
+    // 들여 쓴 빈 목록 항목에서 Enter: 글머리만 사라지지 않고 한 단계 밖의 목록으로 나온다
+    Enter: ({ editor }) => {
+      const { block } = editor.getTextCursorPosition();
+      const parent = editor.getParentBlock(block);
+      if (!LISTS.includes(block.type) || !parent || !LISTS.includes(parent.type)) return false;
+      if (!Array.isArray(block.content) || block.content.length > 0 || block.children.length > 0) return false;
+      editor.unnestBlock();
+      return true;
+    },
+  },
+  prosemirrorPlugins: [
+    new Plugin({
+      props: {
+        // "2026. 12. 29."을 쓰면 번호 목록으로 바뀌며 숫자가 사라지던 문제: 세 자리 이상이거나 이미 번호 목록이면 글자 그대로 둔다
+        handleTextInput(view, from, to, text) {
+          const { parent, parentOffset } = view.state.selection.$from;
+          const before = parent.textBetween(0, parentOffset, "", "\ufffc");
+          if (text !== " " || !(/^\s?\d{3,}\.$/.test(before) || (parent.type.name === "numberedListItem" && /^\s?\d+\.$/.test(before)))) return false;
+          view.dispatch(view.state.tr.insertText(" ", from, to));
+          return true;
+        },
+      },
+    }),
+  ],
+});
+
+// BlockNoteView 안에 넣는다. BlockNoteView에는 slashMenu·emojiPicker·linkToolbar를 {false}로 준다.
 // onNewPage: "/새 페이지"를 고르면 새 페이지를 만들고 그 id를 돌려준다(실패하면 null). 편집기가 그 자리에 바로가기를 넣는다.
 // "/기존 페이지"는 볼 수 있는 페이지·회의록을 골라 바로가기를 넣는다. 링크·페이지 이름 입력은 브라우저 기본 창 대신 직접 만든 창을 쓴다.
 type DialogKind = "link" | "newPage" | "pickPage" | null;
@@ -50,6 +104,8 @@ export function MeetingSlashMenu({
   onNewPage?: (title: string) => Promise<string | null>;
 }) {
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const [link, setLink] = useState<LinkToolbarProps | null>(null); // 이름을 바꾸는 중인 링크
+  const { editLink } = useExtension(LinkToolbarExtension, { editor });
   useEffect(() => installPageLinkHandlers(), []);
   const close = () => {
     setDialog(null);
@@ -64,6 +120,7 @@ export function MeetingSlashMenu({
     <>
       <SuggestionMenuController
         triggerCharacter="/"
+        shouldOpen={menuShouldOpen}
         getItems={async (query) =>
           filterSuggestionItems(
             [
@@ -109,12 +166,27 @@ export function MeetingSlashMenu({
           )
         }
       />
+      <EmojiPickerController triggerCharacter=":" minQueryLength={2} shouldOpen={menuShouldOpen} />
+      <LinkToolbarController linkToolbar={(props) => <LinkButtonToolbar {...props} onEdit={() => setLink(props)} />} />
+      {link && (
+        <Dialog autoOpen title="링크 버튼 수정" onClose={() => setLink(null)}>
+          <LinkForm
+            initial={{ href: link.url, text: link.text }}
+            onSubmit={(href, text) => {
+              editLink(href, text, link.range.from);
+              setLink(null);
+              editor.focus();
+            }}
+            onCancel={() => setLink(null)}
+          />
+        </Dialog>
+      )}
       {dialog === "link" && (
         <Dialog autoOpen title="링크 넣기" onClose={close}>
           <LinkForm
             onSubmit={(href, text) => {
               editor.focus();
-              editor.insertInlineContent([{ type: "link", href, content: text || href }, " "]);
+              editor.insertInlineContent([{ type: "link", href, content: text }, " "]);
               setDialog(null);
             }}
             onCancel={close}
@@ -155,35 +227,70 @@ const SECONDARY = "inline-flex min-h-12 items-center justify-center rounded-lg b
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;
 
-function LinkForm({ onSubmit, onCancel }: { onSubmit: (href: string, text: string) => void; onCancel: () => void }) {
-  const [href, setHref] = useState("https://");
-  const [text, setText] = useState("");
-  const valid = URL_PATTERN.test(href.trim());
+// 링크에 커서를 두거나 마우스를 올리면 뜨는 도구: 이름 바꾸기 · 열기 · 링크 풀기
+function LinkButtonToolbar({ onEdit, ...props }: LinkToolbarProps & { onEdit: () => void }) {
+  const { Button } = useComponentsContext()!.LinkToolbar;
+  return (
+    <LinkToolbar {...props}>
+      <Button
+        className="bn-button"
+        mainTooltip="버튼 이름과 주소 바꾸기"
+        isSelected={false}
+        icon={<Icon name="edit" />}
+        onClick={() => {
+          props.setToolbarOpen?.(false);
+          onEdit();
+        }}
+      >
+        이름 바꾸기
+      </Button>
+      <OpenLinkButton url={props.url} />
+      <DeleteLinkButton range={props.range} setToolbarOpen={props.setToolbarOpen} />
+    </LinkToolbar>
+  );
+}
+
+function LinkForm({
+  initial,
+  onSubmit,
+  onCancel,
+}: {
+  initial?: { href: string; text: string };
+  onSubmit: (href: string, text: string) => void;
+  onCancel: () => void;
+}) {
+  const [href, setHref] = useState(initial?.href ?? "https://");
+  const [text, setText] = useState(initial?.text ?? "");
+  const valid = href === initial?.href || URL_PATTERN.test(href.trim());
   const [left, setLeft] = useState(false); // 칸을 떠난 뒤에만 틀렸다고 알린다
+  const nameField = (
+    <label className="block space-y-2 text-sm font-medium">
+      <span>버튼 이름 (비우면 자동으로 정합니다)</span>
+      <input autoFocus={!!initial} onFocus={(e) => initial && e.target.select()} className={INPUT} value={text} onChange={(e) => setText(e.target.value)} maxLength={100} placeholder="예: 신청 구글폼" />
+    </label>
+  );
   return (
     <form
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
         setLeft(true);
-        if (valid) onSubmit(href.trim(), text.trim());
+        if (valid) onSubmit(href.trim(), text.trim() || (linkFromPaste(href)?.label ?? href.trim()));
       }}
     >
+      {initial && nameField}
       <label className="block space-y-2 text-sm font-medium">
         <span>링크 주소</span>
-        <input autoFocus className={INPUT} value={href} onChange={(e) => setHref(e.target.value)} onBlur={() => setLeft(true)} inputMode="url" placeholder="https://" />
+        <input autoFocus={!initial} className={INPUT} value={href} onChange={(e) => setHref(e.target.value)} onBlur={() => setLeft(true)} inputMode="url" placeholder="https://" />
       </label>
       {left && !valid && <p className="text-sm text-danger">https:// 로 시작하는 주소를 넣어 주세요.</p>}
-      <label className="block space-y-2 text-sm font-medium">
-        <span>보이는 글자 (비우면 주소 그대로)</span>
-        <input className={INPUT} value={text} onChange={(e) => setText(e.target.value)} maxLength={100} placeholder="예: 신청 구글폼" />
-      </label>
+      {!initial && nameField}
       <div className="flex justify-end gap-2">
         <button type="button" className={SECONDARY} onClick={onCancel}>
           취소
         </button>
         <button type="submit" className={PRIMARY} >
-          넣기
+          {initial ? "저장" : "넣기"}
         </button>
       </div>
     </form>
@@ -285,8 +392,28 @@ function PagePicker({ onPick }: { onPick: (id: string, title: string) => void })
 }
 
 // D-7: 이미지가 아닌 파일 붙여넣기를 막는다. 막았으면 true(이미지는 편집기가 올린다)
-// 붙여 넣는 글이 마크다운이면 마크다운으로 읽는다(다른 편집기에서 복사한 HTML보다 우선).
-export const MARKDOWN_PASTE = { prioritizeMarkdownOverHTML: true, plainTextAsMarkdown: true } as const;
+
+// 붙여넣기(세 편집기가 함께 쓴다). 주소 하나면 짧은 이름의 링크로, 마크다운이나 서식 없는 글이면 다듬어서 블록으로 넣는다.
+// 편집기끼리 복사하거나 서식 있는 글(워드·구글 문서)이면 BlockNote 기본대로 넣는다.
+export function pasteText(
+  event: ClipboardEvent,
+  editor: Pick<MeetingEditorInstance, "insertInlineContent" | "pasteMarkdown" | "getTextCursorPosition" | "getSelectedText">,
+  defaultPasteHandler: (context?: { prioritizeMarkdownOverHTML?: boolean }) => boolean | undefined,
+) {
+  const data = event.clipboardData;
+  const text = data?.getData("text/plain") ?? "";
+  if (!data || !text || data.types.some((t) => t === "blocknote/html" || t === "vscode-editor-data") || editor.getTextCursorPosition().block.type === "codeBlock")
+    return defaultPasteHandler();
+  const link = linkFromPaste(text);
+  if (link) {
+    if (editor.getSelectedText()) return defaultPasteHandler(); // 글을 고르고 붙이면 그 글에 링크를 건다
+    editor.insertInlineContent([{ type: "link", href: link.href, content: link.label }, " "]);
+    return true;
+  }
+  if (data.types.includes("text/html") && !looksLikeMarkdown(text)) return defaultPasteHandler({ prioritizeMarkdownOverHTML: false });
+  editor.pasteMarkdown(pasteToMarkdown(text));
+  return true;
+}
 
 export function blocksFilePaste(event: ClipboardEvent): boolean {
   return [...(event.clipboardData?.files ?? [])].some((f) => !MEETING_IMAGE_TYPES.includes(f.type));
