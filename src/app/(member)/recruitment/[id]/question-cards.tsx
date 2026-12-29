@@ -334,7 +334,6 @@ function QuestionCard({
               type="checkbox"
               name="required"
               defaultChecked={q.required}
-              className="size-4 accent-accent"
             />
             필수
           </label>

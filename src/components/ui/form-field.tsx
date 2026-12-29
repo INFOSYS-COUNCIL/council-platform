@@ -162,7 +162,6 @@ export function MultiSelectField({
               name={name}
               value={option.value}
               defaultChecked={defaultValue.includes(option.value)}
-              className="size-4 accent-accent focus-visible:outline-2 focus-visible:outline-accent"
             />
             {option.label}
           </label>

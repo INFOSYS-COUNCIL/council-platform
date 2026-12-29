@@ -109,7 +109,6 @@ async function Content() {
                           name="departments"
                           value={d.name}
                           defaultChecked
-                          className="size-4 accent-accent"
                         />
                         {d.name}
                       </label>

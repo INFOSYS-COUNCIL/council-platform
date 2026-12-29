@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { isoToSeoulLocal } from "@/lib/dates";
-import { MEETING_CREATE_ROLES } from "@/lib/meetings/labels";
+import { isMeetingCategory, MEETING_CREATE_ROLES } from "@/lib/meetings/labels";
 import {
   departmentSelectOptions,
   getTermOrgOptions,
@@ -18,18 +18,19 @@ export const metadata: Metadata = {
   title: "회의록 만들기",
 };
 
-export default function NewMeetingPage() {
+export default function NewMeetingPage(props: PageProps<"/meetings/new">) {
   return (
     <div className="space-y-6">
       <PageHeader icon="doc" title="회의록 만들기" />
       <Suspense fallback={<Skeleton />}>
-        <NewMeetingContent />
+        <NewMeetingContent searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function NewMeetingContent() {
+async function NewMeetingContent({ searchParams }: { searchParams: PageProps<"/meetings/new">["searchParams"] }) {
+  const { category } = await searchParams; // 보던 구분을 미리 골라 둔다
   const membership = await requireMember("/meetings/new", MEETING_CREATE_ROLES);
   const me = (await getCurrentUserId())!;
   const supabase = await createClient();
@@ -48,6 +49,7 @@ async function NewMeetingContent() {
   return (
     <NewMeetingForm
       me={me}
+      category={isMeetingCategory(category) ? category : "COUNCIL"}
       defaultMeetingAt={
         isoToSeoulLocal(new Date().toISOString()).slice(0, 14) + "00"
       }

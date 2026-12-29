@@ -27,7 +27,7 @@ async function Content() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("departments")
-    .select("id,name,sort_order,is_active")
+    .select("id,name,sort_order,is_active,color")
     .eq("term_id", membership.termId);
   if (error)
     return <Alert>부서 목록을 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;

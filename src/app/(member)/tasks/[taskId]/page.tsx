@@ -221,7 +221,7 @@ async function TaskDetail({
       label: "수정",
       wide: true,
       content: (
-        <ActionForm action={editTask} submitLabel="저장">
+        <ActionForm action={editTask} submitLabel="저장" closeOnSuccess>
           {hidden}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {canEditInfo && (

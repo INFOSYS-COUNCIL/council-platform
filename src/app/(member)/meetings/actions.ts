@@ -11,7 +11,7 @@ import {
 } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
 import { seoulLocalToIso } from "@/lib/dates";
-import { MEETING_CREATE_ROLES, MEETING_SCOPES, MEETING_STATUS_ORDER, type MeetingScope, type MeetingStatus } from "@/lib/meetings/labels";
+import { isMeetingCategory, MEETING_CREATE_ROLES, MEETING_SCOPES, MEETING_STATUS_ORDER, type MeetingScope, type MeetingStatus } from "@/lib/meetings/labels";
 import { templateState } from "@/lib/meetings/ydoc";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,6 +41,8 @@ export async function createMeeting(_prev: ActionState, formData: FormData): Pro
   if (!MEETING_SCOPES.includes(scope)) errors.scope = "열람 범위를 하나 선택해 주세요.";
   if (scope === "DEPARTMENTS" && departmentIds.length === 0) errors.scope = "열람할 국을 하나 이상 선택해 주세요.";
   if (!authorId) errors.author_id = "대표 작성자를 선택해 주세요.";
+  const category = text(formData, "category");
+  if (!isMeetingCategory(category)) errors.category = "회의록 구분을 선택해 주세요.";
   if (Object.keys(errors).length > 0) return actionFailure("입력값을 확인해 주세요.", errors);
 
   const supabase = await createClient();
@@ -70,6 +72,8 @@ export async function createMeeting(_prev: ActionState, formData: FormData): Pro
     p_template_id: templateId || undefined,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  // 실패해도 회의록은 학생회 구분으로 이미 만들어졌다. 수정에서 다시 고를 수 있으므로 그대로 연다
+  if (category !== "COUNCIL") await supabase.rpc("set_meeting_category", { p_meeting_id: data.id, p_category: category });
   redirect(`/meetings/${data.id}`);
 }
 
@@ -95,6 +99,9 @@ export async function updateMeeting(_prev: ActionState, formData: FormData): Pro
     p_meeting_at: meetingAt,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+
+  const { error: categoryError } = await supabase.rpc("set_meeting_category", { p_meeting_id: meetingId, p_category: text(formData, "category") });
+  if (categoryError) return actionFailure(rpcErrorMessage(categoryError));
 
   // 열람 범위 칸이 있는 폼(상세 화면)에서 범위가 바뀌었을 때만
   if (formData.has("scope")) {
@@ -149,6 +156,14 @@ export async function changeMeetingStatus(_prev: ActionState, formData: FormData
     p_reason: text(formData, "reason") || undefined,
   });
   return done(error, status === "ARCHIVED" ? "보관함으로 옮겼습니다." : "다시 편집할 수 있게 열었습니다.");
+}
+
+// 인수인계처럼 회의록이 아닌 글을 본문 그대로 페이지로 옮긴다
+export async function moveMeetingToPage(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { meetingId, supabase } = await meetingContext(formData);
+  const { error } = await supabase.rpc("move_meeting_to_page", { p_meeting_id: meetingId });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  redirect(`/pages/${meetingId}`);
 }
 
 // 회의록 삭제: 회장단 또는 만든 사람·대표 작성자인 국장(DB 함수가 검사). 지운 뒤 그 회의록이 있던 목록 탭으로 간다.

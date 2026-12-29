@@ -18,6 +18,12 @@ export const MEETING_STATUS_HELP: Record<MeetingStatus, string> = {
   ARCHIVED: "다 쓴 회의록입니다. 본문이 잠겨 읽기만 할 수 있습니다.",
 };
 
+// 회의록 구분(목록의 탭). DB의 meeting_minutes_category와 같은 값이어야 한다
+export const MEETING_CATEGORY_LABELS = { UNION: "공운위", COUNCIL: "학생회", OTHER: "이외" } as const;
+export type MeetingCategory = keyof typeof MEETING_CATEGORY_LABELS;
+export const isMeetingCategory = (v: unknown): v is MeetingCategory => typeof v === "string" && Object.hasOwn(MEETING_CATEGORY_LABELS, v);
+export const MEETING_CATEGORY_OPTIONS = Object.entries(MEETING_CATEGORY_LABELS).map(([value, label]) => ({ value, label: `${label} 회의록` }));
+
 // 열람 범위 Preset (기획서 6.3절). 하나만 고르며 DB에는 범용 ACL로 저장한다.
 export const MEETING_SCOPES = ["ALL_COUNCIL", "DEPARTMENTS", "DIRECTORS", "EXECUTIVES"] as const;
 export type MeetingScope = (typeof MEETING_SCOPES)[number];

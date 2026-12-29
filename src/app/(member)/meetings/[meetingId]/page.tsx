@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, isoToSeoulLocal, todayInSeoul } from "@/lib/dates";
 import {
+  MEETING_CATEGORY_OPTIONS,
   MEETING_SCOPE_LABELS,
   MEETING_STATUS_HELP,
   MEETING_STATUS_LABELS,
@@ -33,6 +34,7 @@ import {
   addMeetingEditors,
   changeMeetingStatus,
   deleteMeeting,
+  moveMeetingToPage,
   removeMeetingEditor,
   setMeetingAuthor,
   updateMeeting,
@@ -179,6 +181,12 @@ async function MeetingDetail({
               maxLength={100}
               defaultValue={meeting.title}
             />
+            <SelectField
+              label="구분"
+              name="category"
+              options={MEETING_CATEGORY_OPTIONS}
+              defaultValue={meeting.category}
+            />
             <DateTimePicker
               label="회의 일시"
               name="meeting_at"
@@ -215,6 +223,18 @@ async function MeetingDetail({
               options={memberSelectOptions(org.members)}
               defaultValue={meeting.author_id}
             />
+          </ActionForm>
+        ),
+      },
+      {
+        key: "to-page",
+        label: "페이지로 옮기기",
+        content: (
+          <ActionForm action={moveMeetingToPage} submitLabel="페이지로 옮기기">
+            {hidden}
+            <p className="text-sm">
+              본문은 그대로 두고 회의록 목록에서 페이지 목록으로 옮깁니다. 페이지는 볼 수 있는 사람이 모두 고칠 수 있고, 다시 회의록으로 되돌릴 수 없습니다.
+            </p>
           </ActionForm>
         ),
       },

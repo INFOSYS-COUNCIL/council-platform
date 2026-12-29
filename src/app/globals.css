@@ -841,3 +841,156 @@ button[aria-busy="true"]::before {
 :is(input, select, textarea):user-invalid:not(:focus) {
   border-color: var(--danger);
 }
+
+/* ── 편집기 링크: 긴 주소 대신 아이콘과 이름만 있는 바로가기 버튼으로 보인다 ── */
+.bn-editor a[data-inline-content-type="link"] {
+  display: inline-block;
+  max-width: min(100%, 320px);
+  overflow: hidden;
+  padding: 0 8px 0 4px;
+  border-radius: 8px;
+  background: var(--color-zinc-100);
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.bn-editor a[data-inline-content-type="link"]::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -4px;
+  background: var(--link-icon) center / contain no-repeat;
+}
+.bn-editor a[data-inline-content-type="link"]:hover {
+  background: var(--color-zinc-200);
+}
+[data-color-scheme="dark"] .bn-editor a[data-inline-content-type="link"] {
+  background: var(--color-zinc-800);
+}
+[data-color-scheme="dark"] .bn-editor a[data-inline-content-type="link"]:hover {
+  background: var(--color-zinc-700);
+}
+/* 자주 쓰는 서비스는 알아보기 쉬운 색 아이콘. 이름은 paste.ts의 LINK_NAMES와 짝이다 */
+.bn-editor a[data-inline-content-type="link"] {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%2352525b%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7.300 5.800 8.400 4.700a2 2 0 0 1 2.900 2.900L10.200 8.700M8.700 10.200l-1.100 1.100a2 2 0 0 1-2.900-2.900L5.800 7.300M6.800 9.200l2.400-2.400%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 구글 시트 */
+.bn-editor a[data-inline-content-type]:is([href*="//docs.google.com/spreadsheets"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%2315803d%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 4h8v8H4ZM4 6.7h8M4 9.3h8M7 4v8%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 구글 문서 */
+.bn-editor a[data-inline-content-type]:is([href*="//docs.google.com/document"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%232563eb%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.5 5h7M4.5 8h7M4.5 11h4%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 구글 폼 */
+.bn-editor a[data-inline-content-type]:is([href*="//docs.google.com/forms"], [href*="//forms.gle"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%237c3aed%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4.5 5h.01M7 5h4.5M4.5 8h.01M7 8h4.5M4.5 11h.01M7 11h4.5%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 구글 슬라이드 */
+.bn-editor a[data-inline-content-type]:is([href*="//docs.google.com/presentation"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23d97706%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.5 5h9v6h-9Z%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 구글 드라이브 */
+.bn-editor a[data-inline-content-type]:is([href*="//drive.google.com"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%230f766e%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3.5 11.5v-7h3l1.2 1.5h4.8v5.5Z%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 유튜브 */
+.bn-editor a[data-inline-content-type]:is([href*="youtube.com/"], [href*="//youtu.be"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23dc2626%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6.5 5v6l4.5-3Z%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 인스타그램 */
+.bn-editor a[data-inline-content-type]:is([href*="instagram.com/"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23c026d3%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%228%22 height=%228%22 rx=%222.5%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%221.8%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 노션 */
+.bn-editor a[data-inline-content-type]:is([href*="notion.so"], [href*="notion.site"], [href*="notion.com"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%2327272a%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5.5 11.5v-7l5 7v-7%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 피그마 */
+.bn-editor a[data-inline-content-type]:is([href*="figma.com/"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23ea580c%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 4H6.3a1.7 1.7 0 0 0 0 3.4H8M8 7.4H6.3a1.7 1.7 0 1 0 1.7 1.7ZM8 4h1.7a1.7 1.7 0 0 1 0 3.4H8Z%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 카카오톡 */
+.bn-editor a[data-inline-content-type]:is([href*="//open.kakao.com"]) {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23fde047%22/%3E%3Cg fill=%22none%22 stroke=%22%2327272a%22 stroke-width=%221.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 4.2c2.5 0 4.3 1.5 4.3 3.4S10.500 11 8 11l-2 1.500.3-1.900C4.700 10 3.700 9 3.700 7.600 3.700 5.700 5.500 4.200 8 4.200Z%22 fill=%22%2327272a%22/%3E%3C/g%3E%3C/svg%3E");
+}
+/* 체크 목록의 네모는 BlockNote가 크기를 따로 정하므로 사이트 모양으로 되돌린다 */
+.bn-container .bn-editor .bn-block-content input[type="checkbox"] {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 2px 0;
+}
+/* 휴대폰: 블록 손잡이가 없으므로 그 자리만큼 비워 둔 좌우 여백을 줄여 한 줄에 더 많이 보인다 */
+@media (max-width: 639px) {
+  .bn-container .bn-editor {
+    padding-inline: 16px;
+  }
+}
+
+/* ── 체크박스·라디오: 사이트 전체가 같은 모양. 고르면 대표 색으로 채워진다 ── */
+input:is([type="checkbox"], [type="radio"]):not(.sr-only) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-block: 2px;
+  border: 1.5px solid var(--border-input);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+input[type="radio"]:not(.sr-only) {
+  border-radius: 50%;
+}
+input:is([type="checkbox"], [type="radio"]):not(.sr-only)::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--on-accent);
+  clip-path: polygon(14% 47%, 4% 58%, 39% 92%, 97% 22%, 86% 12%, 38% 70%);
+  scale: 0;
+  transition: scale 0.25s var(--spring);
+}
+input[type="radio"]:not(.sr-only)::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  clip-path: none;
+}
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked::before {
+  scale: 1;
+}
+label:hover > input:is([type="checkbox"], [type="radio"]):not(.sr-only):enabled,
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):enabled:hover {
+  border-color: var(--accent);
+}
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+input:is([type="checkbox"], [type="radio"]):not(.sr-only):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* 고대비 모드에서는 배경색이 지워지므로 브라우저 기본 모양을 쓴다 */
+@media (forced-colors: active) {
+  input:is([type="checkbox"], [type="radio"]):not(.sr-only) {
+    appearance: auto;
+  }
+}

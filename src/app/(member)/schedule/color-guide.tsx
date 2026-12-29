@@ -1,10 +1,10 @@
 import { DialogButton } from "@/components/ui/dialog-button";
-import { SCHEDULE_COLORS, type ScheduleColor } from "@/lib/schedules/colors";
+import { SCHEDULE_COLORS, scheduleColor, type ScheduleColor } from "@/lib/schedules/colors";
 import { TASK_STATUS_COLORS } from "@/lib/schedules/queries";
 import { TASK_STATUS_LABELS, TASK_STATUS_ORDER } from "@/lib/tasks/labels";
 
 // 일정 색을 어떤 일정에 쓰는지 알려 주는 도움말. 기준 문장은 colors.ts의 usage 한곳에서 관리한다.
-export function ColorGuideButton() {
+export function ColorGuideButton({ departments }: { departments: { id: string; name: string; color: string }[] }) {
   return (
     <DialogButton label="색 기준" title="일정 색 기준" icon="palette" kind="dialog" variant="secondary">
       <div className="space-y-6 text-sm">
@@ -12,7 +12,7 @@ export function ColorGuideButton() {
           같은 종류의 일정은 같은 색으로 넣어 달력에서 한눈에 구분되게 합니다. 행사·회의처럼 날짜를 함께 알아야 하는 것은 일정으로, 카드뉴스 제작·공지글 작성·장소 예약처럼 담당자가 하는 일은 업무로 만듭니다. 우리가 주최에 들어가면 코랄, 학교·외부 기관이 주최하면 초록입니다.
         </p>
         <ColorList
-          title="전체 일정"
+          title="학생회 전체·회장단·국장단 일정"
           rows={(Object.keys(SCHEDULE_COLORS) as ScheduleColor[]).map((c) => ({
             key: c,
             dot: SCHEDULE_COLORS[c].dot,
@@ -20,6 +20,17 @@ export function ColorGuideButton() {
             text: SCHEDULE_COLORS[c].usage,
           }))}
         />
+        {departments.length > 0 && (
+          <ColorList
+            title="부서 일정 (부서 색으로 자동)"
+            rows={departments.map((d) => ({
+              key: d.id,
+              dot: scheduleColor(d.color).dot,
+              name: scheduleColor(d.color).label,
+              text: d.name,
+            }))}
+          />
+        )}
         <ColorList
           title="업무 일정 (자동으로 정해짐)"
           rows={TASK_STATUS_ORDER.map((status) => {

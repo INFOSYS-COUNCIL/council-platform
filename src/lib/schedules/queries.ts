@@ -10,14 +10,25 @@ export function fetchWeekSchedules(termId: string, monday: string) {
 // [first, last] 한국 날짜 범위에 걸쳐 있는 일정. 볼 수 있는 일정만 RLS가 돌려준다.
 export async function fetchSchedules(termId: string, first: string, last: string) {
   const supabase = await createClient();
-  return supabase
-    .from("schedules")
-    .select("id, title, location, description, color, event_id, created_by, audience, department_id, is_all_day, start_date, end_date, starts_at, ends_at, event:events(name), department:departments(name)")
-    .eq("term_id", termId)
-    .or(
-      `and(is_all_day.eq.true,start_date.lte.${last},end_date.gte.${first}),` +
-        `and(is_all_day.eq.false,starts_at.lt.${addDays(last, 1)}T00:00:00+09:00,ends_at.gte.${first}T00:00:00+09:00)`,
-    );
+  const [{ data, error }, departments] = await Promise.all([
+    supabase
+      .from("schedules")
+      .select("id, title, location, description, color, event_id, created_by, audience, department_ids, is_all_day, start_date, end_date, starts_at, ends_at, event:events(name)")
+      .eq("term_id", termId)
+      .or(
+        `and(is_all_day.eq.true,start_date.lte.${last},end_date.gte.${first}),` +
+          `and(is_all_day.eq.false,starts_at.lt.${addDays(last, 1)}T00:00:00+09:00,ends_at.gte.${first}T00:00:00+09:00)`,
+      ),
+    supabase.from("departments").select("id, name, color").eq("term_id", termId),
+  ]);
+  return {
+    error: error ?? departments.error,
+    data: (data ?? []).map((s) => {
+      const own = s.department_ids.flatMap((id) => departments.data?.find((d) => d.id === id) ?? []);
+      // 부서 일정은 첫 부서의 색으로 보인다. own_color는 저장된 색(수정 폼에서 쓴다)
+      return { ...s, own_color: s.color, color: own[0]?.color ?? s.color, departments: own };
+    }),
+  };
 }
 
 // 업무 일정: 시작일~마감일이 [first, last]에 걸친 보관되지 않은 업무. 볼 수 있는 업무만 RLS가 돌려준다.

@@ -1,16 +1,11 @@
-import type { SelectOption } from "@/components/ui/form-field";
 import { ActionForm } from "@/components/ui/action-form";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { isoToSeoulLocal } from "@/lib/dates";
-import {
-  SCHEDULE_COLORS,
-  scheduleColor,
-  type ScheduleColor,
-} from "@/lib/schedules/colors";
+import { scheduleColor } from "@/lib/schedules/colors";
 import { timeLabel, type ScheduleTime } from "@/lib/schedules/week";
 import { createSchedule, deleteSchedule, updateSchedule } from "./actions";
-import { ScheduleFields, type ScheduleInitial } from "./schedule-fields";
+import { ScheduleFields, type AudienceChoices, type ScheduleInitial } from "./schedule-fields";
 
 // /schedule의 일정 목록·입력 폼
 
@@ -21,23 +16,20 @@ export type ScheduleRow = ScheduleTime & {
   description?: string;
   event_id: string | null;
   created_by: string;
-  color?: string;
+  color: string; // 보이는 색: 부서 일정이면 첫 부서의 색
+  own_color: string; // 저장된 색
   event?: { name: string } | null;
   audience: string;
-  department_id: string | null;
-  department?: { name: string } | null;
+  department_ids: string[];
+  departments: { name: string; color: string }[];
 };
-
-// 분류를 고르고 거르는 값: COUNCIL·EXECUTIVE·DIRECTOR 또는 국 id
-export const audienceValue = (s: Pick<ScheduleRow, "audience" | "department_id">) =>
-  s.department_id ?? s.audience;
 
 const audienceLabel = (s: ScheduleRow) =>
   s.audience === "EXECUTIVE"
     ? "회장단"
     : s.audience === "DIRECTOR"
       ? "국장단"
-      : (s.department?.name ?? "학생회 전체");
+      : (s.departments.map((d) => d.name).join(", ") || "학생회 전체");
 
 function initialOf(s: ScheduleRow): ScheduleInitial {
   return {
@@ -47,9 +39,7 @@ function initialOf(s: ScheduleRow): ScheduleInitial {
     allDay: s.is_all_day,
     starts: s.is_all_day ? (s.start_date ?? "") : isoToSeoulLocal(s.starts_at),
     ends: s.is_all_day ? (s.end_date ?? "") : isoToSeoulLocal(s.ends_at),
-    color: (s.color && s.color in SCHEDULE_COLORS
-      ? s.color
-      : "coral") as ScheduleColor,
+    color: s.own_color,
   };
 }
 
@@ -57,21 +47,26 @@ function initialOf(s: ScheduleRow): ScheduleInitial {
 export function ScheduleItem({
   s,
   canManage,
-  audiences,
+  choices,
   prefix,
 }: {
   s: ScheduleRow;
   canManage: boolean;
-  audiences: readonly SelectOption[];
+  choices: AudienceChoices;
   prefix?: string;
 }) {
   return (
     <li className="flex flex-wrap items-center justify-end gap-2 rounded-lg border border-zinc-200 bg-surface p-4 dark:border-zinc-800">
       <span className="flex min-w-40 flex-1 items-start gap-2">
-        <span
-          aria-hidden="true"
-          className={`mt-2 size-2.5 shrink-0 rounded-full ${scheduleColor(s.color).dot}`}
-        />
+        {/* 여러 부서의 일정이면 부서 색을 모두 보인다 */}
+        <span aria-hidden="true" className="mt-2 flex shrink-0 -space-x-1">
+          {(s.departments.length > 0 ? s.departments : [s]).map((d, i) => (
+            <span
+              key={i}
+              className={`size-2.5 rounded-full ring-1 ring-surface ${scheduleColor(d.color).dot}`}
+            />
+          ))}
+        </span>
         <span className="min-w-0">
           <span className="mr-2 text-sm font-semibold text-coral-800 dark:text-coral-300">
             {timeLabel(s)}
@@ -132,8 +127,17 @@ export function ScheduleItem({
                   <ScheduleFields
                     defaultDate={initialOf(s).starts.slice(0, 10)}
                     initial={initialOf(s)}
-                    audiences={audiences}
-                    audience={s.event_id ? null : audienceValue(s)}
+                    choices={choices}
+                    // 행사 일정이나 내 국이 빠진 부서 일정(국을 옮긴 국장)은 분류 칸을 빼서 그대로 둔다
+                    audience={
+                      s.event_id ||
+                      (s.audience === "DEPARTMENT" &&
+                        choices.own &&
+                        !s.department_ids.includes(choices.own))
+                        ? null
+                        : s.audience
+                    }
+                    departmentIds={s.department_ids}
                   />
                 </ActionForm>
               ),
@@ -160,19 +164,22 @@ export function ScheduleItem({
 
 export function NewScheduleForm({
   defaultDate,
-  audiences,
+  choices,
   audience,
+  departmentIds,
 }: {
   defaultDate: string;
-  audiences: readonly SelectOption[];
+  choices: AudienceChoices;
   audience: string;
+  departmentIds: string[];
 }) {
   return (
     <ActionForm action={createSchedule} submitLabel="일정 추가" closeOnSuccess>
       <ScheduleFields
         defaultDate={defaultDate}
-        audiences={audiences}
+        choices={choices}
         audience={audience}
+        departmentIds={departmentIds}
       />
     </ActionForm>
   );

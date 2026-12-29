@@ -3,8 +3,8 @@ import { buildOrgChart } from "./org-chart";
 
 const org = {
   departments: [
-    { id: "fin", name: "재무국" },
-    { id: "pr", name: "홍보국" },
+    { id: "fin", name: "재무국", color: "blue" },
+    { id: "pr", name: "홍보국", color: "blue" },
   ],
   members: [
     { userId: "e", name: "회장", role: "EXECUTIVE" as const, departmentId: null, departmentName: null },

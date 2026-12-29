@@ -22,7 +22,7 @@ function readFields(formData: FormData) {
   const starts = text(formData, "starts");
   const ends = text(formData, "ends") || starts;
   const color = text(formData, "color") || "coral";
-  // 분류: COUNCIL·EXECUTIVE·DIRECTOR 또는 국 id. 칸이 없으면(행사 일정 등) 보내지 않아 DB가 그대로 둔다
+  // 분류. DEPARTMENT면 부서를 하나 이상 함께 고른다. 칸이 없으면(행사 일정 등) 보내지 않아 DB가 그대로 둔다
   const audience = text(formData, "audience");
 
   if (isAllDay ? !DATE.test(starts) || !DATE.test(ends) : !DATETIME.test(starts) || !DATETIME.test(ends)) {
@@ -30,8 +30,10 @@ function readFields(formData: FormData) {
   }
   if (ends < starts) return "종료는 시작보다 앞설 수 없습니다.";
   if (!COLORS.includes(color)) return "색을 다시 골라 주세요.";
-  const isDepartment = UUID.test(audience);
-  if (audience && !isDepartment && !["COUNCIL", "EXECUTIVE", "DIRECTOR"].includes(audience)) return "분류를 다시 골라 주세요.";
+  const departmentIds = audience === "DEPARTMENT" ? formData.getAll("department_ids").map(String) : [];
+  if (audience && !["COUNCIL", "EXECUTIVE", "DIRECTOR", "DEPARTMENT"].includes(audience)) return "분류를 다시 골라 주세요.";
+  if (audience === "DEPARTMENT" && departmentIds.length === 0) return "부서를 하나 이상 골라 주세요.";
+  if (!departmentIds.every((id) => UUID.test(id))) return "부서를 다시 골라 주세요.";
 
   return {
     p_title: text(formData, "title"),
@@ -43,8 +45,8 @@ function readFields(formData: FormData) {
     p_location: text(formData, "location"),
     p_description: text(formData, "description"),
     p_color: color,
-    p_audience: isDepartment ? "DEPARTMENT" : audience || undefined,
-    p_department_id: isDepartment ? audience : undefined,
+    p_audience: audience || undefined,
+    p_department_ids: departmentIds,
   };
 }
 
