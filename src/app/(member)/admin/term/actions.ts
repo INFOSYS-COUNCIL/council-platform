@@ -98,7 +98,6 @@ export async function setApproval(
 const IMPORT_PARTS = [
   "org",
   "meeting_templates",
-  "card_templates",
   "finance_forms",
 ] as const;
 
