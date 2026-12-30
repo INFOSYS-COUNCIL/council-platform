@@ -22,6 +22,10 @@ import {
 } from "@/lib/tasks/org-chart";
 import type { TaskStatus } from "@/lib/tasks/labels";
 import { PageSuspense } from "@/components/ui/page-suspense";
+import { ActionForm } from "@/components/ui/action-form";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { MultiSelectField } from "@/components/ui/form-field";
+import { assignTask } from "../tasks/actions";
 import { AssignButton } from "./assign-button";
 
 export const metadata: Metadata = {
@@ -108,7 +112,7 @@ async function TeamTasksContent() {
           볼 수 있는 국이 없습니다.
         </p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {departments.map((g) => (
             <section key={g.key} aria-labelledby={`org-${g.key}`}>
               <GroupCard
@@ -147,6 +151,12 @@ function GroupCard({
       ...group.unassigned,
     ].map((task) => task.id),
   ).size;
+  // 이 묶음 사람을 먼저 보여 준다
+  const inGroup = new Set(group.people.map((p) => p.userId));
+  const candidates = [
+    ...options.members.filter((m) => inGroup.has(m.value)),
+    ...options.members.filter((m) => !inGroup.has(m.value)),
+  ];
   return (
     <div className="rounded-xl border border-zinc-200 bg-surface shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
@@ -184,7 +194,27 @@ function GroupCard({
           >
             담당자 없는 업무 {group.unassigned.length}건
           </summary>
-          <TaskList tasks={group.unassigned} today={today} />
+          <TaskList
+            tasks={group.unassigned}
+            today={today}
+            action={(task) => (
+              <DialogButton label="배분" title={`${task.title} 배분`}>
+                <ActionForm
+                  action={assignTask}
+                  submitLabel="배분하기"
+                  pendingLabel="배분하는 중…"
+                  closeOnSuccess
+                >
+                  <input type="hidden" name="task_id" value={task.id} />
+                  <MultiSelectField
+                    label="담당자"
+                    name="assignee_ids"
+                    options={candidates}
+                  />
+                </ActionForm>
+              </DialogButton>
+            )}
+          />
         </details>
       )}
     </div>
@@ -252,14 +282,22 @@ function PersonRow({
   );
 }
 
-function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
+function TaskList({
+  tasks,
+  today,
+  action,
+}: {
+  tasks: Task[];
+  today: string;
+  action?: (task: Task) => ReactNode;
+}) {
   return (
     <ul className="space-y-2 px-4 pb-4">
       {tasks.map((t) => (
-        <li key={t.id}>
+        <li key={t.id} className="flex items-center gap-2">
           <Link
             href={`/tasks/${t.id}`}
-            className={`block rounded-md bg-zinc-50 px-4 py-2 text-sm hover:bg-coral-50 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+            className={`block min-w-0 flex-1 rounded-md bg-zinc-50 px-4 py-2 text-sm hover:bg-coral-50 dark:bg-zinc-800/60 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
           >
             {/* 국 카드는 좁아서 제목을 한 줄 다 쓰고, 마감일·상태는 아랫줄에 둔다 */}
             <span className="block truncate font-medium">{t.title}</span>
@@ -269,6 +307,7 @@ function TaskList({ tasks, today }: { tasks: Task[]; today: string }) {
               {isOverdue(t.due_date, false, today) && <OverdueBadge />}
             </span>
           </Link>
+          {action?.(t)}
         </li>
       ))}
     </ul>

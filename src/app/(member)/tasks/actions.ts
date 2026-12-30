@@ -95,6 +95,24 @@ export async function createTask(_prev: ActionState, formData: FormData): Promis
   redirect(`/tasks/${data.id}`);
 }
 
+// 업무 현황에서 담당자 없는 업무를 배분한다. 오래된 화면에서 눌러 남이 정한 담당자를 덮어쓰지 않게 한 번 더 본다
+export async function assignTask(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { taskId, supabase } = await taskContext(formData);
+  const userIds = formData.getAll("assignee_ids").map(String);
+  if (userIds.length === 0 || userIds.some((id) => !UUID.test(id))) {
+    return actionFailure("담당자를 한 명 이상 선택해 주세요.");
+  }
+  const { data: assigned, error: readError } = await supabase
+    .from("task_assignees")
+    .select("user_id")
+    .eq("task_id", taskId)
+    .limit(1);
+  if (readError) return actionFailure("업무를 확인하지 못했습니다. 다시 시도해 주세요.");
+  if (assigned.length > 0) return actionFailure("이미 담당자가 정해진 업무입니다. 새로고침해 주세요.");
+  const { error } = await supabase.rpc("set_task_assignees", { p_task_id: taskId, p_user_ids: userIds });
+  return done(error, "업무를 배분했습니다.");
+}
+
 // 아래 함수들은 상세 화면의 폼이 hidden 입력으로 task_id를 보낸다.
 async function taskContext(formData: FormData) {
   const taskId = text(formData, "task_id");
