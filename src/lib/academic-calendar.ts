@@ -1,11 +1,19 @@
 // 한양대학교 학사일정. 학교 홈페이지는 자동으로 가져올 수 없어 해마다 새 일정으로 이 목록을 바꾼다.
 export const ACADEMIC_CALENDAR_URL = "https://www.hanyang.ac.kr/web/www/-33";
 
-export type AcademicEvent = { start: string; end: string; title: string };
+// 일정 달력이 읽는 모양(종일 일정)으로 둔다. 색은 색상 안내의 학사 일정(파랑)
+const event = (start_date: string, end_date: string, title: string) => ({
+  id: `${start_date} ${title}`,
+  title,
+  color: "blue",
+  is_all_day: true,
+  start_date,
+  end_date,
+  starts_at: null,
+  ends_at: null,
+});
 
-const event = (start: string, end: string, title: string): AcademicEvent => ({ start, end, title });
-
-export const ACADEMIC_CALENDAR: readonly AcademicEvent[] = [
+export const ACADEMIC_CALENDAR = [
   event("2027-01-04", "2027-01-08", "2026학년도 2학기 학사학위취득유예 신청기간"),
   event("2027-01-04", "2027-01-15", "2027학년도 1학기 휴·복학 신청기간"),
   event("2027-01-13", "2027-01-22", "2027학년도 전과 접수기간"),
@@ -57,13 +65,3 @@ export const ACADEMIC_CALENDAR: readonly AcademicEvent[] = [
   event("2027-12-23", "2028-01-13", "2027학년도 겨울 계절학기"),
   event("2027-12-23", "2028-02-29", "동계방학"),
 ];
-
-// 끝난 일정은 따로 접어 두고, 나머지는 시작한 달끼리 묶는다
-export function splitAcademicCalendar(today: string, events: readonly AcademicEvent[] = ACADEMIC_CALENDAR) {
-  const byMonth = (list: readonly AcademicEvent[]) =>
-    [...Map.groupBy(list, (e) => e.start.slice(0, 7))].map(([month, items]) => ({ month, items }));
-  return {
-    past: byMonth(events.filter((e) => e.end < today)),
-    upcoming: byMonth(events.filter((e) => e.end >= today)),
-  };
-}
