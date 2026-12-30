@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Section, Skeleton } from "@/components/ui/detail";
@@ -14,6 +13,10 @@ import { CARD_SIZES } from "@/lib/cards/model";
 import { formatDateTime, todayInSeoul } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { createCard, createTemplate, deleteCard } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
+
+// 편집기 저장(saveCard·saveTemplate)은 화면 기록을 비우지 않는다. 옛 내용을 열어 덮어쓰지 않게 늘 새로 읽는다
+export const unstable_dynamicStaleTime = 0;
 
 export const metadata: Metadata = {
   title: "카드뉴스",
@@ -24,9 +27,9 @@ export default function CardsPage() {
   return (
     <div className="space-y-6">
       <PageHeader icon="image" title="카드뉴스" />
-      <Suspense fallback={<Skeleton />}>
+      <PageSuspense fallback={<Skeleton />}>
         <CardsContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

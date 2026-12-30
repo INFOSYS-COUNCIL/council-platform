@@ -8,7 +8,7 @@ import * as Y from "yjs";
 //   새로고침 뒤에도 살려야 하면 IndexedDB 보관을 추가한다(6.5절 "IndexedDB 권장").
 
 export const REMOTE = "remote";
-export const PULL_PAGE = 500;
+export const PULL_PAGE = 500; // DB 함수 meeting_updates_after의 limit과 같아야 한다
 
 // seq: 이 묶음이 받은 순번
 export type SaveResult = { ok: true; seq: number } | { ok: false; fatal: boolean; message: string };
@@ -42,7 +42,7 @@ export class MeetingSync {
     public lastSeq: number,
     private io: SyncIo,
     private onStatus: (status: SyncStatus) => void = () => {},
-    private batchMs = 300,
+    private batchMs = 1000, // 짧을수록 DB에 줄이 많이 쌓인다
   ) {}
 
   // 내 변경 감지를 시작하고, 멈추는 함수를 돌려준다(React effect에서 다시 시작할 수 있다)

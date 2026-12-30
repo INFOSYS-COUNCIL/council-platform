@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Fold, FoldList } from "@/components/ui/fold";
 import { TextField } from "@/components/ui/form-field";
@@ -10,6 +9,7 @@ import { getCouncilProfile } from "@/lib/site";
 import { saveCouncilName, saveTaskDueSoon } from "./actions";
 import { BrandForm } from "./brand-form";
 import { LogoForm } from "./logo-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "학생회 설정" };
 
@@ -23,9 +23,9 @@ export default function SettingsPage() {
         title="학생회 설정"
         description="학생회 정보, 사이트 디자인과 업무 기준을 관리합니다."
       />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <SettingsForm />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

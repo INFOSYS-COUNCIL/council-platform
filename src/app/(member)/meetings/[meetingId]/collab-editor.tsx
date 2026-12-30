@@ -19,7 +19,7 @@ import { meetingSchema } from "@/lib/meetings/schema";
 import { shrinkImage } from "@/lib/shrink-image";
 import { createClient } from "@/lib/supabase/client";
 import { createPageFromEditor } from "../../pages/actions";
-import { MeetingSync, PULL_PAGE, REMOTE, type SyncStatus } from "./sync";
+import { MeetingSync, REMOTE, type SyncStatus } from "./sync";
 
 // 회의록 공동편집기 (기획서 6.1·6.4·6.6절).
 // 본문 Update는 save_meeting_update RPC로 저장하고, 채널 meeting:<id>(Private)에서 신호·커서·접속자를 받는다.
@@ -114,13 +114,7 @@ export function CollabEditor({
           return { ok: false, fatal, message: rpcErrorMessage(error) };
         },
         async fetchAfter(seq) {
-          const { data, error } = await supabase
-            .from("meeting_crdt_updates")
-            .select("sequence_no, update_bytes")
-            .eq("meeting_id", meetingId)
-            .gt("sequence_no", seq)
-            .order("sequence_no")
-            .limit(PULL_PAGE);
+          const { data, error } = await supabase.rpc("meeting_updates_after", { p_meeting_id: meetingId, p_after: seq });
           if (error) throw error;
           return data.map((r) => ({ seq: r.sequence_no, update: fromBytea(r.update_bytes) }));
         },

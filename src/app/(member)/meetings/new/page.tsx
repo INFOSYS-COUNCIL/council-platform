@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
@@ -13,6 +12,7 @@ import {
 } from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import { NewMeetingForm } from "./new-meeting-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "회의록 만들기",
@@ -22,9 +22,9 @@ export default function NewMeetingPage(props: PageProps<"/meetings/new">) {
   return (
     <div className="space-y-6">
       <PageHeader icon="doc" title="회의록 만들기" />
-      <Suspense fallback={<Skeleton />}>
+      <PageSuspense fallback={<Skeleton />}>
         <NewMeetingContent searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

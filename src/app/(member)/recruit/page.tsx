@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,6 +15,7 @@ import {
   sortRecruitments,
 } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "학생회 모집" };
 
@@ -27,9 +27,9 @@ export default function Page() {
         title="학생회 모집"
         description="학생회 국원 모집 공고를 보고 지원합니다."
       />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

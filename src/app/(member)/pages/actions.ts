@@ -65,6 +65,7 @@ export async function createPage(
     p_user_ids: scope.userIds,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/pages/${data.id}`);
 }
 

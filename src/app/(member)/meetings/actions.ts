@@ -74,6 +74,7 @@ export async function createMeeting(_prev: ActionState, formData: FormData): Pro
   if (error) return actionFailure(rpcErrorMessage(error));
   // 실패해도 회의록은 학생회 구분으로 이미 만들어졌다. 수정에서 다시 고를 수 있으므로 그대로 연다
   if (category !== "COUNCIL") await supabase.rpc("set_meeting_category", { p_meeting_id: data.id, p_category: category });
+  refresh();
   redirect(`/meetings/${data.id}`);
 }
 
@@ -163,6 +164,7 @@ export async function moveMeetingToPage(_prev: ActionState, formData: FormData):
   const { meetingId, supabase } = await meetingContext(formData);
   const { error } = await supabase.rpc("move_meeting_to_page", { p_meeting_id: meetingId });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/pages/${meetingId}`);
 }
 

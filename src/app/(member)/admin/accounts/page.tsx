@@ -1,6 +1,5 @@
 import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,7 @@ import { requireMember } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "전체 계정" };
 const ROUTE = ADMIN_ROUTES.accounts;
@@ -43,9 +43,9 @@ type Filter = (typeof FILTERS)[number]["key"];
 
 export default function Page(props: PageProps<"/admin/accounts">) {
   return (
-    <Suspense fallback={<p role="status">불러오는 중…</p>}>
+    <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
       <Content searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

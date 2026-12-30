@@ -2,7 +2,6 @@ import { ViewTransition } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/detail";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/meetings/labels";
 import { createClient } from "@/lib/supabase/server";
 import { changeMeetingStatus, deleteMeeting, moveMeetingToPage, updateMeeting } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "회의록",
@@ -38,9 +38,9 @@ const PER_PAGE = 20;
 
 export default function MeetingsPage(props: PageProps<"/meetings">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <MeetingsContent searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

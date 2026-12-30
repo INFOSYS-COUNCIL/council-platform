@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { SuggestionStatusBadge } from "@/components/ui/badge";
 import { Section, Skeleton } from "@/components/ui/detail";
@@ -8,6 +7,7 @@ import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "공개 건의",
@@ -19,9 +19,9 @@ export default function PublicSuggestionPage(
   props: PageProps<"/suggestions/public/[suggestionId]">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <PublicSuggestion params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

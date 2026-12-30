@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { SuggestionStatusBadge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/detail";
@@ -9,6 +8,7 @@ import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "모두의 건의",
@@ -23,9 +23,9 @@ export default function PublicSuggestionsPage() {
         title="모두의 건의"
         description="학생들이 전체 공개로 남긴 건의와 학생회 답변입니다. 작성자 이름은 보이지 않습니다."
       />
-      <Suspense fallback={<Skeleton className="h-48" />}>
+      <PageSuspense fallback={<Skeleton className="h-48" />}>
         <PublicSuggestions />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

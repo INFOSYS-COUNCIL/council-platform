@@ -210,5 +210,6 @@ export async function transitionTerm(
   });
   if (error) return actionFailure(rpcErrorMessage(error));
   // 넘긴 사람은 이제 이전 기수 회장단이라 이 화면에 들어올 수 없다
+  refresh();
   redirect("/");
 }

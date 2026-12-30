@@ -3,7 +3,6 @@ import { TabBar } from "@/components/ui/tab-bar";
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,6 +22,7 @@ import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, termYear, todayInSeoul } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { deletePage } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "페이지",
@@ -38,9 +38,9 @@ export default function PagesPage(props: PageProps<"/pages">) {
         title="페이지"
         actions={<LinkButton href="/pages/new">페이지 만들기</LinkButton>}
       />
-      <Suspense fallback={<Skeleton />}>
+      <PageSuspense fallback={<Skeleton />}>
         <PagesContent searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

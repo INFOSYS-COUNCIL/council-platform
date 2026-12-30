@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
@@ -7,6 +6,7 @@ import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { OrgSettings } from "../_org-settings/org-settings";
 import { createItem, reorderItems, deleteItem, updateItem, setItemActive } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "직책" };
 const ROUTE = ADMIN_ROUTES.positions;
@@ -15,9 +15,9 @@ export default function Page() {
   return (
     <div className="space-y-6">
       <PageHeader icon="org" title="직책" />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

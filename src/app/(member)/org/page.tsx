@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/ui/page-header";
 import { OrgChart } from "@/components/org/org-chart";
 import { requireMember } from "@/lib/auth/session";
 import { getPublicOrgChart } from "@/lib/org/public-chart";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "조직도",
@@ -15,9 +15,9 @@ export default function OrgPage() {
   return (
     <div className="min-w-0 space-y-6">
       <PageHeader icon="org" title="조직도" />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <OrgContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

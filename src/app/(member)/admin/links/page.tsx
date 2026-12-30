@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +18,7 @@ import {
   toggleLink,
   updateLink,
 } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "바로가기 설정",
@@ -35,9 +35,9 @@ export default function LinksPage() {
         title="바로가기 설정"
         description="대시보드에 보이는 외부 서비스 링크입니다. 기수가 바뀌어도 유지됩니다."
       />
-      <Suspense fallback={<Skeleton className="h-64" />}>
+      <PageSuspense fallback={<Skeleton className="h-64" />}>
         <LinksContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }
