@@ -11,6 +11,10 @@ import { TaskStatusBadge } from "@/components/ui/badge";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PillLink } from "@/components/ui/pagination";
 import { PageHeader } from "@/components/ui/page-header";
+import {
+  ACADEMIC_CALENDAR,
+  ACADEMIC_CALENDAR_URL,
+} from "@/lib/academic-calendar";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDate, todayInSeoul } from "@/lib/dates";
 import { departmentSelectOptions, getTermOrgOptions } from "@/lib/org/options";
@@ -47,15 +51,16 @@ const MODES = [
   ["agenda", "월 목록", "agenda"],
 ] as const;
 type Mode = (typeof MODES)[number][0];
+type View = "all" | "tasks" | "academic";
 // 달(month) 단위로 움직이는 보기. 나머지는 날짜(date) 단위
 const BY_MONTH: readonly Mode[] = ["month", "year", "agenda"];
 // 한 주에 보여 줄 여러 날 일정 막대 줄 수. 넘치는 것은 날짜 칸의 +N으로 센다
 const MAX_LANES = 3;
 
 // 일정. 하루·주간 시간표·주간 목록·월 달력·연 달력·월 목록으로 보고, 분류(학생회 전체·회장단·국장단·국별)로 거른다.
-// 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일) 두 가지로 본다.
+// 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일), 학사일정(학교 일정) 세 가지로 본다.
 // 날짜를 누르면 그 날 일정이 아래에 나온다. 새 일정 추가는 버튼을 눌러야 폼이 열린다.
-// 주소: /schedule?mode=month&view=tasks&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
+// 주소: /schedule?mode=month&view=tasks|academic&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
 export default function SchedulePage(props: PageProps<"/schedule">) {
   return (
     <PageSuspense fallback={<Skeleton />}>
@@ -80,7 +85,8 @@ async function ScheduleContent({
     byMonth && typeof params.month === "string" && MONTH.test(params.month)
       ? params.month
       : selected.slice(0, 7);
-  const view = params.view === "tasks" ? "tasks" : "all";
+  const view: View =
+    params.view === "tasks" || params.view === "academic" ? params.view : "all";
   const days =
     mode === "month"
       ? monthGrid(month)
@@ -134,7 +140,10 @@ async function ScheduleContent({
   const scheduleRows = (schedules?.data ?? []).filter(
     (s) => !cat || s.audience === cat || s.department_ids.includes(cat),
   );
-  const data = (tasks?.data ?? scheduleRows) as {
+  const academic = view === "academic" ? ACADEMIC_CALENDAR : [];
+  const data = (
+    view === "academic" ? academic : (tasks?.data ?? scheduleRows)
+  ) as {
     id: string;
     title: string;
     color?: string | null;
@@ -153,17 +162,20 @@ async function ScheduleContent({
   const selectedTasks = (tasks?.data ?? []).filter((x) =>
     selectedItems.some((y) => y.id === x.id),
   );
+  const selectedAcademic = academic.filter((x) =>
+    selectedItems.some((y) => y.id === x.id),
+  );
   // 보기·종류·분류를 유지한 주소. 바꿀 것만 넘긴다
   const href = (over: {
     mode?: Mode;
-    view?: "all" | "tasks";
+    view?: View;
     cat?: string | null;
     month?: string;
     date?: string;
   }) => {
     const next = { mode, view, cat, ...over };
     const p = new URLSearchParams({ mode: next.mode });
-    if (next.view === "tasks") p.set("view", "tasks");
+    if (next.view !== "all") p.set("view", next.view);
     if (next.cat) p.set("cat", next.cat);
     if (next.month) p.set("month", next.month);
     if (next.date) p.set("date", next.date);
@@ -251,7 +263,7 @@ async function ScheduleContent({
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-2 pb-2">
-          <nav aria-label="일정 종류" className="flex gap-2">
+          <nav aria-label="일정 종류" className="flex flex-wrap gap-2">
             <PillLink
               variant="chip"
               href={href({ view: "all", ...here })}
@@ -264,7 +276,14 @@ async function ScheduleContent({
               href={href({ view: "tasks", ...here })}
               current={view === "tasks"}
             >
-              업무 일정
+              업무일정
+            </PillLink>
+            <PillLink
+              variant="chip"
+              href={href({ view: "academic", ...here })}
+              current={view === "academic"}
+            >
+              학사일정
             </PillLink>
           </nav>
           {view === "all" && (
@@ -283,6 +302,20 @@ async function ScheduleContent({
           )}
         </div>
       </div>
+      {view === "academic" && (
+        <p className="text-sm text-muted">
+          한양대학교 2027년 학사일정입니다. 바뀔 수 있으니 중요한 날짜는{" "}
+          <a
+            href={ACADEMIC_CALENDAR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`text-accent underline ${FOCUS_RING}`}
+          >
+            학교 홈페이지
+          </a>
+          에서 확인해 주세요.
+        </p>
+      )}
       {/* 월 제목 바로 밑에 달력을 붙인다. 불러오지 못해도 달력 틀은 보여 준다. */}
       <div
         className={
@@ -490,8 +523,10 @@ async function ScheduleContent({
           <EmptyState
             title={
               view === "tasks"
-                ? "이 달에 업무 일정이 없습니다"
-                : "이 달에 등록된 일정이 없습니다"
+                ? "이 달에 업무일정이 없습니다"
+                : view === "academic"
+                  ? "이 달에 학사일정이 없습니다"
+                  : "이 달에 등록된 일정이 없습니다"
             }
             description={
               cat ? "다른 분류나 다른 달을 골라 보세요." : "다른 달을 골라 보세요."
@@ -544,6 +579,11 @@ async function ScheduleContent({
                               <TaskStatusBadge status={task.status} />
                             </Link>
                           </li>
+                        ))}
+                      {academic
+                        .filter((item) => ids.has(item.id))
+                        .map((item) => (
+                          <AcademicItem key={item.id} item={item} today={today} />
                         ))}
                     </ul>
                   )}
@@ -620,6 +660,9 @@ async function ScheduleContent({
                       </Link>
                     </li>
                   ))}
+                  {selectedAcademic.map((item) => (
+                    <AcademicItem key={item.id} item={item} today={today} />
+                  ))}
                 </ul>
               )}
             </Section>
@@ -627,5 +670,24 @@ async function ScheduleContent({
         )}
       </div>
     </div>
+  );
+}
+
+function AcademicItem({
+  item,
+  today,
+}: {
+  item: (typeof ACADEMIC_CALENDAR)[number];
+  today: string;
+}) {
+  return (
+    <li className="rounded-xl border border-zinc-200 bg-surface px-4 py-2 dark:border-zinc-800">
+      <p className="font-medium">{item.title}</p>
+      <p className="text-sm text-muted">
+        {formatDate(item.start_date, today)}
+        {item.end_date !== item.start_date &&
+          ` ~ ${formatDate(item.end_date, today)}`}
+      </p>
+    </li>
   );
 }

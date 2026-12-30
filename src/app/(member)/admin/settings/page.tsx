@@ -32,13 +32,24 @@ export default function SettingsPage() {
 
 async function SettingsForm() {
   await requireMember(ROUTE.href, ROUTE.roles);
-  const { name, generation, dueSoonDays, brandColor, logoUrl } =
-    await getCouncilProfile();
+  const {
+    name,
+    generation,
+    dueSoonDays,
+    brandColor,
+    backgroundColor,
+    sidebarColor,
+    logoUrl,
+  } = await getCouncilProfile();
   return (
     <div className="max-w-3xl">
       <FoldList>
       <Fold title="사이트 디자인" summary={`대표 색상 ${brandColor}`}>
-        <BrandForm initialColor={brandColor} />
+        <BrandForm
+          initialColor={brandColor}
+          initialBackground={backgroundColor}
+          initialSidebar={sidebarColor}
+        />
       </Fold>
       <Fold title="학생회 프로필 사진" summary={logoUrl ? "등록됨" : "없음"}>
         <LogoForm logoUrl={logoUrl} />

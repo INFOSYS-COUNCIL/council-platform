@@ -129,6 +129,23 @@ body:has(.workspace) {
     color-mix(in srgb, var(--brand-main) 2%, var(--background));
   background-attachment: fixed;
 }
+/* 회장단이 고른 메뉴·본문 배경. 색이 정해진 다크·메이플 화면에는 쓰지 않는다 */
+:root:not([data-color-scheme="dark"], [data-theme="maple"])
+  body:has(.workspace) {
+  --background: var(--site-background, #f7f8fa);
+  --sidebar: var(--site-sidebar, #fbfcfd);
+  --muted: var(--site-muted, #58677b);
+  --color-zinc-500: var(--site-muted, #65758b);
+  --color-zinc-600: var(--site-muted, #58677b);
+}
+:root[data-site-background]:not([data-color-scheme="dark"], [data-theme="maple"]) {
+  body:has(.workspace) {
+    background: var(--site-background);
+  }
+  .workspace-decor {
+    display: none;
+  }
+}
 button:not(:disabled),
 summary,
 select {

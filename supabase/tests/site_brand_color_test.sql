@@ -28,6 +28,10 @@ select throws_ok($$select public.set_site_brand_color('red')$$,'22023',null,'색
 select throws_ok($$select public.set_site_brand_color('#fff')$$,'22023',null,'짧은 HEX는 거부한다');
 select throws_ok($$select public.set_site_brand_color(null)$$,'22023',null,'빈 색상은 거부한다');
 select throws_ok($$select public.set_site_brand_color('#123456; background:red')$$,'22023',null,'CSS 삽입은 거부한다');
+select is((select (s.background_color,s.sidebar_color)::text from public.set_site_brand_color('#abcdef',' #FFEEDD ','#ddeeff') s),'(#ffeedd,#ddeeff)','회장단은 본문·메뉴 배경색을 저장한다');
+select throws_ok($$select public.set_site_brand_color('#abcdef','red')$$,'22023',null,'잘못된 배경색은 거부한다');
+select throws_ok($$select public.set_site_brand_color('#abcdef',null,'#fff')$$,'22023',null,'잘못된 메뉴 배경색은 거부한다');
+select is((select coalesce(s.background_color,s.sidebar_color) from public.set_site_brand_color('#abcdef') s),null,'배경색을 비우면 기본 배경으로 돌아간다');
 select throws_ok($$update public.site_settings set brand_color='#000000'$$,'42501',null,'회장단도 테이블에 직접 쓰지 못한다');
 reset role;
 set local role anon;

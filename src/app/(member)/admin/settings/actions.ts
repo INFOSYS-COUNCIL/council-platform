@@ -11,7 +11,7 @@ import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { requireMember } from "@/lib/auth/session";
 import { SITE_SETTINGS_TAG } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
-import { normalizeBrandColor } from "@/lib/brand";
+import { isReadableBackground, normalizeBrandColor } from "@/lib/brand";
 
 const ROUTE = ADMIN_ROUTES.settings;
 
@@ -42,14 +42,30 @@ export async function saveBrandColor(
   const color = normalizeBrandColor(String(formData.get("brand_color") ?? ""));
   if (!color)
     return actionFailure("색상은 #을 포함한 6자리 HEX로 입력해 주세요.");
+  // 빈 값은 기본 배경
+  const [background, sidebar] = ["background_color", "sidebar_color"].map(
+    (name) => String(formData.get(name) ?? ""),
+  );
+  for (const value of [background, sidebar]) {
+    if (!value) continue;
+    const hex = normalizeBrandColor(value);
+    if (!hex)
+      return actionFailure("색상은 #을 포함한 6자리 HEX로 입력해 주세요.");
+    if (!isReadableBackground(hex))
+      return actionFailure(
+        "배경색이 어두워 글자가 잘 보이지 않습니다. 더 밝은 색을 골라 주세요.",
+      );
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_site_brand_color", {
     p_color: color,
+    p_background: background || undefined,
+    p_sidebar: sidebar || undefined,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
   updateTag(SITE_SETTINGS_TAG);
   return actionSuccess(
-    "사이트 대표 색상을 저장했습니다. 모든 사용자에게 적용됩니다.",
+    "사이트 색상을 저장했습니다. 모든 사용자에게 적용됩니다.",
   );
 }
 
