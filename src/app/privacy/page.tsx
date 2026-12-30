@@ -178,9 +178,12 @@ export default function PrivacyPage() {
         <p>
           책임자: 정보시스템학과 학생회장
           <br />
-          연락: 사이트의{" "}
+          이메일:{" "}
+          <a href="mailto:goms1107@hanyang.ac.kr" className={LINK}>goms1107@hanyang.ac.kr</a>
+          <br />
+          열람·정정·삭제 요청과 문의를 받습니다. 사이트의{" "}
           <Link href="/suggestions/new" className={LINK}>건의하기</Link>
-          로 보내 주세요. 열람·정정·삭제 요청과 문의를 받습니다.
+          로 보내도 됩니다.
         </p>
       </Part>
 
