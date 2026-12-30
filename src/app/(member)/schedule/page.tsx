@@ -243,7 +243,7 @@ async function ScheduleContent({
               aria-current={mode === m ? "page" : undefined}
               aria-label={label}
               title={label}
-              className={`flex h-12 items-center justify-center gap-2 text-sm sm:w-11 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent text-on-accent" : "bg-surface text-muted hover:text-foreground"}`}
+              className={`flex h-12 items-center justify-center gap-2 text-sm sm:w-11 ${FOCUS_RING} -outline-offset-2 ${mode === m ? "bg-accent-fill text-on-accent" : "bg-surface text-muted hover:text-foreground"}`}
             >
               <Icon name={icon} />
               <span className="sm:hidden">{label}</span>
@@ -372,7 +372,7 @@ async function ScheduleContent({
                             <span
                               className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium ${
                                 isToday
-                                  ? "bg-coral-700 text-white dark:bg-coral-400 dark:text-zinc-950"
+                                  ? "bg-accent-fill text-on-accent"
                                   : ""
                               }`}
                             >
