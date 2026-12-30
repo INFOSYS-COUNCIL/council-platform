@@ -1,9 +1,11 @@
 import { CouncilLogo } from "@/components/ui/council-logo";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { GoogleLoginButton } from "./google-login-button";
 import { LoginError } from "./login-error";
 import { safeNextPath } from "@/lib/auth/redirect";
+import { FOCUS_RING } from "@/components/ui/link-button";
 import { getCouncilProfile } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,6 +47,12 @@ export default function LoginPage({
           <Suspense fallback={<p role="status">로그인 버튼을 불러오는 중…</p>}>
             <LoginButtonWithNext searchParams={searchParams} />
           </Suspense>
+          <Link
+            href="/privacy"
+            className={`inline-flex min-h-12 items-center text-sm text-muted underline ${FOCUS_RING}`}
+          >
+            개인정보처리방침
+          </Link>
         </div>
       </div>
     </main>

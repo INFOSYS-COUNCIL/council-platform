@@ -52,7 +52,7 @@ export function MemberActions({
   departmentName: string | null;
   canChangeRole: boolean;
   // 회장단에게만: 학번·전화번호(본인이 아직 입력하지 않았으면 없음)
-  privateInfo?: { student_no: string; phone: string };
+  privateInfo?: { student_no: string; phone: string | null };
   canEnd: boolean;
   departments: SelectOption[];
   positions: SelectOption[];
@@ -167,9 +167,8 @@ export function MemberActions({
                   name="phone"
                   label="전화번호"
                   type="tel"
-                  required
                   inputMode="tel"
-                  defaultValue={privateInfo.phone}
+                  defaultValue={privateInfo.phone ?? ""}
                 />
               </>
             ) : (

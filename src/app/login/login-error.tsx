@@ -11,7 +11,8 @@ export async function LoginError({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { error } = await searchParams;
+  const { error, deleted } = await searchParams;
+  if (deleted) return <Alert tone="info">계정을 삭제했습니다. 이용해 주셔서 감사합니다.</Alert>;
   if (typeof error !== "string") return null;
 
   const message = MESSAGES[error] ?? MESSAGES.exchange_failed;

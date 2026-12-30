@@ -811,14 +811,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "consent_version": string,"consented_at": string,"phone": string,"student_no": string,"updated_at": string,"user_id": string
+                    "consent_version": string,"consented_at": string,"phone": string | null,"student_no": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "consent_version": string,"consented_at"?: string,"phone": string,"student_no": string,"updated_at"?: string,"user_id": string
+                    "consent_version": string,"consented_at"?: string,"phone"?: string | null,"student_no": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "consent_version"?: string,"consented_at"?: string,"phone"?: string,"student_no"?: string,"updated_at"?: string,"user_id"?: string
+                    "consent_version"?: string,"consented_at"?: string,"phone"?: string | null,"student_no"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2076,6 +2076,9 @@ isOneToOne: false
 "deletable_finance_versions":
 { Args: { "p_doc_id": string }; Returns: string[]
                            },
+"delete_account":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "delete_approved_account":
 { Args: { "p_account_id": string }; Returns: undefined
                            },
@@ -2363,7 +2366,7 @@ isOneToOne: false
 { Args: { "p_consent_version": string,"p_full_name": string,"p_phone": string,"p_student_no": string }; Returns: {
               "consent_version": string,
 "consented_at": string,
-"phone": string,
+"phone": string | null,
 "student_no": string,
 "updated_at": string,
 "user_id": string

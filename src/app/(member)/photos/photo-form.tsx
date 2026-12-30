@@ -83,6 +83,10 @@ export function PhotoForm({
           />
         </fieldset>
       </form>
+      <p className="text-sm text-muted">
+        로그인한 학생 모두가 봅니다. 얼굴을 알아볼 수 있는 사람에게는 올려도
+        되는지 먼저 확인하고, 본인이 원하면 바로 지워 주세요.
+      </p>
       <PhotoEditor
         postId={postId}
         userId={userId}

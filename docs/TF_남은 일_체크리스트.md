@@ -55,10 +55,10 @@ PR에 넣지 않고 남긴 범위 (코드에 `shortcut:` 주석):
 
 | Issue | 담당 | 작업 | 1단계 리뷰 |
 |---|---|---|---|
-| [#1](https://github.com/INFOSYS-COUNCIL/council-platform/issues/1) | 강주원 | 첫 화면 문구·페이지 정보 한국어화 | 정재헌 |
-| [#2](https://github.com/INFOSYS-COUNCIL/council-platform/issues/2) | 정재헌 | 로그인 화면 접근성 점검·개선 | 강주원 |
-| [#3](https://github.com/INFOSYS-COUNCIL/council-platform/issues/3) | 이은규 | Seed 조회·positions 거부 테스트 | 조수빈 |
-| [#4](https://github.com/INFOSYS-COUNCIL/council-platform/issues/4) | 조수빈 | terms 거부 테스트 | 이은규 |
+| [#1](https://github.com/INFOSYS-COUNCIL/council-platform/issues/1) | joowon0130 | 첫 화면 문구·페이지 정보 한국어화 | jaehjung0102 |
+| [#2](https://github.com/INFOSYS-COUNCIL/council-platform/issues/2) | jaehjung0102 | 로그인 화면 접근성 점검·개선 | joowon0130 |
+| [#3](https://github.com/INFOSYS-COUNCIL/council-platform/issues/3) | elee7coder | Seed 조회·positions 거부 테스트 | goms1107 |
+| [#4](https://github.com/INFOSYS-COUNCIL/council-platform/issues/4) | goms1107 | terms 거부 테스트 | elee7coder |
 
 10/29 범위 확정: #1은 `src/app/page.tsx`, #2는 `src/app/login/**`, #3은 새 `positions_test.sql`, #4는 새 `terms_test.sql`만 다루므로 네 Issue가 동시에 시작한다. `layout.tsx`의 `lang="ko"`·사이트 제목은 리드가 이 협업 PR에서 처리했다. Issue 본문은 [초기 Issue 정리안](GitHub_Issue_초기_정리안.md)대로 리드가 GitHub에서 갱신한다.
 

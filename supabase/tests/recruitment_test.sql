@@ -83,7 +83,7 @@ select lives_ok($$ select public.set_recruitment_status((select id from ids wher
 set local request.jwt.claims = '{"sub":"b9900000-0000-0000-0000-000000000002","role":"authenticated"}';
 select throws_ok($$ select public.submit_recruitment_application((select id from ids where k = 'r'),
   array[(select id from ids where k = '사무국')], '{}') $$,
-  '55000', '먼저 내 정보(이름·학번·전화번호)를 입력해 주세요.', '내 정보가 없으면 / 지원할 수 / 없다');
+  '55000', '먼저 내 정보(이름·학번)를 입력해 주세요.', '내 정보가 없으면 / 지원할 수 / 없다');
 set local request.jwt.claims = '{"sub":"b9900000-0000-0000-0000-000000000001","role":"authenticated"}';
 select throws_ok($$ select public.submit_recruitment_application((select id from ids where k = 'r'),
   array[(select id from ids where k = '사무국'), (select id from ids where k = '사무국')],
