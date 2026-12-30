@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 
 export const DEFAULT_BRAND_COLOR = "#c73b2c";
+// globals.css의 --background, --sidebar 기본값과 같다
+export const DEFAULT_BACKGROUND_COLOR = "#f7f8fa";
+export const DEFAULT_SIDEBAR_COLOR = "#fbfcfd";
 export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export function normalizeBrandColor(value: string): string | null {
@@ -72,6 +75,28 @@ export function brandStyle(value: string): CSSProperties {
                   ? mix(color, "#ffffff", 1 - tone / 500)
                   : mix(color, "#000000", (tone - 500) / 600),
       ]),
+    ),
+  } as CSSProperties;
+}
+
+// 배경 위에는 진한 글자가 놓인다. 그 글자가 읽히는 밝기의 색만 배경으로 받는다
+export function isReadableBackground(color: string): boolean {
+  return contrast(color, "#17212f") >= 4.5;
+}
+
+// 고른 본문·메뉴 배경. 색은 그대로 쓰고 흐린 글자만 두 배경에서 읽히게 진하게 한다. 라이트 화면에만 쓴다(globals.css)
+export function backgroundStyle(
+  background: string | null,
+  sidebar: string | null,
+): CSSProperties {
+  if (!background && !sidebar) return {};
+  return {
+    ...(background && { "--site-background": background }),
+    ...(sidebar && { "--site-sidebar": sidebar }),
+    "--site-muted": readable(
+      readable("#58677b", background ?? DEFAULT_BACKGROUND_COLOR, "#000000"),
+      sidebar ?? DEFAULT_SIDEBAR_COLOR,
+      "#000000",
     ),
   } as CSSProperties;
 }

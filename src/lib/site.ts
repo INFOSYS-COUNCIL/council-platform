@@ -14,6 +14,8 @@ export async function getCouncilProfile(): Promise<{
   generation: number | null;
   dueSoonDays: number;
   brandColor: string;
+  backgroundColor: string | null;
+  sidebarColor: string | null;
   logoUrl: string;
 }> {
   "use cache";
@@ -32,6 +34,8 @@ export async function getCouncilProfile(): Promise<{
     generation: data?.council_generation ?? null,
     dueSoonDays: data?.task_due_soon_days ?? 3,
     brandColor: data?.brand_color ?? DEFAULT_BRAND_COLOR,
+    backgroundColor: data?.background_color ?? null,
+    sidebarColor: data?.sidebar_color ?? null,
     logoUrl: data?.logo_path
       ? supabase.storage.from("council-branding").getPublicUrl(data.logo_path)
           .data.publicUrl

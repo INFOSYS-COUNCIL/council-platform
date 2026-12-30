@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  backgroundStyle,
   brandStyle,
   contrast,
   DEFAULT_BRAND_COLOR,
+  isReadableBackground,
   normalizeBrandColor,
 } from "./brand";
 
@@ -53,5 +55,26 @@ describe("대표 색상", () => {
     expect(ends[0]).toBe(color);
     for (const end of ends)
       expect(contrast(end, vars["--brand-on"])).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("배경색", () => {
+  it("고르지 않으면 아무것도 바꾸지 않는다", () => {
+    expect(backgroundStyle(null, null)).toEqual({});
+  });
+  it("어두운 색은 막는다", () => {
+    expect(isReadableBackground("#ffe4d6")).toBe(true);
+    expect(isReadableBackground("#333333")).toBe(false);
+  });
+  it.each([
+    ["#ffe4d6", null],
+    [null, "#ff9f8a"],
+    ["#ff9f8a", "#d6e4ff"],
+  ])("%s·%s 위에서 흐린 글자가 읽힌다", (background, sidebar) => {
+    const vars = backgroundStyle(background, sidebar) as Record<string, string>;
+    expect(vars["--site-background"]).toBe(background ?? undefined);
+    for (const color of [background, sidebar])
+      if (color)
+        expect(contrast(vars["--site-muted"], color)).toBeGreaterThanOrEqual(4.5);
   });
 });
