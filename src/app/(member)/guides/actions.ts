@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { actionFailure, rpcErrorMessage, type ActionState } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
@@ -23,6 +24,7 @@ export async function createCouncilGuide(_prev: ActionState, formData: FormData)
     p_state_vector: initial.vector,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/pages/${data}`);
 }
 
@@ -41,5 +43,6 @@ export async function createGuide(_prev: ActionState, formData: FormData): Promi
     p_state_vector: initial.vector,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/pages/${data}`);
 }

@@ -226,17 +226,15 @@ async function MemberSidebar({
   platformName: string;
   logoUrl: string;
 }) {
-  const financeDept = membership
-    ? await financeDepartmentId(membership.termId)
-    : null;
+  const [financeDept, viewer] = await Promise.all([
+    financeDepartmentId(membership.termId),
+    membership.role === "MEMBER" && isRecruitmentViewer(),
+  ]);
   const isFinance =
-    !!membership &&
-    (membership.role === "EXECUTIVE" ||
-      (!!financeDept && membership.departmentId === financeDept));
+    membership.role === "EXECUTIVE" ||
+    (!!financeDept && membership.departmentId === financeDept);
   // 국장은 자기 국 지망자를, 열람자는 지정된 공고를 검토한다(회장단은 회장단 메뉴의 모집 관리로 간다)
-  const isReviewer =
-    membership.role === "DIRECTOR" ||
-    (membership.role === "MEMBER" && (await isRecruitmentViewer()));
+  const isReviewer = membership.role === "DIRECTOR" || viewer;
   const groups = NAV_GROUPS.map((group) => ({
     label: group.label,
     items: group.items

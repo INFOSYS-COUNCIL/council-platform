@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { SuggestionStatusBadge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/detail";
@@ -10,6 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { SUGGESTION_VISIBILITY } from "@/lib/suggestions/labels";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "내 건의",
@@ -24,9 +24,9 @@ export default function MySuggestionsPage() {
         title="내 건의"
         description="학생회에 남긴 건의와 처리 상태를 확인합니다."
       />
-      <Suspense fallback={<Skeleton className="h-48" />}>
+      <PageSuspense fallback={<Skeleton className="h-48" />}>
         <MySuggestions />
-      </Suspense>
+      </PageSuspense>
       {/* 건의하기는 이 화면에만 둔다. 목록 박스와 같은 폭으로 바로 아래에 */}
       <LinkButton href="/suggestions/new" className="min-h-14 w-full text-base">
         건의하기

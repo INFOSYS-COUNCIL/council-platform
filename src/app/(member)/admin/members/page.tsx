@@ -28,6 +28,7 @@ import { termYear } from "@/lib/dates";
 import { MemberActions } from "./member-actions";
 import { readMembers } from "./queries";
 import { sortMembers } from "./sort";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "학생회 명단",
@@ -50,9 +51,9 @@ export default function MembersPage(props: PageProps<"/admin/members">) {
           </Suspense>
         }
       />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <MembersContent searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }
@@ -60,9 +61,9 @@ export default function MembersPage(props: PageProps<"/admin/members">) {
 const ACCOUNT_FORM = (
   <div className="space-y-6">
     <p className="text-sm text-muted">{APPROVED_ACCOUNTS_INTRO}</p>
-    <Suspense fallback={<p role="status">불러오는 중…</p>}>
+    <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
       <ApprovedAccountsContent />
-    </Suspense>
+    </PageSuspense>
   </div>
 );
 

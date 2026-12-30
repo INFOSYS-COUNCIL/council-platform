@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { NewSuggestionForm } from "./new-suggestion-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "건의하기",
@@ -13,9 +13,9 @@ export default function NewSuggestionPage() {
   return (
     <div className="space-y-6">
       <PageHeader icon="chat" title="건의하기" />
-      <Suspense fallback={<Skeleton className="h-80" />}>
+      <PageSuspense fallback={<Skeleton className="h-80" />}>
         <NewSuggestion />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

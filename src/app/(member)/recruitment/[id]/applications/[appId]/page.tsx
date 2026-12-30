@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { DialogButton } from "@/components/ui/dialog-button";
@@ -12,6 +11,7 @@ import { requireRecruitmentAccess } from "../../../access";
 import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { addReview } from "../../../actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "지원서" };
 
@@ -20,9 +20,9 @@ export default function Page(
 ) {
   return (
     <div className="min-w-0 space-y-6">
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content params={props.params} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

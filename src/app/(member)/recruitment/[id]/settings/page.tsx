@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Section } from "@/components/ui/detail";
@@ -30,15 +29,16 @@ import { RecruitmentFields } from "../../recruitment-fields";
 import { termOptions } from "../../terms";
 import { ViewerPicker } from "./viewer-picker";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "모집 설정" };
 
 export default function Page(props: PageProps<"/recruitment/[id]/settings">) {
   return (
     <div className="min-w-0 space-y-6">
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content params={props.params} searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

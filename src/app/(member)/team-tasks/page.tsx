@@ -1,7 +1,6 @@
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { OverdueBadge, TaskStatusBadge } from "@/components/ui/badge";
 import { FOCUS_RING } from "@/components/ui/link-button";
@@ -17,6 +16,7 @@ import {
   type OrgPerson,
 } from "@/lib/tasks/org-chart";
 import type { TaskStatus } from "@/lib/tasks/labels";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "업무 현황",
@@ -40,9 +40,9 @@ export default function TeamTasksPage() {
   return (
     <div className="min-w-0 space-y-6">
       <PageHeader icon="chart" title="업무 현황" />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <TeamTasksContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

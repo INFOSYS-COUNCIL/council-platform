@@ -1,7 +1,6 @@
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import { requireMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { deleteTemplate, toggleTemplate } from "./actions";
 import { TemplateForm } from "./template-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "회의록 양식",
@@ -36,9 +36,9 @@ export default function TemplatesPage(props: PageProps<"/admin/templates">) {
           </SecondaryLinkButton>
         }
       />
-      <Suspense fallback={<Skeleton className="h-64" />}>
+      <PageSuspense fallback={<Skeleton className="h-64" />}>
         <TemplatesContent searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/detail";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
@@ -9,6 +8,7 @@ import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { PHOTO_MANAGER_ROLES, UUID_PATTERN } from "@/lib/photos/content";
 import { getPhotoPost } from "@/lib/photos/queries";
 import { PhotoForm } from "../../photo-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "사진 수정" };
 
@@ -16,9 +16,9 @@ export default function EditPhotoPage(
   props: PageProps<"/photos/[photoId]/edit">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <EditContent params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

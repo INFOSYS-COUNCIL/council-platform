@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/detail";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMember } from "@/lib/auth/session";
@@ -10,6 +9,7 @@ import {
 } from "@/lib/org/options";
 import { TASK_CREATE_ROLES } from "@/lib/tasks/labels";
 import { NewTaskForm } from "./new-task-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "업무 만들기",
@@ -19,9 +19,9 @@ export default function NewTaskPage() {
   return (
     <div className="space-y-6">
       <PageHeader icon="tasks" title="업무 만들기" />
-      <Suspense fallback={<Skeleton />}>
+      <PageSuspense fallback={<Skeleton />}>
         <NewTaskContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

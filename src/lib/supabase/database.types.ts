@@ -2100,6 +2100,9 @@ isOneToOne: false
 "delete_meeting_template":
 { Args: { "p_template_id": string }; Returns: undefined
                            },
+"delete_notifications":
+{ Args: { "p_id"?: string }; Returns: undefined
+                           },
 "delete_page":
 { Args: { "p_page_id": string }; Returns: undefined
                            },
@@ -2181,6 +2184,11 @@ isOneToOne: false
 "meeting_edit_amounts":
 { Args: { "p_meeting_id": string }; Returns: {
               "amount": number,"user_id": string
+            }[]
+                           },
+"meeting_updates_after":
+{ Args: { "p_after": number,"p_meeting_id": string }; Returns: {
+              "sequence_no": number,"update_bytes": string
             }[]
                            },
 "membership_responsibilities":

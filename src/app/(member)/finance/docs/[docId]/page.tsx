@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   DownloadButton,
   UploadVersionForm,
@@ -26,6 +25,7 @@ import {
 } from "@/lib/finance/labels";
 import { createClient } from "@/lib/supabase/server";
 import { changeTaskStatus } from "../../../tasks/actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "재무 문서",
@@ -37,9 +37,9 @@ export default function FinanceDocPage(
   props: PageProps<"/finance/docs/[docId]">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <FinanceDoc params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

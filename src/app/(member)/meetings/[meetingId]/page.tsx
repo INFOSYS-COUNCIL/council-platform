@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge, MeetingStatusBadge } from "@/components/ui/badge";
@@ -41,7 +40,8 @@ import {
 } from "../actions";
 import { MeetingEditorFields } from "../editor-fields";
 import { MeetingScopeFields } from "../scope-fields";
-import { MeetingEditor } from "./meeting-editor";
+import { MeetingEditor, PreloadEditor } from "./meeting-editor";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 // 브라우저 탭에 회의록 제목을 보인다. 볼 수 없는 사람에게는 RLS가 제목을 주지 않는다
 export async function generateMetadata(
@@ -64,9 +64,12 @@ export default function MeetingDetailPage(
   props: PageProps<"/meetings/[meetingId]">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
-      <MeetingDetail params={props.params} />
-    </Suspense>
+    <>
+      <PreloadEditor />
+      <PageSuspense fallback={<Skeleton />}>
+        <MeetingDetail params={props.params} />
+      </PageSuspense>
+    </>
   );
 }
 
@@ -81,6 +84,11 @@ async function MeetingDetail({
   const me = (await getCurrentUserId())!;
 
   const supabase = await createClient();
+  // 본문은 아래 조회와 함께 시작한다. 볼 수 없는 회의록이면 null이 되고, 아래에서 "찾을 수 없음"으로 끝난다
+  const body = Promise.all([
+    fetchMeetingState(supabase, meetingId),
+    fetchEditAmounts(supabase, meetingId),
+  ]).catch(() => null);
   const [meetingResult, editorsResult, rulesResult, org] = await Promise.all([
     supabase
       .from("meeting_minutes")
@@ -105,16 +113,10 @@ async function MeetingDetail({
   // 페이지는 같은 표에 있다(kind = 'PAGE'). 페이지 화면으로 보낸다
   if (meeting.kind === "PAGE") redirect(`/pages/${meeting.id}`);
 
-  let state;
-  let stats: Map<string, number>;
-  try {
-    [state, stats] = await Promise.all([
-      fetchMeetingState(supabase, meetingId),
-      fetchEditAmounts(supabase, meetingId),
-    ]);
-  } catch {
+  const loaded = await body;
+  if (!loaded)
     return <Alert>본문을 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  }
+  const [state, stats] = loaded;
 
   const nameOf = (id: string) =>
     org.members.find((m) => m.userId === id)?.name ?? "(비활성 구성원)";

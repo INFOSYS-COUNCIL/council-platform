@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge, SuggestionStatusBadge } from "@/components/ui/badge";
@@ -33,6 +32,7 @@ import {
 } from "../../../suggestions/actions";
 
 import { ReplyForm } from "./reply-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "건의 처리 상세",
@@ -44,9 +44,9 @@ export default function CouncilSuggestionPage(
   props: PageProps<"/council/suggestions/[suggestionId]">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <CouncilSuggestion params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

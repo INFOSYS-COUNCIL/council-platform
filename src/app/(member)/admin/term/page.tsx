@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +16,7 @@ import {
   setApproval,
   transitionTerm,
 } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "기수 관리" };
 const ROUTE = ADMIN_ROUTES.term;
@@ -91,9 +91,9 @@ export default function Page() {
         title="기수 관리"
         description="다음 기수로 넘기고, 지난 기수의 부서·양식을 불러옵니다."
       />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/detail";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { PHOTO_MANAGER_ROLES } from "@/lib/photos/content";
 import { PhotoForm } from "../photo-form";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "사진 올리기" };
 
 export default function NewPhotoPage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <NewPhotoContent />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

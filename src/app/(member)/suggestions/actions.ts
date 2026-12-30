@@ -49,6 +49,7 @@ export async function submitSuggestion(_prev: ActionState, formData: FormData): 
     p_visibility: visibility,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/suggestions/${data}`);
 }
 

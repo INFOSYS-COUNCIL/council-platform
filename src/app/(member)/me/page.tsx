@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,6 +7,7 @@ import { PrivateInfoForm } from "@/components/account/private-info-form";
 import { getMyPrivateInfo } from "@/lib/auth/private-info";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "내 계정",
@@ -23,9 +23,9 @@ export default function MePage() {
   return (
     <div className="max-w-xl space-y-6">
       <PageHeader icon="user" title="내 계정" />
-      <Suspense fallback={<p>계정 정보를 불러오는 중…</p>}>
+      <PageSuspense fallback={<p>계정 정보를 불러오는 중…</p>}>
         <AccountDetails />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

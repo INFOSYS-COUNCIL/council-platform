@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ManageMenu } from "@/components/ui/manage-menu";
 import { deletePage } from "../pages/actions";
 import { createCouncilGuide, createGuide } from "./actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "가이드라인",
@@ -28,9 +28,9 @@ export default function GuidesPage() {
   return (
     <div className="space-y-6">
       <PageHeader icon="book" title="가이드라인" />
-      <Suspense fallback={<Skeleton />}>
+      <PageSuspense fallback={<Skeleton />}>
         <GuidesContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

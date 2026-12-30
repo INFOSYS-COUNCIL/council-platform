@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { SuggestionStatusBadge } from "@/components/ui/badge";
@@ -10,6 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { withdrawSuggestion } from "../actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "건의 상세",
@@ -21,9 +21,9 @@ export default function SuggestionPage(
   props: PageProps<"/suggestions/[suggestionId]">,
 ) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <SuggestionDetail params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

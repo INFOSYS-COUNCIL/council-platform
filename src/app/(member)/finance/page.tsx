@@ -2,7 +2,6 @@ import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Form from "next/form";
-import { Suspense } from "react";
 import {
   FormPreviewButton,
   ImportDocButton,
@@ -38,6 +37,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { TaskStatus } from "@/lib/tasks/labels";
 import { assignFinanceDoc, setFinanceDepartment } from "./actions";
 import { ReferenceList, WorkFilters } from "./finance-list-controls";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "재무국 업무",
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
 // 업무 공간 > 재무국 업무: 양식, 참고 자료, 업무 파일 순서로 보여 준다.
 export default function FinancePage(props: PageProps<"/finance">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <FinanceContent searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 
