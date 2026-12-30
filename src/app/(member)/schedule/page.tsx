@@ -28,6 +28,7 @@ import {
   weekBars,
   weekDays,
 } from "@/lib/schedules/week";
+import { AcademicList } from "./academic-list";
 import { ColorGuideButton } from "./color-guide";
 import { NewScheduleForm, ScheduleItem } from "./schedule-parts";
 import { MiniMonth, TimeGrid, WEEKDAY_HEADERS } from "./schedule-views";
@@ -47,15 +48,16 @@ const MODES = [
   ["agenda", "월 목록", "agenda"],
 ] as const;
 type Mode = (typeof MODES)[number][0];
+type View = "all" | "tasks" | "academic";
 // 달(month) 단위로 움직이는 보기. 나머지는 날짜(date) 단위
 const BY_MONTH: readonly Mode[] = ["month", "year", "agenda"];
 // 한 주에 보여 줄 여러 날 일정 막대 줄 수. 넘치는 것은 날짜 칸의 +N으로 센다
 const MAX_LANES = 3;
 
 // 일정. 하루·주간 시간표·주간 목록·월 달력·연 달력·월 목록으로 보고, 분류(학생회 전체·회장단·국장단·국별)로 거른다.
-// 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일) 두 가지로 본다.
+// 전체 일정(행사 같은 일정)과 업무 일정(업무 시작일~마감일), 학사일정(학교 일정 목록) 세 가지로 본다.
 // 날짜를 누르면 그 날 일정이 아래에 나온다. 새 일정 추가는 버튼을 눌러야 폼이 열린다.
-// 주소: /schedule?mode=month&view=tasks&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
+// 주소: /schedule?mode=month&view=tasks|academic&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
 export default function SchedulePage(props: PageProps<"/schedule">) {
   return (
     <PageSuspense fallback={<Skeleton />}>
@@ -80,7 +82,8 @@ async function ScheduleContent({
     byMonth && typeof params.month === "string" && MONTH.test(params.month)
       ? params.month
       : selected.slice(0, 7);
-  const view = params.view === "tasks" ? "tasks" : "all";
+  const view: View =
+    params.view === "tasks" || params.view === "academic" ? params.view : "all";
   const days =
     mode === "month"
       ? monthGrid(month)
@@ -156,14 +159,14 @@ async function ScheduleContent({
   // 보기·종류·분류를 유지한 주소. 바꿀 것만 넘긴다
   const href = (over: {
     mode?: Mode;
-    view?: "all" | "tasks";
+    view?: View;
     cat?: string | null;
     month?: string;
     date?: string;
   }) => {
     const next = { mode, view, cat, ...over };
     const p = new URLSearchParams({ mode: next.mode });
-    if (next.view === "tasks") p.set("view", "tasks");
+    if (next.view !== "all") p.set("view", next.view);
     if (next.cat) p.set("cat", next.cat);
     if (next.month) p.set("month", next.month);
     if (next.date) p.set("date", next.date);
@@ -203,6 +206,41 @@ async function ScheduleContent({
       {label}
     </Link>
   );
+
+  const tabs = (
+    <nav aria-label="일정 종류" className="flex flex-wrap gap-2">
+      <PillLink
+        variant="chip"
+        href={href({ view: "all", ...here })}
+        current={view === "all"}
+      >
+        전체 일정
+      </PillLink>
+      <PillLink
+        variant="chip"
+        href={href({ view: "tasks", ...here })}
+        current={view === "tasks"}
+      >
+        업무 일정
+      </PillLink>
+      <PillLink
+        variant="chip"
+        href={href({ view: "academic", ...here })}
+        current={view === "academic"}
+      >
+        학사일정
+      </PillLink>
+    </nav>
+  );
+
+  if (view === "academic")
+    return (
+      <div className="space-y-6">
+        <PageHeader icon="calendar" title="일정" />
+        {tabs}
+        <AcademicList today={today} />
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -251,22 +289,7 @@ async function ScheduleContent({
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-2 pb-2">
-          <nav aria-label="일정 종류" className="flex gap-2">
-            <PillLink
-              variant="chip"
-              href={href({ view: "all", ...here })}
-              current={view === "all"}
-            >
-              전체 일정
-            </PillLink>
-            <PillLink
-              variant="chip"
-              href={href({ view: "tasks", ...here })}
-              current={view === "tasks"}
-            >
-              업무 일정
-            </PillLink>
-          </nav>
+          {tabs}
           {view === "all" && (
             <ViewSelect
               label="분류"
