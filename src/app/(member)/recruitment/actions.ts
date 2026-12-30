@@ -260,6 +260,21 @@ export async function setStatus(
   return done(error, STATUS_MESSAGES[action] ?? "처리했습니다.");
 }
 
+// 결과 공개 뒤 모집을 완전히 마감하거나(ended=1) 되돌린다
+export async function setEnded(
+  _previous: ActionState,
+  data: FormData,
+): Promise<ActionState> {
+  const ended = text(data, "ended") === "1";
+  const { error } = await rpc((s) =>
+    s.rpc("set_recruitment_ended", { p_id: text(data, "id"), p_ended: ended }),
+  );
+  return done(
+    error,
+    ended ? "모집을 종료했습니다." : "종료를 되돌렸습니다. 결과 공개 상태입니다.",
+  );
+}
+
 export async function addReview(
   _previous: ActionState,
   data: FormData,

@@ -106,7 +106,7 @@ async function Content({
   const { data: r } = await supabase
     .from("recruitments")
     .select(
-      "id, term_id, title, description, status, starts_at, ends_at, results_published_at, recruitment_departments(id, name, description, sort_order)",
+      "id, term_id, title, description, status, starts_at, ends_at, results_published_at, ended_at, recruitment_departments(id, name, description, sort_order)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -156,7 +156,8 @@ async function Content({
         .join(" · "),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  const editable = recruitmentPhase(r) !== "CANCELED";
+  const phase = recruitmentPhase(r);
+  const editable = phase !== "CANCELED" && phase !== "ENDED";
   const depts = [...r.recruitment_departments].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
@@ -186,7 +187,9 @@ async function Content({
             <RecruitmentFields terms={terms} value={r} />
           </ActionForm>
         ) : (
-          <p className="text-sm text-muted">취소된 공고는 고칠 수 없습니다.</p>
+          <p className="text-sm text-muted">{phase === "ENDED"
+              ? "종료한 모집은 고칠 수 없습니다. 고치려면 지원서 목록의 진행 메뉴에서 종료를 되돌려 주세요."
+              : "취소된 공고는 고칠 수 없습니다."}</p>
         )}
       </Section>
 

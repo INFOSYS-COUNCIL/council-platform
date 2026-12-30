@@ -39,7 +39,7 @@ async function Content() {
   const { data: list, error } = await supabase
     .from("recruitments")
     .select(
-      "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_applications(count)",
+      "id, title, status, starts_at, ends_at, results_published_at, ended_at, term:terms(name), recruitment_applications(count)",
     )
     .order("created_at", { ascending: false });
   const [terms, { data: depts }, { data: members }] = await Promise.all([

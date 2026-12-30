@@ -41,7 +41,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { data: r } = await supabase
     .from("recruitments")
     .select(
-      "id, title, description, status, starts_at, ends_at, results_published_at, recruitment_departments(id, name, description, sort_order), recruitment_questions(id, label, description, kind, required, max_length, options, sort_order)",
+      "id, title, description, status, starts_at, ends_at, results_published_at, ended_at, recruitment_departments(id, name, description, sort_order), recruitment_questions(id, label, description, kind, required, max_length, options, sort_order)",
     )
     .eq("id", id)
     .neq("status", "DRAFT")
@@ -59,6 +59,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         .maybeSingle();
 
   const phase = recruitmentPhase(r);
+  const announced = phase === "RESULTS" || phase === "ENDED";
   const info = await getMyPrivateInfo();
   const noPhone = !!info && info !== "missing" && !info.phone;
   const depts = [...r.recruitment_departments].sort(
@@ -95,8 +96,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         }
       />
       {phase === "CANCELED" && <Alert>취소된 모집입니다.</Alert>}
+      {phase === "ENDED" && <Alert tone="info">종료된 모집입니다.</Alert>}
 
-      {phase === "RESULTS" && submitted && (
+      {announced && submitted && (
         <ResultCard
           result={result?.result ?? null}
           department={depts.find((d) => d.id === result?.department_id)}
@@ -112,7 +114,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {/* 결과를 공개한 뒤에는 모집 국 안내가 필요 없다 */}
-      {phase !== "RESULTS" && (
+      {!announced && (
         <Section title="모집 국">
           <ul className="grid gap-2 sm:grid-cols-2">
             {depts.map((d) => (
@@ -133,14 +135,14 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       {/* 결과를 보여 줬으면 "지원서를 냈습니다"는 겹치므로 뺀다 */}
-      {app && !(phase === "RESULTS" && submitted) && (
+      {app && !(announced && submitted) && (
         <p className="text-sm text-muted">
           {submitted
             ? `지원서를 냈습니다 (마지막 수정 ${formatDateTime(app.updated_at)}).`
             : "지원을 취소했습니다."}
           {phase !== "OPEN" &&
             submitted &&
-            phase !== "RESULTS" &&
+            !announced &&
             (phase === "SCHEDULED"
               ? ` 결과는 ${formatDateTime(r.results_published_at)}에 이 화면에서 볼 수 있습니다.`
               : " 결과는 공개되면 이 화면에서 볼 수 있습니다.")}

@@ -39,7 +39,7 @@ async function Content({
   const { data: a } = await supabase
     .from("recruitment_applications")
     .select(
-      "id, recruitment_id, name, student_no, phone, status, submitted_at, updated_at, recruitment:recruitments(title, status), recruitment_choices(priority, department_id), recruitment_answers(question_id, question_label, answer)",
+      "id, recruitment_id, name, student_no, phone, status, submitted_at, updated_at, recruitment:recruitments(title, status, ended_at), recruitment_choices(priority, department_id), recruitment_answers(question_id, question_label, answer)",
     )
     .eq("id", appId)
     .eq("recruitment_id", id)
@@ -167,26 +167,28 @@ async function Content({
                 </li>
               ))}
             </ul>
-            <div className="mt-2">
-              <DialogButton label="메모 추가하기" title="메모 추가" icon="plus">
-                <ActionForm
-                  action={addReview}
-                  submitLabel="메모 남기기"
-                  className="space-y-2"
-                >
-                  <input type="hidden" name="applicationId" value={a.id} />
-                  <TextareaField
-                    id="review"
-                    label="메모"
-                    name="body"
-                    required
-                    maxLength={2000}
-                    rows={3}
-                    hint="검토한 사람끼리만 봅니다. 지우거나 고칠 수 없습니다."
-                  />
-                </ActionForm>
-              </DialogButton>
-            </div>
+            {!a.recruitment?.ended_at && (
+              <div className="mt-2">
+                <DialogButton label="메모 추가하기" title="메모 추가" icon="plus">
+                  <ActionForm
+                    action={addReview}
+                    submitLabel="메모 남기기"
+                    className="space-y-2"
+                  >
+                    <input type="hidden" name="applicationId" value={a.id} />
+                    <TextareaField
+                      id="review"
+                      label="메모"
+                      name="body"
+                      required
+                      maxLength={2000}
+                      rows={3}
+                      hint="검토한 사람끼리만 봅니다. 지우거나 고칠 수 없습니다."
+                    />
+                  </ActionForm>
+                </DialogButton>
+              </div>
+            )}
           </Section>
         </div>
       </div>
