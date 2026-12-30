@@ -89,6 +89,8 @@ export async function createTask(_prev: ActionState, formData: FormData): Promis
   });
   if (error) return actionFailure(rpcErrorMessage(error));
 
+  // 업무 현황의 창에서 만들면 그 화면에 남아 다음 사람에게 이어서 배분한다
+  if (formData.has("stay")) return done(null, "업무를 배분했습니다.");
   refresh();
   redirect(`/tasks/${data.id}`);
 }
