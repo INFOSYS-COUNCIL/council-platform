@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { normalizeBrandColor } from "@/lib/brand";
 
-// 카드뉴스와 사이트 설정에서 같은 색상 선택·HEX 입력 방식을 쓴다.
 export function ColorField({
   label,
   value,

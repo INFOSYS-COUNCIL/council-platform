@@ -41,19 +41,22 @@ function readable(color: string, background: string, target: string): string {
   return target;
 }
 
-// 모든 테마가 같은 브랜드 값을 쓰되, 글자·버튼 대비는 밝기에 맞춰 보정한다.
+// 색을 채우는 곳(버튼·그라데이션)은 고른 색 그대로 쓰고 그 위 글자를 흰색·검정 중 읽히는 쪽으로 고른다.
+// 바탕 위의 강조 글자와 다크 모드는 대비가 나오게 색을 보정한다.
 export function brandStyle(value: string): CSSProperties {
   const color = normalizeBrandColor(value) ?? DEFAULT_BRAND_COLOR;
   const light = readable(color, "#ffffff", "#000000");
+  const on = contrast(color, "#ffffff") >= 4.5 ? "#ffffff" : "#000000";
   const dark = readable(color, "#131b28", "#ffffff");
   return {
     "--brand-main": color,
+    "--brand-on": on,
     "--brand-light": light,
     "--brand-dark": dark,
     "--brand-light-hover": mix(light, "#000000", 0.15),
     "--brand-dark-hover": mix(dark, "#ffffff", 0.15),
     "--brand-soft": mix(color, "#ffffff", 0.94),
-    "--brand-gradient": `linear-gradient(135deg, ${light}, ${mix(light, "#131b28", 0.38)})`,
+    "--brand-gradient": `linear-gradient(135deg, ${color}, ${on === "#ffffff" ? mix(color, "#131b28", 0.38) : mix(color, "#ffffff", 0.38)})`,
     ...Object.fromEntries(
       [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((tone) => [
         `--color-coral-${tone}`,

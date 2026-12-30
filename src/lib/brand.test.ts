@@ -29,6 +29,7 @@ describe("대표 색상", () => {
     "#0000ff",
     "#6366f1",
     "#c73b2c",
+    "#ff8585",
   ])("%s의 라이트·다크 글자·버튼·호버 대비를 보장한다", (color) => {
     const vars = brandStyle(color) as Record<string, string>;
     expect(contrast(vars["--brand-light"], "#ffffff")).toBeGreaterThanOrEqual(
@@ -46,5 +47,11 @@ describe("대표 색상", () => {
     expect(
       contrast(vars["--brand-dark-hover"], "#131b28"),
     ).toBeGreaterThanOrEqual(4.5);
+    // 채우는 색은 고른 그대로, 그라데이션 양 끝까지 글자가 읽힌다
+    expect(vars["--brand-main"]).toBe(color);
+    const ends = vars["--brand-gradient"].match(/#[0-9a-f]{6}/g)!;
+    expect(ends[0]).toBe(color);
+    for (const end of ends)
+      expect(contrast(end, vars["--brand-on"])).toBeGreaterThanOrEqual(4.5);
   });
 });

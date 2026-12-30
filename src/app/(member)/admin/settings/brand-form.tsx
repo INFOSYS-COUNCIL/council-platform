@@ -36,7 +36,7 @@ export function BrandForm({ initialColor }: { initialColor: string }) {
           className="brand-preview overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800"
           aria-label="사이트 색상 미리보기"
         >
-          <div className="brand-gradient px-4 py-6 text-white">
+          <div className="brand-gradient px-4 py-6">
             <p className="text-xs font-medium opacity-90">미리보기</p>
             <p className="mt-2 text-xl font-semibold">
               우리 학생회의 새로운 색
@@ -54,8 +54,9 @@ export function BrandForm({ initialColor }: { initialColor: string }) {
             </div>
             <Button>주요 버튼</Button>
             <p className="text-xs text-muted">
-              라이트·다크 모드에 맞춰 글자와 강조색의 대비를 자동으로
-              조정합니다.
+              버튼과 그라데이션은 고른 색 그대로 나오고, 그 위 글자만 읽기 쉽게
+              흰색이나 검정으로 바뀝니다. 다크 모드에서는 색을 조금 밝게 조정할
+              수 있습니다.
             </p>
           </div>
         </div>

@@ -20,7 +20,7 @@ export function ResultCard({
     return (
       <section
         aria-labelledby="result-title"
-        className="brand-gradient relative isolate overflow-hidden rounded-2xl p-6 text-white shadow-lg sm:p-6"
+        className="brand-gradient relative isolate overflow-hidden rounded-2xl p-6 shadow-lg sm:p-6"
       >
         {/* 장식: 흐린 원과 작은 반짝이 */}
         <div
@@ -34,8 +34,8 @@ export function ResultCard({
           <span className="absolute bottom-10 right-1/4 size-2.5 rounded-full bg-white/50" />
           <span className="absolute top-1/2 left-1/2 size-1.5 rounded-full bg-white/60" />
         </div>
-        <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-white/85">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          <span className="inline-flex items-center gap-2 rounded-full border border-current/30 px-4 py-2">
             <Icon name="check" />
             최종 합격
           </span>
@@ -47,25 +47,25 @@ export function ResultCard({
           합격을 축하합니다!
         </h2>
         {department && (
-          <div className="mt-6 max-w-xl rounded-xl bg-white/15 p-4 backdrop-blur-sm sm:p-4">
-            <p className="text-xs font-medium tracking-wide text-white/75">
+          <div className="mt-6 max-w-xl rounded-xl border border-current/30 p-4">
+            <p className="text-xs font-medium tracking-wide">
               함께할 부서
             </p>
             <p className="mt-2 text-2xl font-semibold sm:text-3xl">
               {department.name}
             </p>
             {department.description && (
-              <p className="mt-2 text-sm whitespace-pre-wrap text-white/85">
+              <p className="mt-2 text-sm whitespace-pre-wrap">
                 {department.description}
               </p>
             )}
           </div>
         )}
-        <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/90">
+        <p className="mt-6 max-w-xl text-sm leading-relaxed">
           학생회 등록이 끝나면 이 계정으로 학생회 페이지를 쓸 수 있습니다. 첫
           모임과 활동 안내는 학생회에서 따로 연락드립니다.
         </p>
-        {published && <p className="mt-4 text-xs text-white/70">{published}</p>}
+        {published && <p className="mt-4 text-xs">{published}</p>}
       </section>
     );
 

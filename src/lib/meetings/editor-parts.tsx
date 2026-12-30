@@ -222,7 +222,7 @@ export function MeetingSlashMenu({
 const INPUT =
   "h-12 w-full rounded-lg border border-border-input bg-surface px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY =
-  "inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent disabled:opacity-60";
+  "inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-fill px-4 text-sm font-semibold text-on-accent disabled:opacity-60";
 const SECONDARY = "inline-flex min-h-12 items-center justify-center rounded-lg border border-border-input bg-surface px-4 text-sm font-semibold";
 
 const URL_PATTERN = /^https?:\/\/\S+\.\S+$/;

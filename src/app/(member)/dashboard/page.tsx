@@ -513,7 +513,7 @@ function WeekStrip({
                 {WEEKDAYS[i]}
               </span>
               <span
-                className={`mx-auto flex size-8 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-accent font-semibold text-on-accent" : ""}`}
+                className={`mx-auto flex size-8 items-center justify-center rounded-full text-sm tabular-nums ${isToday ? "bg-accent-fill font-semibold text-on-accent" : ""}`}
               >
                 {Number(day.slice(8))}
               </span>

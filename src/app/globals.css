@@ -15,7 +15,8 @@
   --accent: var(--brand-light, #b93428);
   --accent-hover: var(--brand-light-hover, #9c2c22);
   --accent-soft: var(--brand-soft, #fdf3f2);
-  --on-accent: #ffffff;
+  --accent-fill: var(--brand-main, #c73b2c);
+  --on-accent: var(--brand-on, #ffffff);
   --danger: #a63232;
   --danger-bg: #f9e8e6;
   --shade: 15 23 42;
@@ -36,6 +37,7 @@
     var(--brand-main, #c73b2c) 16%,
     var(--surface)
   );
+  --accent-fill: var(--accent);
   --on-accent: #0c111b;
   --shade: 0 0 0;
   --danger: #f0aaa6;
@@ -50,6 +52,7 @@
   --color-muted: var(--muted);
   --color-border-input: var(--border-input);
   --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
@@ -149,7 +152,7 @@ button:disabled {
   background: transparent;
 }
 .text-action-primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   font-size: 0.875rem;
   font-weight: 600;
@@ -170,7 +173,7 @@ button:disabled {
   background: var(--color-zinc-800);
 }
 [data-color-scheme="dark"] .text-action-primary {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .text-action-primary > svg {
   width: 16px;
@@ -203,6 +206,7 @@ button:disabled {
 .brand-gradient,
 .bg-coral-gradient {
   background: var(--brand-gradient, linear-gradient(135deg, #c73b2c, #76221a));
+  color: var(--brand-on, #ffffff);
 }
 .workspace-panel {
   border: 1px solid var(--color-zinc-200);
@@ -288,7 +292,6 @@ button:disabled {
   --muted: #6e4f33;
   --border-input: #9c6b3c;
   --accent: var(--brand-light);
-  --on-accent: #ffffff;
   --danger: #a63232;
   --danger-bg: #f9e8e6;
   --font-sans:
@@ -971,7 +974,7 @@ input[type="radio"]:not(.sr-only)::before {
 }
 input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 input:is([type="checkbox"], [type="radio"]):not(.sr-only):checked::before {
   scale: 1;
