@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { OverdueBadge, TaskStatusBadge } from "@/components/ui/badge";
 import { FOCUS_RING } from "@/components/ui/link-button";
@@ -8,7 +9,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { requireMember } from "@/lib/auth/session";
 import { formatDate, isOverdue, todayInSeoul } from "@/lib/dates";
-import { getTermOrgOptions } from "@/lib/org/options";
+import {
+  departmentSelectOptions,
+  getTermOrgOptions,
+  memberSelectOptions,
+} from "@/lib/org/options";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildOrgChart,
@@ -17,6 +22,7 @@ import {
 } from "@/lib/tasks/org-chart";
 import type { TaskStatus } from "@/lib/tasks/labels";
 import { PageSuspense } from "@/components/ui/page-suspense";
+import { AssignButton } from "./assign-button";
 
 export const metadata: Metadata = {
   title: "업무 현황",
@@ -66,6 +72,13 @@ async function TeamTasksContent() {
     return <Alert>업무를 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
 
   const today = todayInSeoul();
+  const options = {
+    departments: [
+      ...departmentSelectOptions(org.departments),
+      { value: "NONE", label: "담당국 없음" },
+    ],
+    members: memberSelectOptions(org.members),
+  };
   const groups = buildOrgChart<Task>(org, tasksResult.data, membership);
   const [executives, departments] =
     groups[0]?.key === "executives"
@@ -78,6 +91,7 @@ async function TeamTasksContent() {
         <section aria-labelledby="org-executives" className="mx-auto max-w-xl">
           <GroupCard
             group={executives}
+            options={options}
             today={today}
             headingId="org-executives"
           />
@@ -97,7 +111,12 @@ async function TeamTasksContent() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {departments.map((g) => (
             <section key={g.key} aria-labelledby={`org-${g.key}`}>
-              <GroupCard group={g} today={today} headingId={`org-${g.key}`} />
+              <GroupCard
+                group={g}
+                options={options}
+                today={today}
+                headingId={`org-${g.key}`}
+              />
             </section>
           ))}
         </div>
@@ -106,12 +125,19 @@ async function TeamTasksContent() {
   );
 }
 
+type AssignOptions = Pick<
+  ComponentProps<typeof AssignButton>,
+  "departments" | "members"
+>;
+
 function GroupCard({
   group,
+  options,
   today,
   headingId,
 }: {
   group: OrgGroup<Task>;
+  options: AssignOptions;
   today: string;
   headingId: string;
 }) {
@@ -138,7 +164,16 @@ function GroupCard({
       ) : (
         <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
           {group.people.map((p) => (
-            <PersonRow key={p.userId} person={p} today={today} />
+            <PersonRow key={p.userId} person={p} today={today}>
+              <AssignButton
+                {...options}
+                name={p.name}
+                userId={p.userId}
+                defaultDepartmentId={
+                  group.key === "executives" ? "NONE" : group.key
+                }
+              />
+            </PersonRow>
           ))}
         </ul>
       )}
@@ -159,9 +194,11 @@ function GroupCard({
 function PersonRow({
   person,
   today,
+  children,
 }: {
   person: OrgPerson<Task>;
   today: string;
+  children: ReactNode;
 }) {
   const overdue = person.tasks.filter((t) =>
     isOverdue(t.due_date, false, today),
@@ -169,10 +206,10 @@ function PersonRow({
   // 국원은 국장 아래에 들여 써서 조직도처럼 보이게 한다
   const indent = person.role === "MEMBER" ? "pl-6" : "pl-4";
   return (
-    <li>
+    <li className="relative">
       <details className="group">
         <summary
-          className={`flex cursor-pointer list-none items-center justify-between gap-2 py-2 pr-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${indent} ${FOCUS_RING}`}
+          className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 py-2 pr-14 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 ${indent} ${FOCUS_RING}`}
         >
           <span className="flex min-w-0 items-center gap-2">
             {person.role === "MEMBER" && (
@@ -210,6 +247,7 @@ function PersonRow({
           <TaskList tasks={person.tasks} today={today} />
         )}
       </details>
+      {children}
     </li>
   );
 }

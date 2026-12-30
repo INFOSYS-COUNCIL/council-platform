@@ -1,7 +1,7 @@
 "use client";
 
 import { DateTimePicker } from "@/components/ui/date-time-picker";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import {
   SelectField,
   MultiSelectField,
@@ -26,17 +26,25 @@ export function NewTaskForm({
   departments,
   members,
   defaultDepartmentId,
+  assigneeId,
 }: {
   departments: SelectOption[];
   members: SelectOption[];
   defaultDepartmentId: string;
+  // 창에서 특정 사람에게 배분할 때. 만든 뒤 상세로 가지 않고 창만 닫는다
+  assigneeId?: string;
 }) {
   const [state, formAction] = useActionState(createTask, initialActionState);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.status === "success") formRef.current?.closest("dialog")?.close();
+  }, [state]);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   // 실패하면 입력한 값을 그대로 두도록 defaultValue는 처음 한 번만 쓰인다
   return (
-    <form action={formAction} onSubmit={keepInput(formAction)} className="max-w-2xl space-y-6">
+    <form ref={formRef} action={formAction} onSubmit={keepInput(formAction)} className={`space-y-6 ${assigneeId ? "" : "max-w-2xl"}`}>
+      {assigneeId && <input type="hidden" name="stay" value="1" />}
       <TextField label="제목" name="title" required maxLength={100} error={errors.title} />
       <TextareaField
         label="설명"
@@ -59,6 +67,7 @@ export function NewTaskForm({
           label="담당자"
           name="assignee_ids"
           options={members}
+          defaultValue={assigneeId ? [assigneeId] : []}
           hint="여러 명을 선택할 수 있습니다. 비워 두면 담당자 없이 만듭니다."
           error={errors.assignee_ids}
         />
