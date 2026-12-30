@@ -186,7 +186,7 @@ async function MemberShell({ children }: { children: ReactNode }) {
       {/* 넓은 화면 오른쪽의 배경 장식(빛 번짐·고리·구름). coral 색은 회장단이 고른 대표 색상을 따른다. 자체 그림이 있는 테마에서는 숨긴다 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-y-0 right-0 -z-10 w-[30vw] overflow-hidden max-xl:hidden in-data-[theme=maple]:hidden in-data-[theme=rift]:hidden"
+        className="workspace-decor pointer-events-none fixed inset-y-0 right-0 -z-10 w-[30vw] overflow-hidden max-xl:hidden in-data-[theme=maple]:hidden in-data-[theme=rift]:hidden"
       >
         <div className="absolute -top-24 -right-24 size-96 rounded-full bg-gradient-to-br from-coral-400/35 to-coral-200/20 blur-2xl dark:from-coral-700/20 dark:to-coral-700/10" />
         <div className="absolute top-1/3 -right-40 size-[28rem] rounded-full border-[3rem] border-coral-200/40 dark:border-coral-700/15" />

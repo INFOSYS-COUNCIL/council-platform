@@ -1149,14 +1149,14 @@ isOneToOne: false
                   ]
                 },"site_settings": {
                   Row: {
-                    "brand_color": string,"council_generation": number | null,"council_name": string,"id": boolean,"logo_path": string | null,"task_due_soon_days": number,"updated_at": string
+                    "background_color": string | null,"brand_color": string,"council_generation": number | null,"council_name": string,"id": boolean,"logo_path": string | null,"sidebar_color": string | null,"task_due_soon_days": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
+                    "background_color"?: string | null,"brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"sidebar_color"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
+                    "background_color"?: string | null,"brand_color"?: string,"council_generation"?: number | null,"council_name"?: string,"id"?: boolean,"logo_path"?: string | null,"sidebar_color"?: string | null,"task_due_soon_days"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -2351,11 +2351,13 @@ isOneToOne: false
       } },
 "set_council_generation":
 { Args: { "p_generation": number }; Returns: {
-              "brand_color": string,
+              "background_color": string | null,
+"brand_color": string,
 "council_generation": number | null,
 "council_name": string,
 "id": boolean,
 "logo_path": string | null,
+"sidebar_color": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -2367,11 +2369,13 @@ isOneToOne: false
       } },
 "set_council_name":
 { Args: { "p_name": string }; Returns: {
-              "brand_color": string,
+              "background_color": string | null,
+"brand_color": string,
 "council_generation": number | null,
 "council_name": string,
 "id": boolean,
 "logo_path": string | null,
+"sidebar_color": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -2512,12 +2516,14 @@ isOneToOne: false
 { Args: { "p_action": string,"p_id": string }; Returns: undefined
                            },
 "set_site_brand_color":
-{ Args: { "p_color": string }; Returns: {
-              "brand_color": string,
+{ Args: { "p_background"?: string,"p_color": string,"p_sidebar"?: string }; Returns: {
+              "background_color": string | null,
+"brand_color": string,
 "council_generation": number | null,
 "council_name": string,
 "id": boolean,
 "logo_path": string | null,
+"sidebar_color": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -2529,11 +2535,13 @@ isOneToOne: false
       } },
 "set_site_logo":
 { Args: { "p_path": string }; Returns: {
-              "brand_color": string,
+              "background_color": string | null,
+"brand_color": string,
 "council_generation": number | null,
 "council_name": string,
 "id": boolean,
 "logo_path": string | null,
+"sidebar_color": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }
@@ -2573,11 +2581,13 @@ isOneToOne: false
       } },
 "set_task_due_soon_days":
 { Args: { "p_days": number }; Returns: {
-              "brand_color": string,
+              "background_color": string | null,
+"brand_color": string,
 "council_generation": number | null,
 "council_name": string,
 "id": boolean,
 "logo_path": string | null,
+"sidebar_color": string | null,
 "task_due_soon_days": number,
 "updated_at": string
             }

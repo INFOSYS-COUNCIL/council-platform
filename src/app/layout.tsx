@@ -5,7 +5,7 @@ import {
   Noto_Serif_KR,
 } from "next/font/google";
 import { getCouncilProfile, getPlatformName } from "@/lib/site";
-import { brandStyle } from "@/lib/brand";
+import { backgroundStyle, brandStyle } from "@/lib/brand";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { Suspense } from "react";
 import { StudentViewExit } from "@/components/account/student-view-exit";
@@ -40,12 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { brandColor } = await getCouncilProfile();
+  const { brandColor, backgroundColor, sidebarColor } =
+    await getCouncilProfile();
   return (
     <html
       lang="ko"
       suppressHydrationWarning
-      style={brandStyle(brandColor)}
+      style={{
+        ...brandStyle(brandColor),
+        ...backgroundStyle(backgroundColor, sidebarColor),
+      }}
+      data-site-background={backgroundColor ? "" : undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${gaonFont.variable} h-full antialiased`}
     >
       <head>
