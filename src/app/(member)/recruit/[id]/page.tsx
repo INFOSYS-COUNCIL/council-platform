@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/detail";
 import { SelectField } from "@/components/ui/form-field";
 import { QUESTION_CARD, QuestionFields } from "../question-fields";
 import { PageHeader } from "@/components/ui/page-header";
+import { getMyPrivateInfo } from "@/lib/auth/private-info";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { LinkButton } from "@/components/ui/link-button";
 import { formatDateTime } from "@/lib/dates";
@@ -58,6 +59,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         .maybeSingle();
 
   const phase = recruitmentPhase(r);
+  const info = await getMyPrivateInfo();
+  const noPhone = !!info && info !== "missing" && !info.phone;
   const depts = [...r.recruitment_departments].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
@@ -160,7 +163,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </Section>
       )}
 
-      {phase === "OPEN" && userId && (
+      {phase === "OPEN" && userId && noPhone && (
+        <Section title="지원하기">
+          <p className="text-sm text-muted">
+            면접과 결과를 안내하려면 전화번호가 필요합니다. 내 계정에서 전화번호를
+            저장한 뒤 지원해 주세요.
+          </p>
+          <LinkButton href="/me">전화번호 입력하기</LinkButton>
+        </Section>
+      )}
+
+      {phase === "OPEN" && userId && !noPhone && (
         <Section title={submitted ? "지원서 수정" : "지원하기"}>
           <ActionForm
             key={app?.updated_at ?? "new"}
@@ -203,6 +216,21 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               </div>
             </fieldset>
             <QuestionFields questions={questions} answer={answer} />
+            <div className="space-y-2 rounded-xl border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+              <label className="flex items-start gap-2 font-medium">
+                <input type="checkbox" name="consent" required defaultChecked={submitted} />
+                지원서 개인정보 수집·이용에 동의합니다 (필수)
+              </label>
+              <p className="pl-6 text-muted">
+                이름·학번·이메일·전화번호와 답변을 구성원 선발과 결과 안내에 쓰고,
+                결과 발표일부터 5년 동안 보관한 뒤 지웁니다. 회장단과 지원한 국의
+                국장, 지정된 검토자가 봅니다. 동의하지 않을 수 있지만, 그러면 지원할
+                수 없습니다.{" "}
+                <a href="/privacy" target="_blank" className="underline">
+                  개인정보처리방침
+                </a>
+              </p>
+            </div>
           </ActionForm>
         </Section>
       )}

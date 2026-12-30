@@ -6,10 +6,10 @@
 
 | Issue | 담당 → 1단계 리뷰 | 브랜치 | 수정 가능한 파일 | 추가 강의 |
 |---|---|---|---|---|
-| #1 첫 화면 문구와 페이지 정보 한국어로 바꾸기 | 강주원 → 정재헌 | `feat/1-home-copy` | `src/app/page.tsx`만 | Next.js 화면 구조 · React UI |
-| #2 로그인 화면 접근성 점검과 개선 | 정재헌 → 강주원 | `feat/2-login-a11y` | `src/app/login/**`만 | React UI (접근성) |
-| #3 Seed 데이터 조회하고 직책 거부 테스트 추가 | 이은규 → 조수빈 | `test/3-positions-deny` | 새 `supabase/tests/positions_test.sql`만 | 디버깅·테스트 · 인증·권한 |
-| #4 기수 데이터 규칙 거부 테스트 추가 | 조수빈 → 이은규 | `test/4-terms-deny` | 새 `supabase/tests/terms_test.sql`만 | 디버깅·테스트 · 인증·권한 |
+| #1 첫 화면 문구와 페이지 정보 한국어로 바꾸기 | joowon0130 → jaehjung0102 | `feat/1-home-copy` | `src/app/page.tsx`만 | Next.js 화면 구조 · React UI |
+| #2 로그인 화면 접근성 점검과 개선 | jaehjung0102 → joowon0130 | `feat/2-login-a11y` | `src/app/login/**`만 | React UI (접근성) |
+| #3 Seed 데이터 조회하고 직책 거부 테스트 추가 | elee7coder → goms1107 | `test/3-positions-deny` | 새 `supabase/tests/positions_test.sql`만 | 디버깅·테스트 · 인증·권한 |
+| #4 기수 데이터 규칙 거부 테스트 추가 | goms1107 → elee7coder | `test/4-terms-deny` | 새 `supabase/tests/terms_test.sql`만 | 디버깅·테스트 · 인증·권한 |
 
 ## #1 · 첫 화면
 

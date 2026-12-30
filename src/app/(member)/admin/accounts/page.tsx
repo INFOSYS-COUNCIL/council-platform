@@ -1,5 +1,6 @@
 import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
+import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { formatDateTime } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { PageSuspense } from "@/components/ui/page-suspense";
+import { deleteAccount } from "./actions";
 
 export const metadata: Metadata = { title: "전체 계정" };
 const ROUTE = ADMIN_ROUTES.accounts;
@@ -252,6 +254,18 @@ function Detail({ a }: { a: Account }) {
           </div>
         ))}
       </dl>
+      {/* 활동 중인 구성원은 소속을 먼저 종료해야 한다(DB도 막는다) */}
+      {!a.role && (
+        <ActionForm
+          action={deleteAccount}
+          submitLabel="계정 삭제"
+          pendingLabel="삭제 중…"
+          variant="secondary"
+          confirmMessage={`${a.name ?? a.email}의 이메일·이름·학번·전화번호와 지원서를 지웁니다. 본인이 요청한 경우에만 삭제해 주세요. 되돌릴 수 없습니다.`}
+        >
+          <input type="hidden" name="userId" value={a.id} />
+        </ActionForm>
+      )}
     </DialogButton>
   );
 }
