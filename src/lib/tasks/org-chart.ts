@@ -26,7 +26,8 @@ export function buildOrgChart<T extends OrgTask>(
       key: "executives",
       title: "회장단",
       people: org.members.filter((m) => m.role === "EXECUTIVE").map(person),
-      unassigned: [],
+      // 담당 국도 담당자도 없는 업무는 회장단이 배분한다
+      unassigned: tasks.filter((t) => t.department_id === null && t.assignees.length === 0),
     });
   }
   const departments =

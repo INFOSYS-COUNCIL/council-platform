@@ -29,6 +29,12 @@ describe("buildOrgChart", () => {
     expect(groups[1].unassigned.map((t) => t.id)).toEqual(["t2"]);
   });
 
+  it("담당 국도 담당자도 없는 업무는 회장단 묶음에 나온다", () => {
+    const loose = [{ id: "loose", assignees: [], department_id: null }];
+    expect(buildOrgChart(org, loose, { role: "EXECUTIVE", departmentId: null })[0].unassigned).toEqual(loose);
+    expect(buildOrgChart(org, loose, { role: "DIRECTOR", departmentId: "pr" })[0].unassigned).toEqual([]);
+  });
+
   it("국장은 자기 국만 본다", () => {
     const groups = buildOrgChart(org, tasks, { role: "DIRECTOR", departmentId: "pr" });
     expect(groups.map((g) => g.title)).toEqual(["홍보국"]);
