@@ -81,7 +81,6 @@ const NAV_GROUPS = [
         also: ["/admin/templates"],
       },
       { href: "/pages", label: "페이지", icon: "pages", memberOnly: true },
-      { href: "/cards", label: "카드뉴스", icon: "image", memberOnly: true },
       { href: "/photos", label: "갤러리", icon: "image", memberOnly: false },
     ],
   },

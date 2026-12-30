@@ -43,7 +43,6 @@ type Summary = Record<
   | "departments"
   | "positions"
   | "meeting_templates"
-  | "card_templates"
   | "finance_forms"
   | "guides",
   number
@@ -60,11 +59,6 @@ const IMPORT_CHOICES = [
     value: "meeting_templates",
     label: "회의록 양식",
     count: (s: Summary) => `${s.meeting_templates}개`,
-  },
-  {
-    value: "card_templates",
-    label: "카드뉴스 틀",
-    count: (s: Summary) => `${s.card_templates}개 · 배경·글꼴 파일 포함`,
   },
   {
     value: "finance_forms",
