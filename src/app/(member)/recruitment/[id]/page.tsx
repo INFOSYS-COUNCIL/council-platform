@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ui/action-form";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import { QuestionFields } from "../../recruit/question-fields";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,7 +22,7 @@ import { requireRecruitmentAccess } from "../access";
 import { formatDateTime } from "@/lib/dates";
 import { PHASE_LABELS, PHASE_TONES, recruitmentPhase } from "@/lib/recruitment";
 import { createClient } from "@/lib/supabase/server";
-import { addApplication, reopenRecruitment, setStatus } from "../actions";
+import { addApplication, reopenRecruitment, setEnded, setStatus } from "../actions";
 import { RegisterPassedForm } from "./register-passed-form";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
@@ -53,7 +54,7 @@ async function Content({
   const { data: r } = await supabase
     .from("recruitments")
     .select(
-      "id, title, status, starts_at, ends_at, results_published_at, term:terms(name), recruitment_departments(id, name, sort_order), recruitment_questions(id, label, description, kind, required, max_length, options, sort_order)",
+      "id, title, status, starts_at, ends_at, results_published_at, ended_at, term:terms(name), recruitment_departments(id, name, sort_order), recruitment_questions(id, label, description, kind, required, max_length, options, sort_order)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -73,7 +74,9 @@ async function Content({
     isExecutive && phase === "RESULTS"
       ? await supabase.rpc("recruitment_passed_list", { p_id: r.id })
       : { data: null };
-  const editable = isExecutive && phase !== "CANCELED";
+  const unregistered = (passed ?? []).filter((p) => !p.registered).length;
+  const editable =
+    isExecutive && phase !== "CANCELED" && phase !== "ENDED";
   const depts = [...r.recruitment_departments].sort(
     (a, b) => a.sort_order - b.sort_order,
   );
@@ -178,7 +181,24 @@ async function Content({
           "모집을 취소할까요? 되돌릴 수 없습니다.",
         ),
       ]
-    : [];
+    : isExecutive && phase === "ENDED"
+      ? [
+          {
+            key: "unend",
+            label: "종료 되돌리기",
+            content: (
+              <ActionForm action={setEnded} submitLabel="종료 되돌리기">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="ended" value="0" />
+                <p className="text-sm">
+                  결과 공개 상태로 되돌립니다. 학생 모집 목록에 공고가 다시
+                  보이고, 합격자 등록과 설정을 다시 할 수 있습니다.
+                </p>
+              </ActionForm>
+            ),
+          },
+        ]
+      : [];
 
   return (
     <>
@@ -211,7 +231,7 @@ async function Content({
             )}
             {phase !== "DRAFT" && (
               <LinkButton href={`/recruitment/${r.id}/interview`} icon="user">
-                {phase === "RESULTS" || phase === "SCHEDULED"
+                {["RESULTS", "SCHEDULED", "ENDED"].includes(phase)
                   ? "면접 기록"
                   : "면접 관리"}
               </LinkButton>
@@ -342,6 +362,30 @@ async function Content({
                       })),
                   }))}
                 />
+              </DialogButton>
+            )}
+            {isExecutive && phase === "RESULTS" && (
+              <DialogButton
+                label="모집 종료"
+                title="모집을 종료할까요?"
+                kind="confirm"
+                icon="check"
+              >
+                {unregistered > 0 && (
+                  <Alert tone="warning">
+                    아직 학생회에 등록하지 않은 합격자가 {unregistered}명
+                    있습니다. 종료하면 등록할 수 없으니 먼저 등록해 주세요.
+                  </Alert>
+                )}
+                <p className="text-sm">
+                  학생 모집 목록에서 공고가 사라지고, 지원했던 사람만 자기
+                  결과를 계속 볼 수 있습니다. 지원서와 면접 기록은 읽기만 할 수
+                  있습니다. 진행 메뉴에서 되돌릴 수 있습니다.
+                </p>
+                <ActionForm action={setEnded} submitLabel="모집 종료">
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="ended" value="1" />
+                </ActionForm>
               </DialogButton>
             )}
             {actions.length > 0 && (
