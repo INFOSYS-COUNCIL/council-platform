@@ -217,6 +217,10 @@ function FileField({ label = ".xlsx 파일" }: { label?: string }) {
         accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         className="block w-full text-sm file:mr-2 file:rounded-lg file:border file:border-border-input file:bg-surface file:px-4 file:py-2"
       />
+      <span className="block text-sm font-normal text-muted">
+        주민등록번호가 적힌 파일은 올리지 마세요. 계좌번호 등이 있으면 민감으로
+        표시해 주세요.
+      </span>
     </label>
   );
 }

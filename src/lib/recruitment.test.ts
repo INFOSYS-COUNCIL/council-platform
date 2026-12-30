@@ -6,6 +6,7 @@ const base = {
   starts_at: "2026-12-01T00:00:00+09:00",
   ends_at: "2026-12-10T00:00:00+09:00",
   results_published_at: null,
+  ended_at: null,
 };
 
 describe("recruitmentPhase", () => {
@@ -19,6 +20,9 @@ describe("recruitmentPhase", () => {
     expect(
       recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z" }, new Date("2026-12-10T00:00:00Z")),
     ).toBe("SCHEDULED");
+    expect(
+      recruitmentPhase({ ...base, results_published_at: "2026-12-11T00:00:00Z", ended_at: "2026-12-12T00:00:00Z" }),
+    ).toBe("ENDED");
     expect(recruitmentPhase({ ...base, status: "DRAFT" })).toBe("DRAFT");
     expect(recruitmentPhase({ ...base, status: "CANCELED" })).toBe("CANCELED");
   });

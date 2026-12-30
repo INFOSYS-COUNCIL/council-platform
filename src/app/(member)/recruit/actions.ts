@@ -22,6 +22,8 @@ export async function submitApplication(
     .map((v) => String(v ?? ""))
     .filter(Boolean);
   if (choices.length === 0) return actionFailure("1지망을 골라 주세요.");
+  if (data.get("consent") !== "on")
+    return actionFailure("지원서 개인정보 수집·이용에 동의해 주세요.");
   const answers = readAnswers(data);
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_recruitment_application", {

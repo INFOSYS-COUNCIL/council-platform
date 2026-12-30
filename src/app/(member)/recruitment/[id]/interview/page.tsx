@@ -76,7 +76,7 @@ async function Content({
   const { data: r } = await supabase
     .from("recruitments")
     .select(
-      "id, title, status, starts_at, ends_at, results_published_at, recruitment_departments(id, name, sort_order)",
+      "id, title, status, starts_at, ends_at, results_published_at, ended_at, recruitment_departments(id, name, sort_order)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -118,7 +118,7 @@ async function Content({
   const phase = recruitmentPhase(r);
   // 결과를 발표하면 면접 기록은 읽기만 한다(DB도 막는다)
   // 면접을 끝내면(결과 공개 예정 포함) 기록은 읽기만 한다
-  const readOnly = phase === "RESULTS" || phase === "SCHEDULED";
+  const readOnly = ["RESULTS", "SCHEDULED", "ENDED"].includes(phase);
   const editable = isExecutive && phase !== "CANCELED" && !readOnly;
   const canDecide = editable && r.status === "PUBLISHED";
   const depts = [...r.recruitment_departments].sort(

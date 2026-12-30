@@ -811,14 +811,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "consent_version": string,"consented_at": string,"phone": string,"student_no": string,"updated_at": string,"user_id": string
+                    "consent_version": string,"consented_at": string,"phone": string | null,"student_no": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "consent_version": string,"consented_at"?: string,"phone": string,"student_no": string,"updated_at"?: string,"user_id": string
+                    "consent_version": string,"consented_at"?: string,"phone"?: string | null,"student_no": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "consent_version"?: string,"consented_at"?: string,"phone"?: string,"student_no"?: string,"updated_at"?: string,"user_id"?: string
+                    "consent_version"?: string,"consented_at"?: string,"phone"?: string | null,"student_no"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1143,14 +1143,14 @@ isOneToOne: false
                   ]
                 },"recruitments": {
                   Row: {
-                    "created_at": string,"created_by": string,"description": string,"ends_at": string,"id": string,"results_published_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["recruitment_status"],"term_id": string,"title": string,"updated_at": string
+                    "created_at": string,"created_by": string,"description": string,"ended_at": string | null,"ends_at": string,"id": string,"results_published_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["recruitment_status"],"term_id": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"description"?: string,"ends_at": string,"id"?: string,"results_published_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["recruitment_status"],"term_id": string,"title": string,"updated_at"?: string
+                    "created_at"?: string,"created_by": string,"description"?: string,"ended_at"?: string | null,"ends_at": string,"id"?: string,"results_published_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["recruitment_status"],"term_id": string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"description"?: string,"ends_at"?: string,"id"?: string,"results_published_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["recruitment_status"],"term_id"?: string,"title"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string,"description"?: string,"ended_at"?: string | null,"ends_at"?: string,"id"?: string,"results_published_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["recruitment_status"],"term_id"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2076,6 +2076,9 @@ isOneToOne: false
 "deletable_finance_versions":
 { Args: { "p_doc_id": string }; Returns: string[]
                            },
+"delete_account":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "delete_approved_account":
 { Args: { "p_account_id": string }; Returns: undefined
                            },
@@ -2363,7 +2366,7 @@ isOneToOne: false
 { Args: { "p_consent_version": string,"p_full_name": string,"p_phone": string,"p_student_no": string }; Returns: {
               "consent_version": string,
 "consented_at": string,
-"phone": string,
+"phone": string | null,
 "student_no": string,
 "updated_at": string,
 "user_id": string
@@ -2566,6 +2569,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_recruitment_ended":
+{ Args: { "p_ended": boolean,"p_id": string }; Returns: undefined
+                           },
 "set_recruitment_interview_done":
 { Args: { "p_application_id": string,"p_done": boolean }; Returns: undefined
                            },

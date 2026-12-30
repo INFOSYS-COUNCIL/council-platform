@@ -42,7 +42,7 @@ async function Content() {
   const [{ data: list, error }, { data: mine }] = await Promise.all([
     supabase
       .from("recruitments")
-      .select("id, title, status, starts_at, ends_at, results_published_at")
+      .select("id, title, status, starts_at, ends_at, results_published_at, ended_at")
       .eq("status", "PUBLISHED")
       .order("starts_at", { ascending: false }),
     userId
@@ -54,19 +54,21 @@ async function Content() {
   ]);
   if (error)
     return <Alert>모집 공고를 불러오지 못했습니다. 다시 시도해 주세요.</Alert>;
-  if (!list || list.length === 0)
+  const applied = new Map(
+    (mine ?? []).map((a) => [a.recruitment_id, a.status]),
+  );
+  // 종료한 모집은 지원했던 사람에게만 남겨 자기 결과를 볼 수 있게 한다
+  const shown = (list ?? []).filter((r) => !r.ended_at || applied.has(r.id));
+  if (shown.length === 0)
     return (
       <EmptyState
         title="모집 공고가 없습니다"
         description="모집이 열리면 여기에 공고가 올라옵니다."
       />
     );
-  const applied = new Map(
-    (mine ?? []).map((a) => [a.recruitment_id, a.status]),
-  );
   return (
     <ul className="grid gap-2">
-      {sortRecruitments(list).map((r) => {
+      {sortRecruitments(shown).map((r) => {
         const phase = recruitmentPhase(r);
         const my = applied.get(r.id);
         return (

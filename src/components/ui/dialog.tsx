@@ -82,7 +82,7 @@ export function Dialog({
         )
           e.currentTarget.close();
       }}
-      className="sheet"
+      className="sheet text-left whitespace-normal"
     >
       <div className="sheet-in">
         <div

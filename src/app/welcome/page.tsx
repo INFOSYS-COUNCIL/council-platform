@@ -44,11 +44,17 @@ async function WelcomeContent({
   if (info && info !== "missing")
     redirect(next || homePathFor(!!(await getRealMembership())));
   const supabase = await createClient();
-  const [{ data: profile }, { name, logoUrl }] = await Promise.all([
+  // 동의 문구가 바뀌어 다시 온 사람은 전에 적은 정보를 그대로 보여 준다
+  const [{ data: profile }, { data: saved }, { name, logoUrl }] = await Promise.all([
     supabase
       .from("profiles")
       .select("display_name")
       .eq("id", userId)
+      .maybeSingle(),
+    supabase
+      .from("profile_private")
+      .select("student_no, phone")
+      .eq("user_id", userId)
       .maybeSingle(),
     getCouncilProfile(),
   ]);
@@ -60,7 +66,9 @@ async function WelcomeContent({
           {name}에 오신 것을 환영합니다
         </h1>
         <p className="text-sm text-muted">
-          처음 한 번만 이름·학번·전화번호를 입력해 주세요.
+          {saved
+            ? "개인정보처리방침이 바뀌었습니다. 내용을 확인하고 다시 동의해 주세요."
+            : "처음 한 번만 이름과 학번을 입력해 주세요."}
         </p>
       </div>
       <PrivateInfoForm
@@ -68,8 +76,8 @@ async function WelcomeContent({
         next={next}
         initial={{
           name: profile?.display_name ?? "",
-          studentNo: "",
-          phone: "",
+          studentNo: saved?.student_no ?? "",
+          phone: saved?.phone ?? "",
           consented: false,
         }}
       />

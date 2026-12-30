@@ -159,6 +159,14 @@ export default function Home() {
             >
               <PublicOrg />
             </Suspense>
+            <p className="text-center">
+              <Link
+                href="/privacy"
+                className={`inline-flex min-h-12 items-center text-sm text-muted underline ${FOCUS_RING}`}
+              >
+                개인정보처리방침
+              </Link>
+            </p>
           </div>
         </section>
       </SectionPager>
