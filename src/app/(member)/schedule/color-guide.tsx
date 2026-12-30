@@ -32,7 +32,7 @@ export function ColorGuideButton({ departments }: { departments: { id: string; n
           />
         )}
         <ColorList
-          title="업무 일정 (자동으로 정해짐)"
+          title="업무일정 (자동으로 정해짐)"
           rows={TASK_STATUS_ORDER.map((status) => {
             const c = SCHEDULE_COLORS[TASK_STATUS_COLORS[status]];
             return { key: status, dot: c.dot, name: c.label, text: `업무 상태가 "${TASK_STATUS_LABELS[status]}"인 업무` };
