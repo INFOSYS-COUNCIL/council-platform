@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -19,9 +18,10 @@ import {
 } from "@/lib/org/options";
 import { PAGE_SCOPE_LABELS, type PageScope } from "@/lib/pages/labels";
 import { createClient } from "@/lib/supabase/server";
-import { MeetingEditor } from "../../meetings/[meetingId]/meeting-editor";
+import { MeetingEditor, PreloadEditor } from "../../meetings/[meetingId]/meeting-editor";
 import { deletePage, updatePage } from "../actions";
 import { PageFields } from "../page-fields";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "페이지",
@@ -33,9 +33,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // 제목·태그·공개 범위 수정과 삭제는 만든 사람 또는 회장단(DB 함수가 다시 검사한다).
 export default function PageDetailPage(props: PageProps<"/pages/[pageId]">) {
   return (
-    <Suspense fallback={<Skeleton />}>
-      <PageDetail params={props.params} />
-    </Suspense>
+    <>
+      <PreloadEditor />
+      <PageSuspense fallback={<Skeleton />}>
+        <PageDetail params={props.params} />
+      </PageSuspense>
+    </>
   );
 }
 
@@ -46,6 +49,8 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
   const me = (await getCurrentUserId())!;
 
   const supabase = await createClient();
+  // 본문은 아래 조회와 함께 시작한다. 볼 수 없는 페이지면 null이 되고, 아래에서 "찾을 수 없음"으로 끝난다
+  const body = fetchMeetingState(supabase, pageId).catch(() => null);
   const [pageResult, rulesResult, org] = await Promise.all([
     supabase
       .from("meeting_minutes")
@@ -66,12 +71,9 @@ async function PageDetail({ params }: { params: Promise<{ pageId: string }> }) {
   if (!page) notFound();
   if (page.kind !== "PAGE") redirect(`/meetings/${page.id}`);
 
-  let state;
-  try {
-    state = await fetchMeetingState(supabase, pageId);
-  } catch {
+  const state = await body;
+  if (!state)
     return <Alert>본문을 불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  }
 
   const rules = rulesResult.data;
   const scope: PageScope = rules.some((r) => r.subject_type === "USER")

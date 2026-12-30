@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Section, Skeleton } from "@/components/ui/detail";
 import { DialogButton } from "@/components/ui/dialog-button";
@@ -32,6 +31,7 @@ import {
 import { ColorGuideButton } from "./color-guide";
 import { NewScheduleForm, ScheduleItem } from "./schedule-parts";
 import { MiniMonth, TimeGrid, WEEKDAY_HEADERS } from "./schedule-views";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "일정",
@@ -58,9 +58,9 @@ const MAX_LANES = 3;
 // 주소: /schedule?mode=month&view=tasks&cat=<분류>&month=YYYY-MM&date=YYYY-MM-DD. 볼 수 있는 일정·업무만 RLS가 돌려준다.
 export default function SchedulePage(props: PageProps<"/schedule">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <ScheduleContent searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

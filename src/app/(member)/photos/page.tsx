@@ -6,7 +6,6 @@ import { TextField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { parsePhotoTags, photoTagHref } from "@/lib/photos/content";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { LinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,15 +13,16 @@ import { getActiveMembership, requireUser } from "@/lib/auth/session";
 import { PHOTO_MANAGER_ROLES } from "@/lib/photos/content";
 import { getPhotoList } from "@/lib/photos/queries";
 import { PhotoListPages } from "./photo-list-pages";
-import PhotosLoading from "./loading";
+import PhotosLoading from "./photos-loading";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "갤러리" };
 
 export default function PhotosPage({ searchParams }: PageProps<"/photos">) {
   return (
-    <Suspense fallback={<PhotosLoading />}>
+    <PageSuspense fallback={<PhotosLoading />}>
       <PhotosContent searchParams={searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

@@ -89,6 +89,7 @@ export async function createTask(_prev: ActionState, formData: FormData): Promis
   });
   if (error) return actionFailure(rpcErrorMessage(error));
 
+  refresh();
   redirect(`/tasks/${data.id}`);
 }
 
@@ -235,5 +236,6 @@ export async function deleteTask(_prev: ActionState, formData: FormData): Promis
   const { taskId, supabase } = await taskContext(formData);
   const { error } = await supabase.rpc("delete_task", { p_task_id: taskId });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect("/tasks");
 }

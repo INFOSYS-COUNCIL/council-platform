@@ -2,7 +2,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { Icon, type IconName } from "@/components/ui/icon";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import {
   MeetingStatusBadge,
@@ -36,6 +36,7 @@ import {
 } from "@/lib/schedules/week";
 import { handlerFilter } from "@/lib/suggestions/handler";
 import { createClient } from "@/lib/supabase/server";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "대시보드",
@@ -45,9 +46,9 @@ export const metadata: Metadata = {
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
     <div className="space-y-6">
-      <Suspense fallback={<DashboardSkeleton />}>
+      <PageSuspense fallback={<DashboardSkeleton />}>
         <DashboardContent searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }
@@ -260,7 +261,7 @@ async function DashboardContent({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`text-action text-action-secondary px-4 py-2 text-sm ${FOCUS_RING}`}
+              className={`text-action text-action-secondary inline-flex min-h-12 items-center gap-2 px-4 py-2 text-sm ${FOCUS_RING}`}
             >
               {link.name}<Icon name="external" />
               <span className="sr-only">(새 창)</span>

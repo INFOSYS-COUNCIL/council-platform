@@ -777,26 +777,26 @@ textarea:focus-visible {
   pointer-events: none;
 }
 ::view-transition-old(.page-forward) {
-  --from: -48px;
-  animation: 120ms ease-in both page-out;
+  --from: -16px;
+  animation: 60ms ease-in both page-out;
 }
 ::view-transition-new(.page-forward) {
-  --from: 48px;
-  animation: 280ms cubic-bezier(0.2, 0, 0, 1) 60ms both page-in;
+  --from: 16px;
+  animation: 160ms cubic-bezier(0.2, 0, 0, 1) both page-in;
 }
 ::view-transition-old(.page-back) {
-  --from: 48px;
-  animation: 120ms ease-in both page-out;
+  --from: 16px;
+  animation: 60ms ease-in both page-out;
 }
 ::view-transition-new(.page-back) {
-  --from: -48px;
-  animation: 280ms cubic-bezier(0.2, 0, 0, 1) 60ms both page-in;
+  --from: -16px;
+  animation: 160ms cubic-bezier(0.2, 0, 0, 1) both page-in;
 }
 ::view-transition-old(.page-fade) {
-  animation: 120ms ease-in both page-out;
+  animation: 60ms ease-in both page-out;
 }
 ::view-transition-new(.page-fade) {
-  animation: 200ms ease-out 60ms both page-in;
+  animation: 120ms ease-out both page-in;
 }
 ::view-transition-group(.move) {
   animation-duration: 320ms;

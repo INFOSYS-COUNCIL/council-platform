@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -21,14 +20,15 @@ import { FormDraft } from "../form-draft";
 import { ResultCard } from "./result-card";
 import { createClient } from "@/lib/supabase/server";
 import { submitApplication } from "../actions";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "모집 공고" };
 
 export default function Page(props: PageProps<"/recruit/[id]">) {
   return (
-    <Suspense fallback={<p role="status">불러오는 중…</p>}>
+    <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
       <Content params={props.params} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

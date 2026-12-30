@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -18,15 +17,16 @@ import { RecruitmentFields } from "./recruitment-fields";
 import { termOptions } from "./terms";
 import { PeoplePicker } from "./[id]/settings/viewer-picker";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "학생회 모집" };
 
 export default function Page() {
   return (
     <div className="space-y-6">
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

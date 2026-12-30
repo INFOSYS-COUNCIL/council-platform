@@ -32,6 +32,7 @@ export async function createTemplate(_prev: ActionState, formData: FormData): Pr
     p_layouts: defaultLayouts(size.width, size.height, await getCouncilName()) as unknown as Json,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/cards/templates/${data}`);
 }
 
@@ -68,6 +69,7 @@ export async function deleteTemplate(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_card_template", { p_id: text(formData, "template_id") });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect("/cards");
 }
 
@@ -89,6 +91,7 @@ export async function createCard(_prev: ActionState, formData: FormData): Promis
     p_slides: slides as unknown as Json,
   });
   if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
   redirect(`/cards/${data}`);
 }
 

@@ -2,7 +2,6 @@ import { ViewTransition } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { Alert } from "@/components/ui/alert";
 import { ActionForm } from "@/components/ui/action-form";
 import { StatusMenu } from "@/components/tasks/status-menu";
@@ -43,6 +42,7 @@ import {
   taskListHref,
   type TaskListParams,
 } from "@/lib/tasks/list-params";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "업무",
@@ -53,9 +53,9 @@ const TASK_SELECT =
 
 export default function TasksPage(props: PageProps<"/tasks">) {
   return (
-    <Suspense fallback={<ListSkeleton />}>
+    <PageSuspense fallback={<ListSkeleton />}>
       <TasksContent searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

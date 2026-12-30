@@ -7,9 +7,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import type { NotificationItem } from "@/app/api/notifications/route";
 import { FOCUS_RING } from "@/components/ui/link-button";
-import { markNotificationsRead } from "./notification-actions";
+import { deleteNotifications, markNotificationsRead } from "./notification-actions";
 
-// 학생회 화면과 학생 화면의 알림 버튼. 알림 하나를 열면 그 알림만, "모두 읽음"은 전부 읽음으로 바꾼다.
+// 학생회 화면과 학생 화면의 알림 버튼. 알림 하나를 열면 그 알림만, "모두 읽음"은 전부 읽음으로 바꾼다. X는 그 알림만, "읽은 알림 삭제"는 읽은 것만 지운다.
 // 레이아웃은 화면을 옮겨도 다시 그려지지 않으므로 주소가 바뀔 때마다 새로 불러온다.
 // 창은 popover라 화면의 다른 요소에 가리지 않고, 바깥 클릭·Esc로 닫힌다.
 export function NotificationBell({
@@ -48,9 +48,9 @@ export function NotificationBell({
 
   const reload = () => setReloads((n) => n + 1);
   const visibleItems = unreadOnly ? items.filter((item) => item.unread) : items;
-  const markAll = () =>
+  const run = (action: typeof markNotificationsRead, id?: string) =>
     startTransition(async () => {
-      const result = await markNotificationsRead();
+      const result = await action(id);
       reload();
       if (result.status !== "idle") setMessage(result.message);
     });
@@ -90,14 +90,24 @@ export function NotificationBell({
           <p className="text-sm font-semibold">
             알림 <span className="text-muted">{unread}</span>
           </p>
-          <button
-            type="button"
-            aria-busy={pending} disabled={pending || unread === 0}
-            onClick={markAll}
-            className={`text-action ${`min-h-12 rounded-md px-2 text-xs font-medium text-accent disabled:opacity-50 ${FOCUS_RING}`}`}
-          >
-            {pending ? "처리 중…" : "모두 읽음"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              aria-busy={pending} disabled={pending || items.every((n) => n.unread)}
+              onClick={() => run(deleteNotifications)}
+              className={`text-action ${`min-h-12 rounded-md px-2 text-xs font-medium text-muted disabled:opacity-50 ${FOCUS_RING}`}`}
+            >
+              읽은 알림 삭제
+            </button>
+            <button
+              type="button"
+              aria-busy={pending} disabled={pending || unread === 0}
+              onClick={() => run(markNotificationsRead)}
+              className={`text-action ${`min-h-12 rounded-md px-2 text-xs font-medium text-accent disabled:opacity-50 ${FOCUS_RING}`}`}
+            >
+              모두 읽음
+            </button>
+          </div>
         </div>
         <TabBar
           label="알림 보기"
@@ -154,18 +164,27 @@ export function NotificationBell({
                 </>
               );
               return (
-                <li key={n.id}>
+                <li key={n.id} className="flex items-start">
                   {n.href ? (
                     <Link
                       href={n.href}
                       onClick={() => openItem(n)}
-                      className={`block rounded-lg px-2 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                      className={`block min-w-0 flex-1 rounded-lg px-2 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
                     >
                       {body}
                     </Link>
                   ) : (
-                    <div className="px-2 py-2">{body}</div>
+                    <div className="min-w-0 flex-1 px-2 py-2">{body}</div>
                   )}
+                  <button
+                    type="button"
+                    aria-label={`알림 삭제: ${n.text}`}
+                    disabled={pending}
+                    onClick={() => run(deleteNotifications, n.id)}
+                    className={`inline-flex size-12 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-zinc-100 disabled:opacity-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                  >
+                    <Icon name="close" />
+                  </button>
                 </li>
               );
             })}

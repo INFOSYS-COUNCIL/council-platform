@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge } from "@/components/ui/badge";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
@@ -28,15 +28,16 @@ import { InterviewBoard } from "./interview-board";
 import { NoteField } from "./note-field";
 import { QuestionList } from "./question-list";
 import { StageButtons } from "./stage-buttons";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "면접" };
 
 export default function Page(props: PageProps<"/recruitment/[id]/interview">) {
   return (
     <div className="min-w-0 space-y-6">
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <Content params={props.params} searchParams={props.searchParams} />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

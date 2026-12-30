@@ -2,7 +2,6 @@ import { Icon } from "@/components/ui/icon";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import {
@@ -56,6 +55,7 @@ import {
   updateTaskDescription,
 } from "../actions";
 import { MeetingEditor } from "../../meetings/[meetingId]/meeting-editor";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "업무 상세",
@@ -87,9 +87,9 @@ const ACTIVITY_LABELS: Record<string, string> = {
 // 볼 수 없는 업무는 RLS가 행을 돌려주지 않으므로 "찾을 수 없음"으로 보인다(부록 C.2).
 export default function TaskDetailPage(props: PageProps<"/tasks/[taskId]">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <PageSuspense fallback={<Skeleton />}>
       <TaskDetail params={props.params} searchParams={props.searchParams} />
-    </Suspense>
+    </PageSuspense>
   );
 }
 

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/detail";
@@ -12,11 +11,12 @@ import { getPhotoPost } from "@/lib/photos/queries";
 import { deletePhotoPost } from "../actions";
 import { PhotoDetail } from "../photo-detail";
 import { PhotoEditor } from "../photo-editor";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = { title: "갤러리" };
 
 export default function PhotoPage(props: PageProps<"/photos/[photoId]">) {
-  return <Suspense fallback={<Skeleton />}><PhotoContent params={props.params} /></Suspense>;
+  return <PageSuspense fallback={<Skeleton />}><PhotoContent params={props.params} /></PageSuspense>;
 }
 
 async function PhotoContent({ params }: { params: Promise<{ photoId: string }> }) {

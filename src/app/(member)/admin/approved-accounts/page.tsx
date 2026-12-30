@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { SecondaryLinkButton } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ADMIN_ROUTES } from "@/lib/admin/routes";
 import { APPROVED_ACCOUNTS_INTRO, ApprovedAccountsContent } from "./content";
+import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "학생회 등록",
@@ -26,9 +26,9 @@ export default function ApprovedAccountsPage() {
           </SecondaryLinkButton>
         }
       />
-      <Suspense fallback={<p role="status">불러오는 중…</p>}>
+      <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <ApprovedAccountsContent />
-      </Suspense>
+      </PageSuspense>
     </div>
   );
 }

@@ -21,13 +21,10 @@ export async function fetchMeetingState(supabase: ServerClient, meetingId: strin
   const updates: Uint8Array[] = [];
   let lastSeq = snapshot.last_sequence_no;
   for (;;) {
-    const { data, error: updateError } = await supabase
-      .from("meeting_crdt_updates")
-      .select("sequence_no, update_bytes")
-      .eq("meeting_id", meetingId)
-      .gt("sequence_no", lastSeq)
-      .order("sequence_no")
-      .limit(500);
+    const { data, error: updateError } = await supabase.rpc("meeting_updates_after", {
+      p_meeting_id: meetingId,
+      p_after: lastSeq,
+    });
     if (updateError) throw new Error("회의록 본문을 불러오지 못했습니다.", { cause: updateError });
     for (const row of data) updates.push(fromBytea(row.update_bytes));
     if (data.length > 0) lastSeq = data[data.length - 1].sequence_no;
