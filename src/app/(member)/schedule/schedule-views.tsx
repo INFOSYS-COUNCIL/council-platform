@@ -74,7 +74,7 @@ export function TimeGrid({
             >
               {WEEKDAY_HEADERS[new Date(`${day}T00:00:00Z`).getUTCDay()]}
               <span
-                className={`grid size-6 place-items-center rounded-full font-medium ${day === today ? "bg-coral-700 text-white dark:bg-coral-400 dark:text-zinc-950" : "text-foreground"}`}
+                className={`grid size-6 place-items-center rounded-full font-medium ${day === today ? "bg-accent-fill text-on-accent" : "text-foreground"}`}
               >
                 {Number(day.slice(8))}
               </span>
@@ -193,7 +193,7 @@ export function MiniMonth({
             aria-label={`${formatDate(day, today)}${day === today ? " 오늘" : ""}, 일정 ${counts.get(day) ?? 0}개`}
             className={`mx-auto flex size-9 flex-col items-center justify-center rounded-full ${FOCUS_RING} ${
               day === today
-                ? "bg-coral-700 font-medium text-white dark:bg-coral-400 dark:text-zinc-950"
+                ? "bg-accent-fill font-medium text-on-accent"
                 : day === selected
                   ? "bg-coral-50 font-medium dark:bg-coral-900/30"
                   : "hover:bg-zinc-100 dark:hover:bg-zinc-800"

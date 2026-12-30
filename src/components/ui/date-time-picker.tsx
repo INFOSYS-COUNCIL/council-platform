@@ -18,7 +18,7 @@ const hhmm = (h: number, m: number) =>
 const CELL =
   "grid h-9 place-items-center rounded-md text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-30";
 const SELECTED =
-  "bg-coral-700 font-semibold text-white dark:bg-coral-400 dark:text-zinc-950";
+  "bg-accent-fill font-semibold text-on-accent";
 
 // "13:30" → "오후 1:30"
 export function timeLabelKo(time: string): string {
@@ -237,7 +237,7 @@ export function DateTimePicker({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-md bg-coral-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-coral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-coral-400 dark:text-zinc-950"
+              className="rounded-md bg-accent-fill px-4 py-1.5 text-sm font-medium text-on-accent hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               확인
             </button>
