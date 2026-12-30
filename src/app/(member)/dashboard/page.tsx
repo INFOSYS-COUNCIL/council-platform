@@ -27,6 +27,8 @@ import {
   todayInSeoul,
 } from "@/lib/dates";
 import { fetchWeekSchedules } from "@/lib/schedules/queries";
+import { weeklySummary } from "@/lib/schedules/weekly-summary";
+import { WeeklySummaryButton } from "./weekly-summary-button";
 import { scheduleColor } from "@/lib/schedules/colors";
 import {
   groupByDay,
@@ -106,6 +108,25 @@ async function DashboardContent({
         .or(`mine.not.is.null,manager_id.eq.${me}`);
     return query;
   };
+  // 카톡에 올릴 주간 요약: 회장단은 전체, 국장은 자기 국. 공개 범위를 제한했거나 민감한 재무 문서에 딸린 업무는 싣지 않는다
+  const weeklyTasks = () => {
+    const query = supabase
+      .from("tasks")
+      .select(
+        "title, due_date, department:departments(name), assignees:task_assignees(profile:profiles(display_name)), sensitive:finance_docs()",
+      )
+      .eq("term_id", membership.termId)
+      .eq("visibility_mode", "DEFAULT")
+      .eq("sensitive.sensitive", true)
+      .is("sensitive", null)
+      .is("archived_at", null)
+      .neq("status", "DONE")
+      .lte("due_date", addDays(sunday, 6));
+    if (membership.role === "EXECUTIVE") return query;
+    return membership.role === "DIRECTOR" && membership.departmentId
+      ? query.eq("department_id", membership.departmentId)
+      : null;
+  };
   const summaryTab = membership.role === "EXECUTIVE" ? "all" : "mine";
 
   const [
@@ -117,6 +138,7 @@ async function DashboardContent({
     overdue,
     dueToday,
     review,
+    weekly,
   ] = await Promise.all([
     supabase
       .from("tasks")
@@ -163,6 +185,7 @@ async function DashboardContent({
     summaryTasks().lt("due_date", today),
     summaryTasks().eq("due_date", today),
     summaryTasks().eq("status", "REVIEW"),
+    weeklyTasks(),
   ]);
 
   // 고른 주(일~토). 위에 주간 달력, 아래에 그 주 일정 목록
@@ -343,7 +366,31 @@ async function DashboardContent({
             }
             top={
               !week.error && (
-                <WeekStrip days={days} byDay={byDay} today={today} />
+                <>
+                  <WeekStrip days={days} byDay={byDay} today={today} />
+                  {weekly && (
+                    <div className="flex justify-end border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
+                      {weekly.error ? (
+                        <p className="text-sm text-danger">
+                          주간 요약을 만들지 못했습니다. 새로고침해 주세요.
+                        </p>
+                      ) : (
+                        <WeeklySummaryButton
+                          summary={weeklySummary({
+                            sunday,
+                            today,
+                            tasks: weekly.data,
+                            schedules: week.data,
+                            departmentId:
+                              membership.role === "DIRECTOR"
+                                ? membership.departmentId
+                                : null,
+                          })}
+                        />
+                      )}
+                    </div>
+                  )}
+                </>
               )
             }
             action={
