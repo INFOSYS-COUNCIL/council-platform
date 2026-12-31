@@ -14,7 +14,6 @@ const NOTIFICATION_TEXT: Record<string, string> = {
   TASK_CREATED: "새 업무",
   TASK_ASSIGNED: "업무 담당자로 배정됐습니다",
   TASK_REVIEW: "업무 검토 요청",
-  FINANCE_REVIEW: "재무 문서 1차 검토 요청",
   SUGGESTION_SUBMITTED: "새 건의가 접수됐습니다",
   SUGGESTION_ASSIGNED: "건의가 배정됐습니다",
   SUGGESTION_STATUS: "내 건의의 처리 상태가 바뀌었습니다",
