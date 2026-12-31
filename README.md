@@ -12,7 +12,6 @@
 | --- | --- |
 | 학생 | 건의하기·내 건의·모두의 건의, 과 활동 사진 보기, 내 계정(이름·학번·전화번호, 개인정보 동의) |
 | 학생회 구성원 | 대시보드, 업무·업무 현황, 일정(6가지 보기, 학생회·회장단·국장단·국별), 회의록(실시간 공동편집), 페이지, 가이드라인, 과 활동 올리기, 받은 건의 처리 |
-| 재무 담당 부서 | 재무 양식·재무 문서(엑셀) 버전 관리 |
 | 회장단 | 구성원·가입 승인 명단 관리, 조직 관리(학생회 설정·부서·직책·기수 관리·학생회 연락망), 대시보드 바로가기, 회의록 템플릿, 학생 화면 미리보기 |
 
 - **권한은 DB가 강제합니다.** 화면에서 버튼을 숨기는 것은 편의일 뿐이고, 실제로 누가 무엇을 읽고 쓰는지는 Supabase RLS 정책과 DB 함수가 검사합니다.
@@ -26,7 +25,6 @@
 | 스타일 | **Tailwind CSS 4** (공용 부품은 `src/components/ui/`) |
 | 백엔드 | **Supabase**: Auth(Google 로그인 + 학교 계정만 허용하는 Auth Hook), Postgres + **RLS**, Storage(파일·사진), Realtime(회의록 공동편집 채널) |
 | 편집기 | **BlockNote**(회의록·페이지 편집) + **Yjs**(회의록 실시간 공동편집) |
-| 문서 | **ExcelJS**(재무 엑셀 양식 읽기·미리보기) |
 | 테스트 | **Vitest**(단위), **pgTAP**(DB 권한·함수, `supabase/tests/`) |
 | CI·배포 | **GitHub Actions**(`app`: lint·typecheck·test·build, `db`: Migration 적용 + pgTAP), **Vercel**(`main` = 운영, 그 밖의 브랜치 = Preview) |
 | 런타임 | **Node.js 24** |
@@ -182,7 +180,7 @@ select private.bootstrap_first_executive('<위에서 나온 기수 id>', '<회�
 src/
   app/
     (member)/          로그인한 사람의 화면 (구성원은 사이드바, 학생은 위쪽 메뉴. layout.tsx)
-      dashboard/ tasks/ team-tasks/ schedule/ finance/ guides/
+      dashboard/ tasks/ team-tasks/ schedule/ guides/
       meetings/ pages/ photos/ council/suggestions/ suggestions/
       admin/           회장단·국장 관리 화면
       me/              내 계정

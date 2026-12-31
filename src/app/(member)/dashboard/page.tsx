@@ -108,17 +108,15 @@ async function DashboardContent({
         .or(`mine.not.is.null,manager_id.eq.${me}`);
     return query;
   };
-  // 카톡에 올릴 주간 요약: 회장단은 전체, 국장은 자기 국. 공개 범위를 제한했거나 민감한 재무 문서에 딸린 업무는 싣지 않는다
+  // 카톡에 올릴 주간 요약: 회장단은 전체, 국장은 자기 국. 공개 범위를 제한한 업무는 싣지 않는다
   const weeklyTasks = () => {
     const query = supabase
       .from("tasks")
       .select(
-        "title, due_date, department:departments(name), assignees:task_assignees(profile:profiles(display_name)), sensitive:finance_docs()",
+        "title, due_date, department:departments(name), assignees:task_assignees(profile:profiles(display_name))",
       )
       .eq("term_id", membership.termId)
       .eq("visibility_mode", "DEFAULT")
-      .eq("sensitive.sensitive", true)
-      .is("sensitive", null)
       .is("archived_at", null)
       .neq("status", "DONE")
       .lte("due_date", addDays(sunday, 6));
