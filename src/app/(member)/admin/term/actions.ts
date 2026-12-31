@@ -95,13 +95,9 @@ export async function setApproval(
   return actionSuccess(approve ? "동의했습니다." : "동의를 취소했습니다.");
 }
 
-const IMPORT_PARTS = [
-  "org",
-  "meeting_templates",
-  "finance_forms",
-] as const;
+const IMPORT_PARTS = ["org", "meeting_templates"] as const;
 
-// 바로 전 기수에서 고른 것을 복사한다. 표는 DB 함수가 복사하고, 파일과 가이드라인 본문은 여기서 복사한다.
+// 바로 전 기수에서 고른 것을 복사한다. 표는 DB 함수가 복사하고, 가이드라인 본문은 여기서 복사한다.
 export async function importPreviousTerm(
   _previous: ActionState,
   data: FormData,
@@ -114,24 +110,14 @@ export async function importPreviousTerm(
     return actionFailure("불러올 것을 하나 이상 골라 주세요.");
   const supabase = await createClient();
   let copied = 0;
-  let failedFiles = 0;
 
   if (parts.length > 0) {
     const { data: result, error } = await supabase.rpc("import_previous_term", {
       p_parts: [...parts],
     });
     if (error) return actionFailure(rpcErrorMessage(error));
-    const { counts, files } = result as {
-      counts: Record<string, number>;
-      files: { bucket: string; from: string; to: string }[];
-    };
+    const { counts } = result as { counts: Record<string, number> };
     copied += Object.values(counts).reduce((a, b) => a + b, 0);
-    for (const file of files) {
-      const { error: copyError } = await supabase.storage
-        .from(file.bucket)
-        .copy(file.from, file.to);
-      if (copyError) failedFiles++;
-    }
   }
 
   let skippedGuides = 0;
@@ -184,13 +170,10 @@ export async function importPreviousTerm(
   }
 
   refresh();
-  const notes = [
-    failedFiles > 0 && `파일 ${failedFiles}개를 복사하지 못했습니다`,
-    skippedGuides > 0 &&
-      `가이드라인 ${skippedGuides}개는 같은 이름의 국이 없어 건너뛰었습니다`,
-  ].filter(Boolean);
-  if (notes.length > 0)
-    return actionFailure(`${copied}개를 불러왔습니다. ${notes.join(", ")}.`);
+  if (skippedGuides > 0)
+    return actionFailure(
+      `${copied}개를 불러왔습니다. 가이드라인 ${skippedGuides}개는 같은 이름의 국이 없어 건너뛰었습니다.`,
+    );
   return actionSuccess(
     copied > 0
       ? `${copied}개를 불러왔습니다.`

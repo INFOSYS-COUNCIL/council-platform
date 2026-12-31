@@ -9,13 +9,11 @@ import {
 } from "@/lib/auth/session";
 import { ROLE_LABELS, type MemberRole } from "@/lib/auth/roles";
 import { getCouncilProfile } from "@/lib/site";
-import { createClient } from "@/lib/supabase/server";
 import { RequirePrivateInfo } from "@/components/account/require-private-info";
 import { Sidebar, type NavGroup, type NavIcon } from "./sidebar";
 import { StudentNav } from "./student-nav";
 
 // roles: 이 Role에게만 보인다(없으면 memberOnly만 본다)
-// finance: 재무 담당 부서 구성원과 회장단에게만 보인다
 // reviewer: 회장단이 아닌 지원서 검토자(국장, 모집 열람자)에게만 보인다
 type NavItem = {
   href: string;
@@ -23,7 +21,6 @@ type NavItem = {
   icon: NavIcon;
   memberOnly: boolean;
   roles?: readonly MemberRole[];
-  finance?: boolean;
   reviewer?: boolean;
   also?: readonly string[];
 };
@@ -53,13 +50,6 @@ const NAV_GROUPS = [
         roles: ["EXECUTIVE", "DIRECTOR"],
       },
       { href: "/schedule", label: "일정", icon: "calendar", memberOnly: true },
-      {
-        href: "/finance",
-        label: "재무국 업무",
-        icon: "wallet",
-        memberOnly: true,
-        finance: true,
-      },
       { href: "/guides", label: "가이드라인", icon: "book", memberOnly: true },
       {
         href: "/recruitment",
@@ -225,15 +215,10 @@ async function MemberSidebar({
   platformName: string;
   logoUrl: string;
 }) {
-  const [financeDept, viewer] = await Promise.all([
-    financeDepartmentId(membership.termId),
-    membership.role === "MEMBER" && isRecruitmentViewer(),
-  ]);
-  const isFinance =
-    membership.role === "EXECUTIVE" ||
-    (!!financeDept && membership.departmentId === financeDept);
   // 국장은 자기 국 지망자를, 열람자는 지정된 공고를 검토한다(회장단은 회장단 메뉴의 모집 관리로 간다)
-  const isReviewer = membership.role === "DIRECTOR" || viewer;
+  const isReviewer =
+    membership.role === "DIRECTOR" ||
+    (membership.role === "MEMBER" && (await isRecruitmentViewer()));
   const groups = NAV_GROUPS.map((group) => ({
     label: group.label,
     items: group.items
@@ -244,7 +229,6 @@ async function MemberSidebar({
             (membership &&
               (item.roles as readonly MemberRole[]).includes(membership.role))),
       )
-      .filter((item) => !("finance" in item) || isFinance)
       .filter((item) => !("reviewer" in item) || isReviewer)
       .map((item) => ({
         href: item.href,
@@ -282,17 +266,4 @@ async function MemberSidebar({
       logoUrl={logoUrl}
     />
   );
-}
-
-// 이 기수의 재무 담당 부서(없으면 null). 메뉴 표시용이며 화면·DB가 다시 검사한다
-async function financeDepartmentId(termId: string): Promise<string | null> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("departments")
-    .select("id")
-    .eq("term_id", termId)
-    .eq("is_finance", true)
-    .eq("is_active", true)
-    .maybeSingle();
-  return data?.id ?? null;
 }

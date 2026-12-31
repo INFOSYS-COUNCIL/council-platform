@@ -43,7 +43,6 @@ type Summary = Record<
   | "departments"
   | "positions"
   | "meeting_templates"
-  | "finance_forms"
   | "guides",
   number
 > & { name: string };
@@ -53,17 +52,12 @@ const IMPORT_CHOICES = [
     value: "org",
     label: "부서·직책",
     count: (s: Summary) =>
-      `부서 ${s.departments}개, 직책 ${s.positions}개 · 재무 담당 표시 포함`,
+      `부서 ${s.departments}개, 직책 ${s.positions}개`,
   },
   {
     value: "meeting_templates",
     label: "회의록 양식",
     count: (s: Summary) => `${s.meeting_templates}개`,
-  },
-  {
-    value: "finance_forms",
-    label: "재무 양식",
-    count: (s: Summary) => `${s.finance_forms}개 · 최신 판만`,
   },
   {
     value: "guides",

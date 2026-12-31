@@ -9,7 +9,7 @@ import type { TaskPriority, TaskStatus } from "@/lib/tasks/labels";
 
 // 상태·우선순위 배지를 누르면 바꿀 수 있는 값이 바로 아래 열린다. 바꿀 수 있는 사람에게만 보여 주며, 실제 검사는 DB 함수가 한다.
 // 고르면 저장을 기다리지 않고 배지부터 바꾸고, 실패하면 원래 배지로 돌아가며 이유를 알린다.
-// children·badge: 배지 모양(업무는 TaskStatusBadge·TaskPriorityBadge, 재무 문서는 그 화면의 배지)
+// children·badge: 배지 모양(업무는 TaskStatusBadge·TaskPriorityBadge)
 export function StatusMenu({
   taskId,
   options,

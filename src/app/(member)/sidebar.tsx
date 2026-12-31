@@ -23,7 +23,6 @@ export type NavIcon =
   | "pages"
   | "book"
   | "image"
-  | "wallet"
   | "inbox"
   | "chat"
   | "globe"
