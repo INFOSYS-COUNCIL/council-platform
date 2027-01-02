@@ -1,13 +1,10 @@
-import { Fragment, Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
-import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ViewSelect } from "@/components/ui/select-menu";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/detail";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
@@ -15,7 +12,6 @@ import {
   LinkButton,
   SecondaryLinkButton,
 } from "@/components/ui/link-button";
-import { ManageMenu } from "@/components/ui/manage-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { PillLink } from "@/components/ui/pagination";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
@@ -23,8 +19,10 @@ import { formatDateTime, termYear, todayInSeoul } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { TextField } from "@/components/ui/form-field";
-import { isInFolder, subfolders } from "@/lib/pages/labels";
-import { createFolder, deleteFolder, deletePage } from "./actions";
+import { PalettePicker } from "@/components/ui/palette-picker";
+import { allFolders, isInFolder, subfolders } from "@/lib/pages/labels";
+import { createFolder, deleteFolder } from "./actions";
+import { FolderBoard } from "./folder-board";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
@@ -74,6 +72,7 @@ async function CreateButtons({
             maxLength={50}
             hint={folder ? `'${folder}' 폴더 안에 만듭니다.` : undefined}
           />
+          <PalettePicker legend="폴더 색" none="기본색" defaultValue="" />
         </ActionForm>
       </DialogButton>
       <LinkButton
@@ -88,14 +87,6 @@ async function CreateButtons({
     </>
   );
 }
-
-type Row = {
-  id: string;
-  title: string;
-  tags: string[];
-  meeting_at: string;
-  created_by: string;
-};
 
 async function PagesContent({
   searchParams,
@@ -147,37 +138,33 @@ async function PagesContent({
     return p.size ? `/pages?${p}` : "/pages";
   };
 
-  let query = supabase
+  const query = supabase
     .from("meeting_minutes")
     .select("id, title, tags, meeting_at, created_by")
     .eq("term_id", termId)
     .eq("kind", "PAGE")
     .is("guide_department_id", null)
     .eq("is_council_guide", false);
-  // 검색어의 %·_는 글자 그대로 찾는다
-  if (q)
-    query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  const [{ data, error }, { data: folders, error: folderError }] =
+  const [{ data: all, error }, { data: folders, error: folderError }] =
     await Promise.all([
       query.order("meeting_at", { ascending: sort === "asc" }).limit(1000),
       supabase
         .from("page_folders")
-        .select("path, created_by")
+        .select("path, created_by, color")
         .eq("term_id", termId),
     ]);
 
   if (error || folderError) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   const today = todayInSeoul();
   const isExecutive = membership.role === "EXECUTIVE";
+  const paths = [...all.flatMap((p) => p.tags), ...folders.map((f) => f.path)];
+  const data = q
+    ? all.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()))
+    : all;
   const pagesIn = (folder: string) =>
     data.filter((p) => !folder || p.tags.some((t) => isInFolder(t, folder)));
   // 검색 결과는 폴더로 나누지 않고 아래 폴더의 것까지 바로 보인다
-  const children = q
-    ? []
-    : subfolders(
-        [...data.flatMap((p) => p.tags), ...folders.map((f) => f.path)],
-        tag,
-      );
+  const children = q ? [] : subfolders(paths, tag);
   const pages = q
     ? pagesIn(tag)
     : data.filter((p) => (tag ? p.tags.includes(tag) : p.tags.length === 0));
@@ -185,51 +172,28 @@ async function PagesContent({
   const canDeleteFolder =
     made && !past && (isExecutive || made.created_by === me);
 
-  const list = (rows: Row[]) => (
-    <ul className="workspace-list">
-      {rows.map((p) => (
-        <ViewTransition key={p.id} default="none" update="move">
-        <li className="flex items-center gap-2 pr-2">
-          <Link
-            href={`/pages/${p.id}`}
-            className={`flex min-w-0 flex-1 flex-col gap-2 p-4 hover:bg-coral-50 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
-          >
-            <span className="truncate font-semibold">{p.title}</span>
-            <span className="flex flex-wrap items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-              {formatDateTime(p.meeting_at, today)}
-              {p.tags.map((t) => (
-                <Badge key={t} tone="muted">
-                  #{t}
-                </Badge>
-              ))}
-            </span>
-          </Link>
-          {!past && (isExecutive || p.created_by === me) && (
-            <ManageMenu
-              title="페이지 관리"
-              subtitle={p.title}
-              items={[
-                {
-                  key: "delete",
-                  label: "삭제",
-                  danger: true,
-                  content: (
-                    <ActionForm action={deletePage} undo submitLabel="삭제">
-                      <input type="hidden" name="page_id" value={p.id} />
-                      <p className="text-sm">
-                        이 페이지를 삭제합니다. 삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
-                      </p>
-                    </ActionForm>
-                  ),
-                },
-              ]}
-            />
-          )}
-        </li>
-        </ViewTransition>
-      ))}
-    </ul>
-  );
+  // 화면에 버튼을 보일지만 정한다. 못 보는 페이지까지 살피는 진짜 검사는 DB 함수가 한다
+  const boardFolders = children.map((path) => {
+    const inside = pagesIn(path);
+    const rows = folders.filter((f) => isInFolder(f.path, path));
+    const own = rows.find((f) => f.path === path);
+    const canManage =
+      !past &&
+      (isExecutive || [...inside, ...rows].every((x) => x.created_by === me));
+    const ownerOrExecutive = !past && (isExecutive || own?.created_by === me);
+    return {
+      path,
+      count: inside.length,
+      color: own?.color ?? null,
+      canManage,
+      canColor: canManage || ownerOrExecutive,
+      canDelete:
+        !!own && ownerOrExecutive && inside.length === 0 && rows.length === 1,
+    };
+  });
+  const base = new URLSearchParams();
+  if (past) base.set("term", termId);
+  if (sort === "asc") base.set("sort", "asc");
 
   return (
     <div className="space-y-4">
@@ -295,95 +259,43 @@ async function PagesContent({
         </nav>
       </div>
 
-      {tag && (
-        <nav
-          aria-label="폴더 위치"
-          className="flex min-w-0 items-center gap-2 text-sm"
-        >
-          <Link
-            href={past ? `/pages?term=${termId}` : "/pages"}
-            className={`shrink-0 text-muted hover:underline ${FOCUS_RING}`}
-          >
-            모든 폴더
-          </Link>
-          {tag.split("/").map((name, i, all) => (
-            <Fragment key={i}>
-              <Icon name="chevron-right" />
-              {i === all.length - 1 ? (
-                <span aria-current="page" className="truncate font-semibold">
-                  {name}
-                </span>
-              ) : (
-                <Link
-                  href={href({ tag: all.slice(0, i + 1).join("/") })}
-                  className={`truncate text-muted hover:underline ${FOCUS_RING}`}
-                >
-                  {name}
-                </Link>
-              )}
-            </Fragment>
-          ))}
-        </nav>
-      )}
-
-      {children.length > 0 && (
-        <ul
-          aria-label="폴더"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-        >
-          {children.map((t) => (
-            <li key={t}>
-              <Link
-                href={href({ tag: t })}
-                className={`flex items-center gap-4 rounded-xl border border-zinc-200 bg-surface p-4 hover:bg-coral-50 dark:border-zinc-800 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+      <FolderBoard
+        key={`${termId} ${tag} ${q}`}
+        tag={tag}
+        searching={q !== ""}
+        baseQuery={base.toString()}
+        allPaths={allFolders(paths)}
+        folders={boardFolders}
+        pages={pages.map((p) => ({
+          id: p.id,
+          title: p.title,
+          tags: p.tags,
+          when: formatDateTime(p.meeting_at, today),
+          canManage: !past && (isExecutive || p.created_by === me),
+        }))}
+      />
+      {pages.length === 0 && children.length === 0 && (
+        <EmptyState
+          title={
+            q
+              ? "찾는 페이지가 없습니다."
+              : tag
+                ? "빈 폴더입니다."
+                : "아직 페이지가 없습니다."
+          }
+          action={
+            canDeleteFolder && !q ? (
+              <ActionForm
+                action={deleteFolder}
+                submitLabel="폴더 삭제"
+                variant="secondary"
+                confirmMessage="이 빈 폴더를 삭제합니다."
               >
-                <span className="text-accent *:size-6">
-                  <Icon name="folder" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">
-                    {t.split("/").at(-1)}
-                  </span>
-                  <span className="block text-sm text-muted">
-                    페이지 {pagesIn(t).length}개
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {pages.length > 0 ? (
-        <section className="space-y-2">
-          {children.length > 0 && !tag && (
-            <h2 className="font-semibold">폴더에 없는 페이지</h2>
-          )}
-          {list(pages)}
-        </section>
-      ) : (
-        children.length === 0 && (
-          <EmptyState
-            title={
-              q
-                ? "찾는 페이지가 없습니다."
-                : tag
-                  ? "빈 폴더입니다."
-                  : "아직 페이지가 없습니다."
-            }
-            action={
-              canDeleteFolder && !q ? (
-                <ActionForm
-                  action={deleteFolder}
-                  submitLabel="폴더 삭제"
-                  variant="secondary"
-                  confirmMessage="이 빈 폴더를 삭제합니다."
-                >
-                  <input type="hidden" name="path" value={tag} />
-                </ActionForm>
-              ) : undefined
-            }
-          />
-        )
+                <input type="hidden" name="path" value={tag} />
+              </ActionForm>
+            ) : undefined
+          }
+        />
       )}
     </div>
   );

@@ -6,16 +6,26 @@ export function PalettePicker({
   name = "color",
   defaultValue,
   showUsage = false,
+  none,
 }: {
   legend: string;
   name?: string;
   defaultValue: string;
   showUsage?: boolean; // 어떤 일정에 쓰는 색인지도 알려 준다(일정 폼)
+  none?: string; // "기본색"처럼 색을 고르지 않는 칸의 이름. 빈 값으로 보낸다
 }) {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {none && (
+          <label className="cursor-pointer">
+            <input type="radio" name={name} value="" defaultChecked={!defaultValue} className="peer sr-only" />
+            <span className="inline-flex h-8 items-center rounded-full border border-border-input px-4 text-sm ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-zinc-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent dark:peer-checked:ring-zinc-100">
+              {none}
+            </span>
+          </label>
+        )}
         {(Object.keys(SCHEDULE_COLORS) as ScheduleColor[]).map((c) => {
           const label = showUsage ? `${SCHEDULE_COLORS[c].label}: ${SCHEDULE_COLORS[c].usage}` : SCHEDULE_COLORS[c].label;
           return (

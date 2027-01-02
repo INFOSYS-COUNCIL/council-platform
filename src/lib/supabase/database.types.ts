@@ -533,14 +533,14 @@ isOneToOne: false
                   ]
                 },"page_folders": {
                   Row: {
-                    "created_at": string,"created_by": string,"path": string,"term_id": string
+                    "color": string | null,"created_at": string,"created_by": string,"path": string,"term_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"path": string,"term_id": string
+                    "color"?: string | null,"created_at"?: string,"created_by"?: string,"path": string,"term_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"path"?: string,"term_id"?: string
+                    "color"?: string | null,"created_at"?: string,"created_by"?: string,"path"?: string,"term_id"?: string
                   }
                   Relationships: [
                     {
@@ -1991,6 +1991,12 @@ isOneToOne: false
 "move_meeting_to_page":
 { Args: { "p_meeting_id": string }; Returns: undefined
                            },
+"move_page_folder":
+{ Args: { "p_from": string,"p_term_id": string,"p_to": string }; Returns: undefined
+                           },
+"move_pages":
+{ Args: { "p_from": string,"p_page_ids": (string)[],"p_to": string }; Returns: undefined
+                           },
 "move_recruitment_interview_stage":
 { Args: { "p_application_id": string,"p_department_id": string,"p_stage": string }; Returns: undefined
                            },
@@ -2318,6 +2324,9 @@ isOneToOne: false
       } },
 "set_member_private_info":
 { Args: { "p_phone": string,"p_student_no": string,"p_user_id": string }; Returns: undefined
+                           },
+"set_page_folder_color":
+{ Args: { "p_color": string,"p_path": string,"p_term_id": string }; Returns: undefined
                            },
 "set_position_active":
 { Args: { "p_active": boolean,"p_position_id": string }; Returns: {
