@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkFromPaste, looksLikeMarkdown, pasteToMarkdown } from "./paste";
+import { cleanCopiedText, linkFromPaste, looksLikeMarkdown, pasteToMarkdown } from "./paste";
 
 describe("pasteToMarkdown", () => {
   it("보통 줄은 줄마다 문단으로 나눈다", () => {
@@ -15,6 +15,11 @@ describe("pasteToMarkdown", () => {
     expect(pasteToMarkdown(md)).toBe(md);
     expect(pasteToMarkdown("준비물\n- 가\n끝")).toBe("준비물\n\n- 가\n\n끝");
   });
+});
+
+it("cleanCopiedText: 복사할 때 붙은 \\만 지운다", () => {
+  expect(cleanCopiedText("첫 줄\\\n둘째 줄\n\na \\<b> 가\\|나")).toBe("첫 줄\n둘째 줄\n\na <b> 가|나");
+  expect(cleanCopiedText("C:\\자료\n\n```\nnpm run \\\n  build\n```")).toBe("C:\\자료\n\n```\nnpm run \\\n  build\n```");
 });
 
 describe("linkFromPaste", () => {

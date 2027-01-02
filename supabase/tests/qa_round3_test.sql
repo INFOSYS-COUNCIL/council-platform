@@ -1,10 +1,10 @@
--- 3차 QA: 국원은 건의를 처리하지 않음, 작성자 답변 승인, 알림, 업무 글(페이지 연동)
+-- 3차 QA: 국원은 문의를 처리하지 않음, 작성자 답변 승인, 알림, 업무 글(페이지 연동)
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
 select plan(18);
 
--- E: 회장단 / D: 재무국 국장 / M: 재무국 국원 / D2: 홍보국 국장 / M2: 홍보국 국원 / S: 학생(건의 작성자)
+-- E: 회장단 / D: 재무국 국장 / M: 재무국 국원 / D2: 홍보국 국장 / M2: 홍보국 국원 / S: 학생(문의 작성자)
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 values
   ('e3000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'test.q3.e@hanyang.ac.kr', now(), '{"provider":"google"}', '{}'),
@@ -32,23 +32,23 @@ grant select, insert on ids to authenticated;
 set local role authenticated;
 
 -- ---------------------------------------------------------------------
--- 건의: 제출 알림, 국원 배정 거부, 국원 열람 차단
+-- 문의: 제출 알림, 국원 배정 거부, 국원 열람 차단
 -- ---------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"b3000000-0000-0000-0000-000000000001","role":"authenticated"}';
-insert into ids select 's', public.submit_suggestion('시험 건의', '시험 내용', gen_random_uuid());
+insert into ids select 's', public.submit_suggestion('시험 문의', '시험 내용', gen_random_uuid());
 
 set local request.jwt.claims = '{"sub":"e3000000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(
   (select count(*)::int from public.notifications where suggestion_id = (select id from ids where name = 's') and kind = 'SUGGESTION_SUBMITTED'),
   1,
-  '새 건의가 들어오면 / 회장단에게 / 알림이 간다'
+  '새 문의가 들어오면 / 회장단에게 / 알림이 간다'
 );
 select throws_ok(
   $$ select public.assign_suggestion((select id from ids where name = 's'),
        (select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' and name = '재무국'),
        'a3000000-0000-0000-0000-000000000001') $$,
   '22023', null,
-  '건의 담당자로 / 일반 국원을 / 고를 수 없다'
+  '문의 담당자로 / 일반 국원을 / 고를 수 없다'
 );
 select public.assign_suggestion((select id from ids where name = 's'),
   (select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' and name = '재무국'), null);
@@ -62,14 +62,14 @@ set local request.jwt.claims = '{"sub":"a3000000-0000-0000-0000-000000000001","r
 select is(
   (select count(*)::int from public.suggestions where id = (select id from ids where name = 's')),
   0,
-  '일반 국원은 / 배정 국이나 직접 배정이어도 / 건의 제목·내용을 볼 수 없다'
+  '일반 국원은 / 배정 국이나 직접 배정이어도 / 문의 제목·내용을 볼 수 없다'
 );
 
 set local request.jwt.claims = '{"sub":"d3000000-0000-0000-0000-000000000001","role":"authenticated"}';
 select is(
   (select count(*)::int from public.notifications where suggestion_id = (select id from ids where name = 's') and kind = 'SUGGESTION_ASSIGNED'),
   1,
-  '건의가 배정되면 / 그 국 국장에게 / 알림이 간다'
+  '문의가 배정되면 / 그 국 국장에게 / 알림이 간다'
 );
 
 -- ---------------------------------------------------------------------
@@ -158,7 +158,7 @@ set local request.jwt.claims = '{"sub":"a3000000-0000-0000-0000-000000000001","r
 select results_eq(
   $$ select kind from public.notifications $$,
   $$ values ('TASK_ASSIGNED') $$,
-  '일반 국원에게는 / 새 업무·건의 알림은 가지 않고 / 배정 알림만 간다'
+  '일반 국원에게는 / 새 업무·문의 알림은 가지 않고 / 배정 알림만 간다'
 );
 
 insert into ids select 'page', public.create_task_page((select id from ids where name = 'task'), '\x00'::bytea, '\x00'::bytea);

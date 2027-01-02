@@ -56,7 +56,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus; }) {
   return <Badge tone={TASK_STATUS_TONES[status]}>{TASK_STATUS_LABELS[status]}</Badge>;
 }
 
-// 건의: 접수됨 중립 · 검토 중 파랑 · 답변 완료 초록 · 철회됨 중립
+// 문의: 접수됨 중립 · 검토 중 파랑 · 답변 완료 초록 · 철회됨 중립
 const SUGGESTION_STATUS_TONES: Record<SuggestionStatus, BadgeTone> = {
   RECEIVED: "neutral",
   IN_REVIEW: "info",

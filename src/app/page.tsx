@@ -59,7 +59,7 @@ export default function Home() {
                 href="/suggestions/new"
                 data-magnetic
               >
-                건의하기
+                문의하기
               </LinkButton>
             </div>
             <div className="grid sm:grid-cols-2 sm:gap-x-6 sm:pb-6">
@@ -67,7 +67,7 @@ export default function Home() {
                 갤러리 보기<Icon name="arrow-right" />
               </Link>
               <Link href="/suggestions/public" className={HERO_LINK}>
-                모두의 건의 확인하기<Icon name="arrow-right" />
+                모두의 문의 확인하기<Icon name="arrow-right" />
               </Link>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl space-y-6 px-4 sm:px-6">
             <div className="max-w-2xl space-y-4">
               <p className="text-sm font-medium text-muted">
-                건의하기 이용 안내
+                문의하기 이용 안내
               </p>
               <h2
                 id="suggest-title"
@@ -105,7 +105,7 @@ export default function Home() {
                 ],
                 [
                   "처리 상태와 답변 확인",
-                  "접수부터 답변 완료까지 내 건의에서 확인할 수 있어요.",
+                  "접수부터 답변 완료까지 내 문의에서 확인할 수 있어요.",
                 ],
               ].map(([title, description], i) => (
                 <li key={title} className="reveal space-y-2 border-t-2 border-foreground pt-4">
@@ -121,13 +121,13 @@ export default function Home() {
             </ol>
             <div className="flex flex-wrap gap-2">
               <LinkButton href="/suggestions/new" data-magnetic>
-                지금 건의하기
+                지금 문의하기
               </LinkButton>
               <SecondaryLinkButton
                 href="/suggestions"
                 data-magnetic
               >
-                내 건의 보기
+                내 문의 보기
               </SecondaryLinkButton>
             </div>
           </div>

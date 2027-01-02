@@ -23,7 +23,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { createClient } from "@/lib/supabase/client";
 import { installPageLinkHandlers } from "./page-link";
-import { linkFromPaste, looksLikeMarkdown, pasteToMarkdown } from "./paste";
+import { cleanCopiedText, linkFromPaste, looksLikeMarkdown, pasteToMarkdown } from "./paste";
 
 // 회의록 편집기와 Template 편집기가 함께 쓰는 한국어 사전과 Slash 메뉴 (기획서 6.1절)
 
@@ -60,7 +60,7 @@ const menuShouldOpen: NonNullable<Parameters<typeof EmojiPickerController>[0]["s
 
 const LISTS = ["bulletListItem", "numberedListItem", "checkListItem", "toggleListItem"];
 
-// 줄바꿈·목록 자동 변환 고침. 편집기를 만들 때 extensions에 넣는다.
+// 줄바꿈·목록 자동 변환과 복사한 글 고침. 편집기를 만들 때 extensions에 넣는다.
 export const typingFixes = createExtension({
   key: "typing-fixes",
   runsBefore: ["numbered-list-item-shortcuts"],
@@ -86,6 +86,22 @@ export const typingFixes = createExtension({
           view.dispatch(view.state.tr.insertText(" ", from, to));
           return true;
         },
+      },
+      // BlockNote가 복사한 글을 클립보드에 넣은 바로 뒤에 다듬는다(편집기의 복사 처리보다 늦게 등록된다). 코드 블록 안의 글은 그대로 둔다
+      view(view) {
+        const clean = (event: ClipboardEvent) => {
+          const { $from, $to } = view.state.selection;
+          if (!event.clipboardData || !event.defaultPrevented || ($from.sameParent($to) && $from.parent.type.spec.code)) return;
+          event.clipboardData.setData("text/plain", cleanCopiedText(event.clipboardData.getData("text/plain")));
+        };
+        view.dom.addEventListener("copy", clean);
+        view.dom.addEventListener("cut", clean);
+        return {
+          destroy() {
+            view.dom.removeEventListener("copy", clean);
+            view.dom.removeEventListener("cut", clean);
+          },
+        };
       },
     }),
   ],

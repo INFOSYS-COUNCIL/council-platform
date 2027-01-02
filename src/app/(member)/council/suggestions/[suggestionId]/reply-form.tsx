@@ -23,7 +23,7 @@ export function ReplyForm({ suggestionId, isPublic }: { suggestionId: string; is
           rows={4}
           maxLength={3000}
           required
-          hint={mode === "INTERNAL" ? "처리자와 회장단만 봅니다." : `회장단·국장이 승인하면 ${isPublic ? "작성자와 ‘모두의 건의’" : "작성자"}에게 보입니다.`}
+          hint={mode === "INTERNAL" ? "처리자와 회장단만 봅니다." : `회장단·국장이 승인하면 ${isPublic ? "작성자와 ‘모두의 문의’" : "작성자"}에게 보입니다.`}
         />
       </ActionForm>
     </div>

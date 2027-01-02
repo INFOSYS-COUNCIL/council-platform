@@ -1,4 +1,4 @@
-// 편집기에 글을 붙여 넣기 전에 다듬는 규칙(순수 함수).
+// 편집기에 글을 붙여 넣거나 복사할 때 다듬는 규칙(순수 함수).
 
 // 주소 하나만 붙여 넣었을 때 긴 주소 대신 보일 이름
 const LINK_NAMES: [RegExp, string][] = [
@@ -26,6 +26,10 @@ export function linkFromPaste(text: string): { href: string; label: string } | n
 // 서식(HTML)이 함께 복사됐어도 마크다운으로 읽을 글인지
 export const looksLikeMarkdown = (text: string) =>
   /^(#{1,6} \S|```|\|.+\|\s*$|> \S|\s*[-*] .+\n\s*[-*] |\s*\d+\. .+\n\s*\d+\. )|\*\*\S.*\*\*/m.test(text.replace(/\r\n?/g, "\n"));
+
+// 편집기는 글을 마크다운으로 복사해 줄바꿈과 <, | 앞에 \를 붙인다. 카톡 등에 그대로 보이므로 지운다(``` 코드 안은 둔다)
+export const cleanCopiedText = (text: string) =>
+  text.replace(/```[\s\S]*?```|\\(?=[\n<|])/g, (match) => (match === "\\" ? "" : match));
 
 const BLOCK = /^\s*([-*+] |\d+[.)] |>|\||#{1,6} |```|~~~|(-{3,}|\*{3,}|_{3,})\s*$)/;
 

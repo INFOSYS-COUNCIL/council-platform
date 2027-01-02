@@ -1,4 +1,4 @@
--- 행사 열람·관리 권한, 자료 등록, 건의 작성자 신원 분리·처리 권한 테스트
+-- 행사 열람·관리 권한, 자료 등록, 문의 작성자 신원 분리·처리 권한 테스트
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
@@ -164,7 +164,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------
--- 3. 건의 (7장): 작성자 신원 분리, 처리 권한, 공개 답변
+-- 3. 문의 (7장): 작성자 신원 분리, 처리 권한, 공개 답변
 -- ---------------------------------------------------------------------
 set local request.jwt.claims = '{"sub":"b4000000-0000-0000-0000-000000000001","role":"authenticated"}';
 
@@ -174,13 +174,13 @@ select 'sug', public.submit_suggestion('  과방 의자 교체  ', '의자가 �
 select is(
   public.submit_suggestion('과방 의자 교체', '의자가 많이 낡았습니다.', 'c4000000-0000-0000-0000-000000000001'),
   (select id from ids where name = 'sug'),
-  '소속 없는 학생 S가 / 같은 요청 번호로 다시 제출하면 / 새 건의가 생기지 않고 처음 건의를 돌려받는다'
+  '소속 없는 학생 S가 / 같은 요청 번호로 다시 제출하면 / 새 문의가 생기지 않고 처음 문의를 돌려받는다'
 );
 
 select results_eq(
   $$ select title, status from public.suggestions $$,
   $$ values ('과방 의자 교체', 'RECEIVED'::public.suggestion_status) $$,
-  '학생 S는 / 자기 건의만 / 접수 상태로 본다'
+  '학생 S는 / 자기 문의만 / 접수 상태로 본다'
 );
 
 set local request.jwt.claims = '{"sub":"e4000000-0000-0000-0000-000000000001","role":"authenticated"}';
@@ -188,13 +188,13 @@ set local request.jwt.claims = '{"sub":"e4000000-0000-0000-0000-000000000001","r
 select is(
   (select author_user_id from public.suggestion_authors where suggestion_id = (select id from ids where name = 'sug')),
   'b4000000-0000-0000-0000-000000000001'::uuid,
-  '회장단 E는 / 건의 작성자 신원을 / 볼 수 있다 (7.1절)'
+  '회장단 E는 / 문의 작성자 신원을 / 볼 수 있다 (7.1절)'
 );
 
 select lives_ok(
   $$ select public.assign_suggestion((select id from ids where name = 'sug'),
        (select id from dept where name = '홍보국'), null) $$,
-  '회장단 E는 / 건의를 홍보국에 / 배정할 수 있다'
+  '회장단 E는 / 문의를 홍보국에 / 배정할 수 있다'
 );
 
 set local request.jwt.claims = '{"sub":"d4000000-0000-0000-0000-000000000002","role":"authenticated"}';
@@ -202,7 +202,7 @@ set local request.jwt.claims = '{"sub":"d4000000-0000-0000-0000-000000000002","r
 select is(
   (select count(*)::int from public.suggestions where id = (select id from ids where name = 'sug')),
   1,
-  '배정 부서의 국장 D2는 / 배정된 건의를 / 볼 수 있다 (D-11)'
+  '배정 부서의 국장 D2는 / 배정된 문의를 / 볼 수 있다 (D-11)'
 );
 
 select is(
@@ -233,7 +233,7 @@ set local request.jwt.claims = '{"sub":"a4000000-0000-0000-0000-000000000002","r
 select is(
   (select count(*)::int from public.suggestions),
   0,
-  '홍보국 국원 M2는 / 직접 배정되지 않은 건의를 / 볼 수 없다 (D-11)'
+  '홍보국 국원 M2는 / 직접 배정되지 않은 문의를 / 볼 수 없다 (D-11)'
 );
 
 set local request.jwt.claims = '{"sub":"b4000000-0000-0000-0000-000000000001","role":"authenticated"}';
@@ -246,8 +246,8 @@ select results_eq(
 
 select throws_ok(
   $$ select public.withdraw_suggestion((select id from ids where name = 'sug')) $$,
-  '55000', '처리가 시작된 건의는 철회할 수 없습니다.',
-  '작성자 S의 / 처리 완료된 건의 철회가 / 거부된다 (D-9)'
+  '55000', '처리가 시작된 문의는 철회할 수 없습니다.',
+  '작성자 S의 / 처리 완료된 문의 철회가 / 거부된다 (D-9)'
 );
 
 select * from finish();

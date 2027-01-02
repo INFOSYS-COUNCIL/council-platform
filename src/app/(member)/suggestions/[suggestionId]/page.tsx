@@ -12,7 +12,7 @@ import { withdrawSuggestion } from "../actions";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "건의 상세",
+  title: "문의 상세",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,7 +37,7 @@ async function SuggestionDetail({
   if (!UUID.test(suggestionId)) notFound();
 
   const supabase = await createClient();
-  // 작성자 화면: 내가 쓴 건의만 연다. 처리자는 /council/suggestions에서 본다
+  // 작성자 화면: 내가 쓴 문의만 연다. 처리자는 /council/suggestions에서 본다
   const { data: own } = await supabase
     .from("suggestion_authors")
     .select("suggestion_id")
@@ -73,9 +73,9 @@ async function SuggestionDetail({
         actions={<SuggestionStatusBadge status={s.status} />}
       />
       <p>
-        <SecondaryLinkButton icon="arrow-left" href="/suggestions">내 건의</SecondaryLinkButton>
+        <SecondaryLinkButton icon="arrow-left" href="/suggestions">내 문의</SecondaryLinkButton>
       </p>
-      {s.withdrawn_at && <Alert tone="info">철회한 건의입니다.</Alert>}
+      {s.withdrawn_at && <Alert tone="info">철회한 문의입니다.</Alert>}
 
       <Section title="내용">
         <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -116,9 +116,9 @@ async function SuggestionDetail({
       {s.status === "RECEIVED" && (
         <ActionForm
           action={withdrawSuggestion}
-          submitLabel="건의 철회"
+          submitLabel="문의 철회"
           variant="secondary"
-          confirmMessage="건의를 철회하면 되돌릴 수 없습니다. 철회할까요?"
+          confirmMessage="문의를 철회하면 되돌릴 수 없습니다. 철회할까요?"
         >
           <input type="hidden" name="suggestion_id" value={s.id} />
         </ActionForm>

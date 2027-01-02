@@ -35,7 +35,7 @@ import { ReplyForm } from "./reply-form";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "건의 처리 상세",
+  title: "문의 처리 상세",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -94,7 +94,7 @@ async function CouncilSuggestion({
   ]);
 
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
-  // 배정되지 않은 건의는 RLS가 돌려주지 않는다. 전체 공개 건의는 돌려주므로 처리 담당인지 다시 본다
+  // 배정되지 않은 문의는 RLS가 돌려주지 않는다. 전체 공개 문의는 돌려주므로 처리 담당인지 다시 본다
   if (!s || !isSuggestionHandler(membership, (await getCurrentUserId())!, s))
     notFound();
 
@@ -107,7 +107,7 @@ async function CouncilSuggestion({
 
   return (
     <div className="space-y-6">
-      <SecondaryLinkButton icon="arrow-left" href="/council/suggestions">받은 건의
+      <SecondaryLinkButton icon="arrow-left" href="/council/suggestions">받은 문의
       </SecondaryLinkButton>
       <PageHeader icon="chat" title={s.title} />
       <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-4 text-sm text-muted dark:border-zinc-800">
@@ -121,13 +121,13 @@ async function CouncilSuggestion({
           제출
         </span>
         <span>
-          {s.visibility === "PUBLIC" ? "전체 공개 건의" : "비공개 건의"}
+          {s.visibility === "PUBLIC" ? "전체 공개 문의" : "비공개 문의"}
         </span>
       </div>
-      {closed && <Alert tone="info">작성자가 철회한 건의입니다.</Alert>}
+      {closed && <Alert tone="info">작성자가 철회한 문의입니다.</Alert>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
-          <Section title="건의 내용">
+          <Section title="문의 내용">
             <p className="whitespace-pre-wrap rounded-xl border border-zinc-200 bg-surface p-4 leading-relaxed dark:border-zinc-800">
               {s.content}
             </p>

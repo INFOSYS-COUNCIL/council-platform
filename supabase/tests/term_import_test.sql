@@ -18,9 +18,9 @@ values ('c6600000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000
   'e6600000-0000-0000-0000-000000000001', 'e6600000-0000-0000-0000-000000000001', true);
 insert into public.meeting_crdt_snapshots (meeting_id, state_bytes, state_vector, snapshot_version, last_sequence_no)
 values ('c6600000-0000-0000-0000-000000000001', '\x00', '\x00', 1, 0);
--- 처리 중인 건의(넘길 때 담당 국이 비워진다)
+-- 처리 중인 문의(넘길 때 담당 국이 비워진다)
 insert into public.suggestions (id, term_id, title, content, assigned_department_id)
-values ('a6600000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '가짜 건의', '가짜 내용',
+values ('a6600000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '가짜 문의', '가짜 내용',
   (select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order limit 1));
 
 -- 새 기수로 넘긴 상태를 만든다(넘기기 자체는 term_transition_test에서 확인한다)
@@ -36,7 +36,7 @@ set local request.jwt.claims = '{"sub":"e6600000-0000-0000-0000-000000000001","r
 select public.transition_term('가짜 새 기수');
 select is(
   (select previous_department_name is not null and assigned_department_id is null from public.suggestions where id = 'a6600000-0000-0000-0000-000000000001'),
-  true, '넘긴 건의는 / 이전 담당 국 이름을 / 남긴다');
+  true, '넘긴 문의는 / 이전 담당 국 이름을 / 남긴다');
 
 set local request.jwt.claims = '{"sub":"b6600000-0000-0000-0000-000000000001","role":"authenticated"}';
 select throws_ok($$ select public.import_previous_term(array['org']) $$,
@@ -55,7 +55,7 @@ select ok(
   (select (r -> 'counts' ->> 'departments')::int > 0 from result), '이전 기수 부서가 / 새 기수에 / 생긴다');
 select ok(
   (select assigned_department_id is not null from public.suggestions where id = 'a6600000-0000-0000-0000-000000000001'),
-  '넘긴 건의는 / 불러온 같은 이름 국으로 / 다시 이어진다');
+  '넘긴 문의는 / 불러온 같은 이름 국으로 / 다시 이어진다');
 select is(
   public.import_previous_term(array['org', 'meeting_templates']) -> 'counts',
   '{"positions": 0, "departments": 0, "meeting_templates": 0}'::jsonb,

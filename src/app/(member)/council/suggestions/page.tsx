@@ -35,7 +35,7 @@ import {
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "건의 처리",
+  title: "문의 처리",
 };
 
 const PER_PAGE = 20;
@@ -48,7 +48,7 @@ export default function CouncilSuggestionsPage(
     <div className="space-y-6">
       <PageHeader
         icon="chat"
-        title="건의 처리"
+        title="문의 처리"
         description="작성자 신원은 회장단 화면에만 보입니다."
       />
       <PageSuspense fallback={<Skeleton />}>
@@ -94,7 +94,7 @@ async function CouncilSuggestions({
       "title",
       `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`,
     );
-  // 전체 공개 건의는 RLS가 누구에게나 돌려주므로 처리 담당 건만 남긴다
+  // 전체 공개 문의는 RLS가 누구에게나 돌려주므로 처리 담당 건만 남긴다
   const scope = handlerFilter(membership, (await getCurrentUserId())!);
   if (scope) query = query.or(scope);
   const from = (page - 1) * PER_PAGE;
@@ -124,7 +124,7 @@ async function CouncilSuggestions({
         >
           {status && <input type="hidden" name="status" value={status} />}
           <label htmlFor="suggestion-search" className="sr-only">
-            건의 제목 검색
+            문의 제목 검색
           </label>
           <input
             id="suggestion-search"
@@ -132,7 +132,7 @@ async function CouncilSuggestions({
             name="q"
             defaultValue={search}
             maxLength={80}
-            placeholder="건의 제목 검색"
+            placeholder="문의 제목 검색"
             className="h-12 min-w-0 flex-1 rounded-lg border border-transparent bg-zinc-100 px-4 text-sm focus:outline-2 focus:outline-accent dark:bg-zinc-800"
           />
           <Button type="submit" variant="secondary" icon="search">
@@ -168,7 +168,7 @@ async function CouncilSuggestions({
       {error ? (
         <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>
       ) : data.length === 0 ? (
-        <EmptyState title="처리할 건의가 없습니다." />
+        <EmptyState title="처리할 문의가 없습니다." />
       ) : (
         <ul className="workspace-list">
           {data.map((s) => (
@@ -202,7 +202,7 @@ async function CouncilSuggestions({
               </Link>
               {/* 답변·메모 수정은 상세 화면에서 */}
               <ManageMenu
-                title="건의 처리"
+                title="문의 처리"
                 subtitle={s.title}
                 items={suggestionItems(s, org, canDelete(s))}
               />
@@ -220,7 +220,7 @@ async function CouncilSuggestions({
 }
 
 // 목록 ⋯ 관리: 삭제(회장단·맡은 국 국장)를 맨 위에, 그다음 상태 바꾸기·배정(회장단).
-// 철회된 건의는 상태·배정을 바꾸지 않는다. 학생이 쓴 내용은 고치지 않는다. 권한은 DB 함수가 다시 검사한다.
+// 철회된 문의는 상태·배정을 바꾸지 않는다. 학생이 쓴 내용은 고치지 않는다. 권한은 DB 함수가 다시 검사한다.
 function suggestionItems(
   s: {
     id: string;
@@ -243,7 +243,7 @@ function suggestionItems(
         <ActionForm action={deleteSuggestion} undo submitLabel="삭제">
           {hidden}
           <p className="text-sm">
-            이 건의와 답변·메모를 모두 삭제합니다. 작성자 화면에서도 사라지고
+            이 문의와 답변·메모를 모두 삭제합니다. 작성자 화면에서도 사라지고
             삭제 직후 뜨는 안내에서만 되돌릴 수 있습니다.
           </p>
         </ActionForm>
