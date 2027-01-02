@@ -32,6 +32,8 @@ export function StatusMenu({
       setBadge(option.badge);
       const result = await (field === "status" ? changeTaskStatus : changeTaskPriority)(initialActionState, form);
       if (result.status === "error") toast({ message: result.message, tone: "error" });
+      // 완료하면 업무 트래커에서는 줄이 사라지므로 무슨 일이 있었는지 알린다
+      else if (option.value === "DONE" && result.status === "success") toast({ message: result.message });
     });
   };
 
