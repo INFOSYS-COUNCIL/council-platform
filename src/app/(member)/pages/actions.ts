@@ -10,7 +10,7 @@ import {
 } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
 import { templateState } from "@/lib/meetings/ydoc";
-import { PAGE_SCOPES, parseTags, type PageScope } from "@/lib/pages/labels";
+import { folderPath, PAGE_SCOPES, parseTags, type PageScope } from "@/lib/pages/labels";
 import { createClient } from "@/lib/supabase/server";
 
 // 페이지 쓰기. 권한과 값 규칙은 DB 함수(create_page·update_page·delete_page)가 다시 검사한다.
@@ -123,4 +123,45 @@ export async function deletePage(
   }
   // 가이드라인 목록에서 지웠으면 그 목록으로 돌아간다(정해진 값만 받는다)
   redirect(text(formData, "back") === "/guides" ? "/guides" : "/pages");
+}
+
+export async function createFolder(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const membership = await requireMember("/pages");
+  const name = folderPath(text(formData, "name"));
+  const path = folderPath(`${text(formData, "parent")}/${name}`);
+  if (!name || name.includes(","))
+    return actionFailure("폴더 이름을 쉼표 없이 적어 주세요.");
+  if (path.length > 100)
+    return actionFailure("위 폴더까지 합쳐 100자를 넘을 수 없습니다.");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("page_folders")
+    .insert({ term_id: membership.termId, path });
+  if (error)
+    return actionFailure(
+      error.code === "23505" ? "이미 있는 폴더입니다." : rpcErrorMessage(error),
+    );
+  refresh();
+  return actionSuccess("폴더를 만들었습니다.");
+}
+
+export async function deleteFolder(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const membership = await requireMember("/pages");
+  const path = text(formData, "path");
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("page_folders")
+    .delete({ count: "exact" })
+    .eq("term_id", membership.termId)
+    .eq("path", path);
+  if (error) return actionFailure(rpcErrorMessage(error));
+  if (!count) return actionFailure("폴더를 지울 수 없습니다. 만든 사람과 회장단만 지울 수 있습니다.");
+  const parent = path.split("/").slice(0, -1).join("/");
+  redirect(parent ? `/pages?${new URLSearchParams({ tag: parent })}` : "/pages");
 }

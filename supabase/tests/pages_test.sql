@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(12);
+select plan(18);
 
 -- E: 회장단 / M: 재무국 국원(만드는 사람) / M2: 홍보국 국원 / M3: 재무국 국원 / S: 학생회가 아닌 학생
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -108,6 +108,40 @@ select lives_ok(
   $$ select public.delete_page((select id from ids where name = 'p')) $$,
   '만든 국원은 / 페이지를 / 지울 수 있다'
 );
+
+-- 폴더: 구성원 누구나 만들고, 만든 사람과 회장단만 지운다
+select lives_ok(
+  $$ insert into public.page_folders (term_id, path) values
+     ('00000000-0000-0000-0000-000000000001', '가짜폴더'), ('00000000-0000-0000-0000-000000000001', '가짜폴더/하위') $$,
+  '국원도 / 폴더와 하위 폴더를 / 만들 수 있다'
+);
+select throws_ok(
+  $$ insert into public.page_folders (term_id, path) values ('00000000-0000-0000-0000-000000000001', '가짜폴더//하위') $$,
+  '23514', null,
+  '이름이 빈 폴더는 / 만들 수 / 없다'
+);
+reset role;
+select is(
+  array_to_string(private.clean_tags(array[repeat('가', 30) || '/하위', repeat('가', 101)]), ','),
+  repeat('가', 30) || '/하위',
+  '태그는 / 폴더 경로가 들어가게 / 100자까지 저장된다'
+);
+set local role authenticated;
+
+set local request.jwt.claims = '{"sub":"a6300000-0000-0000-0000-000000000003","role":"authenticated"}';
+with gone as (delete from public.page_folders where path like '가짜폴더%' returning 1)
+select is((select count(*)::int from gone), 0, '만든 사람이 아닌 국원은 / 폴더를 / 지울 수 없다');
+
+set local request.jwt.claims = '{"sub":"b6300000-0000-0000-0000-000000000001","role":"authenticated"}';
+select is(
+  (select count(*)::int from public.page_folders),
+  0,
+  '학생회가 아닌 학생은 / 폴더를 / 볼 수 없다'
+);
+
+set local request.jwt.claims = '{"sub":"e6300000-0000-0000-0000-000000000001","role":"authenticated"}';
+with gone as (delete from public.page_folders where path like '가짜폴더%' returning 1)
+select is((select count(*)::int from gone), 2, '회장단은 / 다른 사람이 만든 폴더도 / 지울 수 있다');
 
 select * from finish();
 rollback;

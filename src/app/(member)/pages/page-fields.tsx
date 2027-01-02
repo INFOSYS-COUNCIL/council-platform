@@ -47,9 +47,9 @@ export function PageFields({
       <TextField
         label="폴더(태그)"
         name="tags"
-        maxLength={250}
+        maxLength={500}
         defaultValue={initial?.tags.join(", ")}
-        hint="같은 이름을 적은 페이지끼리 한 폴더에 모입니다. 여러 폴더에 넣으려면 쉼표로 나눠 적습니다. 예: 예산, 행사 준비 (10개까지)"
+        hint="같은 이름을 적은 페이지끼리 한 폴더에 모입니다. 폴더 안의 폴더는 /로 잇고, 여러 폴더에 넣으려면 쉼표로 나눠 적습니다. 예: 행사/축제, 예산 (10개까지)"
       />
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">공개 범위</legend>
