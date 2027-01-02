@@ -21,6 +21,9 @@ const ICON_PATHS = {
       <path d="M9 2.5v3h3M5.5 8.5h5M5.5 11h3.5" />
     </>
   ),
+  folder: (
+    <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.6 1.8H13a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z" />
+  ),
   pages: (
     <>
       <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
