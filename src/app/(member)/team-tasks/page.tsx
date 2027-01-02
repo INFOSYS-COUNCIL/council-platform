@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
+import { StatusMenu } from "@/components/tasks/status-menu";
 import { OverdueBadge, TaskStatusBadge } from "@/components/ui/badge";
 import { FOCUS_RING } from "@/components/ui/link-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { ROLE_LABELS } from "@/lib/auth/roles";
-import { requireMember } from "@/lib/auth/session";
+import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDate, isOverdue, todayInSeoul } from "@/lib/dates";
 import {
   departmentSelectOptions,
@@ -20,7 +21,11 @@ import {
   type OrgGroup,
   type OrgPerson,
 } from "@/lib/tasks/org-chart";
-import type { TaskStatus } from "@/lib/tasks/labels";
+import {
+  TASK_STATUS_LABELS,
+  TASK_STATUS_ORDER,
+  type TaskStatus,
+} from "@/lib/tasks/labels";
 import { PageSuspense } from "@/components/ui/page-suspense";
 import { ActionForm } from "@/components/ui/action-form";
 import { DialogButton } from "@/components/ui/dialog-button";
@@ -42,6 +47,7 @@ type Task = {
   due_date: string | null;
   assignees: { user_id: string }[];
   department_id: string | null;
+  canChange: TaskStatus[]; // 배지를 눌러 바꿀 수 있는 상태. 비면 배지만 보인다
 };
 
 // 조직도처럼 회장단 → 국(국장 → 국원)을 보여 주고, 사람마다 끝나지 않은 업무를 펼쳐 볼 수 있게 한다.
@@ -59,13 +65,14 @@ export default function TeamTasksPage() {
 
 async function TeamTasksContent() {
   const membership = await requireMember("/team-tasks", TEAM_TASKS_ROLES);
+  const me = await getCurrentUserId();
   const supabase = await createClient();
   const [org, tasksResult] = await Promise.all([
     getTermOrgOptions(membership.termId),
     supabase
       .from("tasks")
       .select(
-        "id, title, status, due_date, assignees:task_assignees(user_id), department_id",
+        "id, title, status, due_date, assignees:task_assignees(user_id), department_id, manager_id, visibility_mode",
       )
       .eq("term_id", membership.termId)
       .neq("status", "DONE")
@@ -83,7 +90,23 @@ async function TeamTasksContent() {
     ],
     members: memberSelectOptions(org.members),
   };
-  const groups = buildOrgChart<Task>(org, tasksResult.data, membership);
+  // 업무 목록과 같은 기준. 실제 검사는 change_task_status가 한다
+  const tasks = tasksResult.data.map((t): Task => {
+    const canManage =
+      membership.role === "EXECUTIVE" ||
+      t.manager_id === me ||
+      (t.visibility_mode === "DEFAULT" &&
+        t.department_id === membership.departmentId);
+    const isAssignee = t.assignees.some((a) => a.user_id === me);
+    return {
+      ...t,
+      canChange: TASK_STATUS_ORDER.filter(
+        (s) =>
+          s !== t.status && (canManage || (isAssignee && s !== "DONE")),
+      ),
+    };
+  });
+  const groups = buildOrgChart<Task>(org, tasks, membership);
   const [executives, departments] =
     groups[0]?.key === "executives"
       ? [groups[0], groups.slice(1)]
@@ -303,7 +326,16 @@ function TaskList({
             <span className="block truncate font-medium">{t.title}</span>
             <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
               {t.due_date && <span>{formatDate(t.due_date, today)}</span>}
-              <TaskStatusBadge status={t.status} />
+              <StatusMenu
+                taskId={t.id}
+                options={t.canChange.map((s) => ({
+                  value: s,
+                  label: TASK_STATUS_LABELS[s],
+                  badge: <TaskStatusBadge status={s} />,
+                }))}
+              >
+                <TaskStatusBadge status={t.status} />
+              </StatusMenu>
               {isOverdue(t.due_date, false, today) && <OverdueBadge />}
             </span>
           </Link>
