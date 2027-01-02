@@ -531,6 +531,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"page_folders": {
+                  Row: {
+                    "created_at": string,"created_by": string,"path": string,"term_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"path": string,"term_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"path"?: string,"term_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_folders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_folders_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "terms"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"photo_images": {
                   Row: {
                     "object_path": string,"position": number,"post_id": string

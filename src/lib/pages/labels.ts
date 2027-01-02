@@ -8,7 +8,29 @@ export const PAGE_SCOPE_LABELS: Record<PageScope, { label: string; description: 
   USERS: { label: "지정 공개", description: "고른 사람만 보고 함께 고칩니다." },
 };
 
-// "예산, 회계" → ["예산", "회계"]. DB가 다시 정리한다(빈 것·중복 제거, 20자, 10개)
+// "예산, 회계" → ["예산", "회계"]. DB가 다시 정리한다(빈 것·중복 제거, 100자, 10개)
+// 태그는 폴더 경로이기도 하다: "업무 / 축제" → "업무/축제"
 export function parseTags(value: string): string[] {
-  return [...new Set(value.split(",").map((t) => t.trim()).filter(Boolean))].slice(0, 10);
+  return [...new Set(value.split(",").map(folderPath).filter(Boolean))].slice(0, 10);
+}
+
+export function folderPath(value: string): string {
+  return value.split("/").map((s) => s.trim()).filter(Boolean).join("/");
+}
+
+// path가 folder이거나 그 안에 있는가. folder가 ""이면 맨 위라 모두 들어간다
+export function isInFolder(path: string, folder: string): boolean {
+  return !folder || path === folder || path.startsWith(`${folder}/`);
+}
+
+// folder 바로 아래 폴더들의 경로. "업무/축제/부스"만 있어도 "업무"가 나온다
+export function subfolders(paths: string[], folder: string): string[] {
+  const depth = folder ? folder.split("/").length + 1 : 1;
+  return [
+    ...new Set(
+      paths
+        .filter((p) => p !== folder && isInFolder(p, folder))
+        .map((p) => p.split("/").slice(0, depth).join("/")),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "ko"));
 }

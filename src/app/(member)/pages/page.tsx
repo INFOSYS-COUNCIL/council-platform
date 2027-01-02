@@ -1,4 +1,4 @@
-import { Suspense, ViewTransition } from "react";
+import { Fragment, Suspense, ViewTransition } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
@@ -21,15 +21,18 @@ import { PillLink } from "@/components/ui/pagination";
 import { getCurrentUserId, requireMember } from "@/lib/auth/session";
 import { formatDateTime, termYear, todayInSeoul } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import { deletePage } from "./actions";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { TextField } from "@/components/ui/form-field";
+import { isInFolder, subfolders } from "@/lib/pages/labels";
+import { createFolder, deleteFolder, deletePage } from "./actions";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
   title: "페이지",
 };
 
-// 기록 > 페이지 목록: 태그가 곧 폴더다. 처음에는 폴더를, 폴더를 열면 그 태그의 페이지를 보인다. 제목 검색, 날짜 정렬, 추가·삭제.
-// 볼 수 있는 페이지만 RLS가 돌려준다. shortcut: 쪽 나누기 없이 최근 200개. 넘으면 쪽 나누기를 붙인다
+// 기록 > 페이지 목록: 태그가 곧 폴더다("업무/축제"는 업무 안의 축제). 폴더를 열면 그 아래 폴더와 페이지를 보인다. 제목 검색, 날짜 정렬, 추가·삭제.
+// 볼 수 있는 페이지만 RLS가 돌려준다. shortcut: 쪽 나누기 없이 최근 1000개. 넘으면 쪽 나누기를 붙인다
 export default function PagesPage(props: PageProps<"/pages">) {
   return (
     <div className="space-y-6">
@@ -40,7 +43,7 @@ export default function PagesPage(props: PageProps<"/pages">) {
           <Suspense
             fallback={<LinkButton href="/pages/new">페이지 만들기</LinkButton>}
           >
-            <NewPageLink searchParams={props.searchParams} />
+            <CreateButtons searchParams={props.searchParams} />
           </Suspense>
         }
       />
@@ -51,23 +54,38 @@ export default function PagesPage(props: PageProps<"/pages">) {
   );
 }
 
-// 폴더 안에서 만들면 그 폴더(태그)에 들어간다
-async function NewPageLink({
+// 폴더 안에서 만들면 페이지도 폴더도 그 안에 들어간다
+async function CreateButtons({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { tag, term } = await searchParams;
+  const folder = typeof tag === "string" && !term ? tag : "";
   return (
-    <LinkButton
-      href={
-        typeof tag === "string" && tag && !term
-          ? `/pages/new?${new URLSearchParams({ tag })}`
-          : "/pages/new"
-      }
-    >
-      페이지 만들기
-    </LinkButton>
+    <>
+      <DialogButton label="폴더 만들기" icon="folder">
+        <ActionForm action={createFolder} submitLabel="폴더 만들기" closeOnSuccess>
+          <input type="hidden" name="parent" value={folder} />
+          <TextField
+            label="폴더 이름"
+            name="name"
+            required
+            maxLength={50}
+            hint={folder ? `'${folder}' 폴더 안에 만듭니다.` : undefined}
+          />
+        </ActionForm>
+      </DialogButton>
+      <LinkButton
+        href={
+          folder
+            ? `/pages/new?${new URLSearchParams({ tag: folder })}`
+            : "/pages/new"
+        }
+      >
+        페이지 만들기
+      </LinkButton>
+    </>
   );
 }
 
@@ -139,19 +157,33 @@ async function PagesContent({
   // 검색어의 %·_는 글자 그대로 찾는다
   if (q)
     query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-  if (tag) query = query.contains("tags", [tag]);
-  const { data, error } = await query
-    .order("meeting_at", { ascending: sort === "asc" })
-    .limit(200);
+  const [{ data, error }, { data: folders, error: folderError }] =
+    await Promise.all([
+      query.order("meeting_at", { ascending: sort === "asc" }).limit(1000),
+      supabase
+        .from("page_folders")
+        .select("path, created_by")
+        .eq("term_id", termId),
+    ]);
 
-  if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
+  if (error || folderError) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   const today = todayInSeoul();
   const isExecutive = membership.role === "EXECUTIVE";
-  const allTags = [...new Set(data.flatMap((p) => p.tags))].sort((a, b) =>
-    a.localeCompare(b, "ko"),
-  );
-  const atRoot = !tag && !q; // 검색 결과는 폴더로 나누지 않고 바로 보인다
-  const loose = data.filter((p) => p.tags.length === 0);
+  const pagesIn = (folder: string) =>
+    data.filter((p) => !folder || p.tags.some((t) => isInFolder(t, folder)));
+  // 검색 결과는 폴더로 나누지 않고 아래 폴더의 것까지 바로 보인다
+  const children = q
+    ? []
+    : subfolders(
+        [...data.flatMap((p) => p.tags), ...folders.map((f) => f.path)],
+        tag,
+      );
+  const pages = q
+    ? pagesIn(tag)
+    : data.filter((p) => (tag ? p.tags.includes(tag) : p.tags.length === 0));
+  const made = folders.find((f) => f.path === tag);
+  const canDeleteFolder =
+    made && !past && (isExecutive || made.created_by === me);
 
   const list = (rows: Row[]) => (
     <ul className="workspace-list">
@@ -274,62 +306,84 @@ async function PagesContent({
           >
             모든 폴더
           </Link>
-          <Icon name="chevron-right" />
-          <span aria-current="page" className="truncate font-semibold">
-            {tag}
-          </span>
+          {tag.split("/").map((name, i, all) => (
+            <Fragment key={i}>
+              <Icon name="chevron-right" />
+              {i === all.length - 1 ? (
+                <span aria-current="page" className="truncate font-semibold">
+                  {name}
+                </span>
+              ) : (
+                <Link
+                  href={href({ tag: all.slice(0, i + 1).join("/") })}
+                  className={`truncate text-muted hover:underline ${FOCUS_RING}`}
+                >
+                  {name}
+                </Link>
+              )}
+            </Fragment>
+          ))}
         </nav>
       )}
 
-      {data.length === 0 ? (
-        <EmptyState
-          title={
-            q || tag ? "찾는 페이지가 없습니다." : "아직 페이지가 없습니다."
-          }
-          action={
-            past ? undefined : (
-              <LinkButton href="/pages/new">+ 페이지 만들기</LinkButton>
-            )
-          }
-        />
-      ) : atRoot ? (
-        <div className="space-y-6">
-          {allTags.length > 0 && (
-            <ul
-              aria-label="폴더"
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-            >
-              {allTags.map((t) => (
-                <li key={t}>
-                  <Link
-                    href={href({ tag: t })}
-                    className={`flex items-center gap-4 rounded-xl border border-zinc-200 bg-surface p-4 hover:bg-coral-50 dark:border-zinc-800 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
-                  >
-                    <span className="text-accent *:size-6">
-                      <Icon name="folder" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{t}</span>
-                      <span className="block text-sm text-muted">
-                        페이지 {data.filter((p) => p.tags.includes(t)).length}개
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+      {children.length > 0 && (
+        <ul
+          aria-label="폴더"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+        >
+          {children.map((t) => (
+            <li key={t}>
+              <Link
+                href={href({ tag: t })}
+                className={`flex items-center gap-4 rounded-xl border border-zinc-200 bg-surface p-4 hover:bg-coral-50 dark:border-zinc-800 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+              >
+                <span className="text-accent *:size-6">
+                  <Icon name="folder" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">
+                    {t.split("/").at(-1)}
+                  </span>
+                  <span className="block text-sm text-muted">
+                    페이지 {pagesIn(t).length}개
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {pages.length > 0 ? (
+        <section className="space-y-2">
+          {children.length > 0 && !tag && (
+            <h2 className="font-semibold">폴더에 없는 페이지</h2>
           )}
-          {loose.length > 0 && (
-            <section className="space-y-2">
-              {allTags.length > 0 && (
-                <h2 className="font-semibold">폴더에 없는 페이지</h2>
-              )}
-              {list(loose)}
-            </section>
-          )}
-        </div>
+          {list(pages)}
+        </section>
       ) : (
-        list(data)
+        children.length === 0 && (
+          <EmptyState
+            title={
+              q
+                ? "찾는 페이지가 없습니다."
+                : tag
+                  ? "빈 폴더입니다."
+                  : "아직 페이지가 없습니다."
+            }
+            action={
+              canDeleteFolder && !q ? (
+                <ActionForm
+                  action={deleteFolder}
+                  submitLabel="폴더 삭제"
+                  variant="secondary"
+                  confirmMessage="이 빈 폴더를 삭제합니다."
+                >
+                  <input type="hidden" name="path" value={tag} />
+                </ActionForm>
+              ) : undefined
+            }
+          />
+        )
       )}
     </div>
   );
