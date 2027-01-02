@@ -35,7 +35,7 @@ const adminGroup = (group: string) =>
 // 로그인·권한 확인은 여기서 하지 않는다. 레이아웃은 같은 그룹 안에서 이동할 때
 // 다시 실행되지 않으므로, 각 page에서 requireMember()를 부른다.
 // 새 기능 화면이 생기면 리드가 NAV_GROUPS에 추가한다(아직 없는 주소는 넣지 않는다).
-// memberOnly: 학생회 구성원에게만 보인다. 일반 학생은 건의와 내 계정만 쓴다.
+// memberOnly: 학생회 구성원에게만 보인다. 일반 학생은 문의와 내 계정만 쓴다.
 const NAV_GROUPS = [
   {
     label: "업무 공간",
@@ -44,7 +44,7 @@ const NAV_GROUPS = [
       { href: "/tasks", label: "업무", icon: "tasks", memberOnly: true },
       {
         href: "/team-tasks",
-        label: "업무 현황",
+        label: "업무 트래커",
         icon: "chart",
         memberOnly: true,
         roles: ["EXECUTIVE", "DIRECTOR"],
@@ -75,24 +75,24 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "건의",
+    label: "문의",
     items: [
       {
         href: "/council/suggestions",
-        label: "받은 건의 처리",
+        label: "받은 문의 처리",
         icon: "inbox",
         memberOnly: true,
         roles: ["EXECUTIVE", "DIRECTOR"],
       },
       {
         href: "/suggestions",
-        label: "내 건의",
+        label: "내 문의",
         icon: "chat",
         memberOnly: false,
       },
       {
         href: "/suggestions/public",
-        label: "모두의 건의",
+        label: "모두의 문의",
         icon: "globe",
         memberOnly: false,
       },

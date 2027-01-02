@@ -26,13 +26,13 @@ from (values
 
 update public.terms set generation = 17 where id = '00000000-0000-0000-0000-000000000001';
 
--- 처리 안 된 건의 하나(담당 국·담당자 있음), 끝난 건의 하나
+-- 처리 안 된 문의 하나(담당 국·담당자 있음), 끝난 문의 하나
 insert into public.suggestions (id, term_id, title, content, status, assigned_department_id, assigned_user_id)
 values
-  ('a5500000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '가짜 건의', '가짜 내용', 'IN_REVIEW',
+  ('a5500000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', '가짜 문의', '가짜 내용', 'IN_REVIEW',
    (select id from public.departments where term_id = '00000000-0000-0000-0000-000000000001' order by sort_order limit 1),
    'd5500000-0000-0000-0000-000000000001'),
-  ('a5500000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', '가짜 건의 2', '가짜 내용', 'RESOLVED', null, null);
+  ('a5500000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', '가짜 문의 2', '가짜 내용', 'RESOLVED', null, null);
 
 set local role authenticated;
 
@@ -63,7 +63,7 @@ select public.set_term_transition_approval(true);
 
 set local request.jwt.claims = '{"sub":"e5500000-0000-0000-0000-000000000001","role":"authenticated"}';
 select public.set_term_transition_approval(true);
-select is((public.term_transition_preview() ->> 'open_suggestions')::int >= 1, true, '미리보기에 / 옮겨질 건의 수가 / 나온다');
+select is((public.term_transition_preview() ->> 'open_suggestions')::int >= 1, true, '미리보기에 / 옮겨질 문의 수가 / 나온다');
 select throws_ok($$ select public.transition_term('틀린 이름') $$,
   '22023', '확인을 위해 다음 기수 이름을 정확히 입력해 주세요.', '확인 이름이 틀리면 / 넘기지 / 않는다');
 select lives_ok($$ select public.transition_term('가짜 다음 기수') $$, '전원이 동의하면 / 회장단이 / 넘긴다');
@@ -75,9 +75,9 @@ select is(
   (select row(t.name, s.assigned_department_id, s.assigned_user_id)::text
    from public.suggestions s join public.terms t on t.id = s.term_id where s.id = 'a5500000-0000-0000-0000-000000000001'),
   row('가짜 다음 기수', null::uuid, null::uuid)::text,
-  '처리 안 된 건의는 / 새 기수로 옮겨지고 / 같은 이름 국이 없으면 담당이 비워진다');
+  '처리 안 된 문의는 / 새 기수로 옮겨지고 / 같은 이름 국이 없으면 담당이 비워진다');
 select is((select term_id from public.suggestions where id = 'a5500000-0000-0000-0000-000000000002'),
-  '00000000-0000-0000-0000-000000000001'::uuid, '끝난 건의는 / 이전 기수에 / 남는다');
+  '00000000-0000-0000-0000-000000000001'::uuid, '끝난 문의는 / 이전 기수에 / 남는다');
 select is(
   (select role::text from public.memberships m join public.terms t on t.id = m.term_id
    where t.name = '가짜 다음 기수' and m.user_id = 'b5500000-0000-0000-0000-000000000001' and m.is_active),

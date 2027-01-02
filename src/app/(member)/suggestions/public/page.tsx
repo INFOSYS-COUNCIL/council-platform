@@ -11,17 +11,17 @@ import { createClient } from "@/lib/supabase/server";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "모두의 건의",
+  title: "모두의 문의",
 };
 
-// 작성자가 "전체 공개"로 낸 건의. 로그인한 학생 누구나 본다(작성자 이름은 숨김).
+// 작성자가 "전체 공개"로 낸 문의. 로그인한 학생 누구나 본다(작성자 이름은 숨김).
 export default function PublicSuggestionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
         icon="chat"
-        title="모두의 건의"
-        description="학생들이 전체 공개로 남긴 건의와 학생회 답변입니다. 작성자 이름은 보이지 않습니다."
+        title="모두의 문의"
+        description="학생들이 전체 공개로 남긴 문의와 학생회 답변입니다. 작성자 이름은 보이지 않습니다."
       />
       <PageSuspense fallback={<Skeleton className="h-48" />}>
         <PublicSuggestions />
@@ -33,8 +33,8 @@ export default function PublicSuggestionsPage() {
 async function PublicSuggestions() {
   await requireUser("/suggestions/public");
   const supabase = await createClient();
-  // 처리자는 RLS로 학생회만 건의도 보이므로 공개 건의만 고른다
-  // shortcut: 쪽 나누기 없이 최근 100건. 공개 건의가 많아지면 쪽 이동을 붙인다
+  // 처리자는 RLS로 학생회만 문의도 보이므로 공개 문의만 고른다
+  // shortcut: 쪽 나누기 없이 최근 100건. 공개 문의가 많아지면 쪽 이동을 붙인다
   const { data, error } = await supabase
     .from("suggestions")
     .select("id, title, status, created_at")
@@ -45,7 +45,7 @@ async function PublicSuggestions() {
 
   if (error) return <Alert>불러오지 못했습니다. 새로고침해 주세요.</Alert>;
   if (data.length === 0)
-    return <EmptyState title="아직 공개된 건의가 없습니다." />;
+    return <EmptyState title="아직 공개된 문의가 없습니다." />;
 
   return (
     <ul className="workspace-list">

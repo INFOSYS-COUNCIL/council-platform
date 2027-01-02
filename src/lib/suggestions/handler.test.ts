@@ -6,7 +6,7 @@ const base: ActiveMembership = { id: "m", termId: "t", role: "MEMBER", departmen
 const me = "u1";
 
 describe("isSuggestionHandler", () => {
-  it("회장단은 모든 건의를 처리한다", () => {
+  it("회장단은 모든 문의를 처리한다", () => {
     expect(isSuggestionHandler({ ...base, role: "EXECUTIVE" }, me, { assigned_department_id: null, assigned_user_id: null })).toBe(true);
   });
   it("국장은 자기 국 배정 건만", () => {

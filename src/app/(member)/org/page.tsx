@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "조직도",
 };
 
-// 업무 공간 > 조직도: 역할과 상관없이 학생회 전체 조직도를 본다(2차 QA). 업무는 업무 현황에서 본다.
+// 업무 공간 > 조직도: 역할과 상관없이 학생회 전체 조직도를 본다(2차 QA). 업무는 업무 트래커에서 본다.
 export default function OrgPage() {
   return (
     <div className="min-w-0 space-y-6">

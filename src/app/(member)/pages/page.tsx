@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
 import { TabBar } from "@/components/ui/tab-bar";
 import { Icon } from "@/components/ui/icon";
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   title: "페이지",
 };
 
-// 기록 > 페이지 목록: 검색(제목), 태그로 거르기, 날짜 정렬, 태그별로 묶어 보기, 추가·삭제.
+// 기록 > 페이지 목록: 태그가 곧 폴더다. 처음에는 폴더를, 폴더를 열면 그 태그의 페이지를 보인다. 제목 검색, 날짜 정렬, 추가·삭제.
 // 볼 수 있는 페이지만 RLS가 돌려준다. shortcut: 쪽 나누기 없이 최근 200개. 넘으면 쪽 나누기를 붙인다
 export default function PagesPage(props: PageProps<"/pages">) {
   return (
@@ -36,12 +36,38 @@ export default function PagesPage(props: PageProps<"/pages">) {
       <PageHeader
         icon="book"
         title="페이지"
-        actions={<LinkButton href="/pages/new">페이지 만들기</LinkButton>}
+        actions={
+          <Suspense
+            fallback={<LinkButton href="/pages/new">페이지 만들기</LinkButton>}
+          >
+            <NewPageLink searchParams={props.searchParams} />
+          </Suspense>
+        }
       />
       <PageSuspense fallback={<Skeleton />}>
         <PagesContent searchParams={props.searchParams} />
       </PageSuspense>
     </div>
+  );
+}
+
+// 폴더 안에서 만들면 그 폴더(태그)에 들어간다
+async function NewPageLink({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { tag, term } = await searchParams;
+  return (
+    <LinkButton
+      href={
+        typeof tag === "string" && tag && !term
+          ? `/pages/new?${new URLSearchParams({ tag })}`
+          : "/pages/new"
+      }
+    >
+      페이지 만들기
+    </LinkButton>
   );
 }
 
@@ -64,7 +90,6 @@ async function PagesContent({
   const q = typeof raw.q === "string" ? raw.q.trim().slice(0, 50) : "";
   const tag = typeof raw.tag === "string" ? raw.tag : "";
   const sort: "desc" | "asc" = raw.sort === "asc" ? "asc" : "desc";
-  const grouped = raw.group === "tag";
   // 국장·회장단은 기수 배지로 지난 기수 페이지를 읽는다(DB가 끝난 기수 페이지만 읽기로 연다)
   const canBrowse =
     membership.role === "DIRECTOR" || membership.role === "EXECUTIVE";
@@ -87,14 +112,12 @@ async function PagesContent({
     change: Partial<{
       tag: string;
       sort: string;
-      group: boolean;
       term: string;
     }>,
   ) => {
     const next = {
       tag,
       sort,
-      group: grouped,
       term: past ? termId : "",
       ...change,
     };
@@ -103,7 +126,6 @@ async function PagesContent({
     if (q) p.set("q", q);
     if (next.tag) p.set("tag", next.tag);
     if (next.sort === "asc") p.set("sort", "asc");
-    if (next.group) p.set("group", "tag");
     return p.size ? `/pages?${p}` : "/pages";
   };
 
@@ -128,6 +150,8 @@ async function PagesContent({
   const allTags = [...new Set(data.flatMap((p) => p.tags))].sort((a, b) =>
     a.localeCompare(b, "ko"),
   );
+  const atRoot = !tag && !q; // 검색 결과는 폴더로 나누지 않고 바로 보인다
+  const loose = data.filter((p) => p.tags.length === 0);
 
   const list = (rows: Row[]) => (
     <ul className="workspace-list">
@@ -202,7 +226,6 @@ async function PagesContent({
           {past && <input type="hidden" name="term" value={termId} />}
           {tag && <input type="hidden" name="tag" value={tag} />}
           {sort === "asc" && <input type="hidden" name="sort" value="asc" />}
-          {grouped && <input type="hidden" name="group" value="tag" />}
           <label htmlFor="pages-q" className="sr-only">
             제목 검색
           </label>
@@ -229,42 +252,32 @@ async function PagesContent({
               { value: "asc", label: "오래된순", href: href({ sort: "asc" }) },
             ]}
           />
-          <SecondaryLinkButton
-            icon="filter"
-            href={href({ group: !grouped })}
-            aria-current={grouped ? "true" : undefined}
-            className={
-              grouped ? "bg-accent-soft! text-accent border-accent/30" : ""
-            }
-          >
-            태그별로 묶어 보기
-          </SecondaryLinkButton>
-          {(q || tag || grouped || sort === "asc") && (
-            <SecondaryLinkButton href="/pages" icon="reset">
+          {(q || sort === "asc") && (
+            <SecondaryLinkButton
+              href={tag ? `/pages?${new URLSearchParams({ ...(past && { term: termId }), tag })}` : past ? `/pages?term=${termId}` : "/pages"}
+              icon="reset"
+            >
               초기화
             </SecondaryLinkButton>
           )}
         </nav>
       </div>
 
-      {allTags.length > 0 && (
+      {tag && (
         <nav
-          aria-label="태그로 거르기"
-          className="flex flex-wrap gap-2 text-sm"
+          aria-label="폴더 위치"
+          className="flex min-w-0 items-center gap-2 text-sm"
         >
-          <PillLink variant="chip" href={href({ tag: "" })} current={!tag}>
-            모든 태그
-          </PillLink>
-          {allTags.map((t) => (
-            <PillLink
-              variant="chip"
-              key={t}
-              href={href({ tag: t })}
-              current={tag === t}
-            >
-              {`#${t}`}
-            </PillLink>
-          ))}
+          <Link
+            href={past ? `/pages?term=${termId}` : "/pages"}
+            className={`shrink-0 text-muted hover:underline ${FOCUS_RING}`}
+          >
+            모든 폴더
+          </Link>
+          <Icon name="chevron-right" />
+          <span aria-current="page" className="truncate font-semibold">
+            {tag}
+          </span>
         </nav>
       )}
 
@@ -279,32 +292,41 @@ async function PagesContent({
             )
           }
         />
-      ) : grouped ? (
-        // 태그마다 접었다 펴는 묶음. 태그가 여러 개인 페이지는 각 묶음에 나온다
-        <div className="space-y-2">
-          {[...allTags, ""].map((t) => {
-            const rows = data.filter((p) =>
-              t ? p.tags.includes(t) : p.tags.length === 0,
-            );
-            if (rows.length === 0) return null;
-            return (
-              <details key={t || "none"} open className="group">
-                <summary
-                  className={`cursor-pointer list-none py-2 font-semibold ${FOCUS_RING}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mr-2 inline-block transition-transform group-open:rotate-90"
-                  ><Icon name="chevron-right" /></span>
-                  {t ? `#${t}` : "태그 없음"}{" "}
-                  <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
-                    ({rows.length})
-                  </span>
-                </summary>
-                <div className="mt-2">{list(rows)}</div>
-              </details>
-            );
-          })}
+      ) : atRoot ? (
+        <div className="space-y-6">
+          {allTags.length > 0 && (
+            <ul
+              aria-label="폴더"
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+            >
+              {allTags.map((t) => (
+                <li key={t}>
+                  <Link
+                    href={href({ tag: t })}
+                    className={`flex items-center gap-4 rounded-xl border border-zinc-200 bg-surface p-4 hover:bg-coral-50 dark:border-zinc-800 dark:hover:bg-zinc-800 ${FOCUS_RING}`}
+                  >
+                    <span className="text-accent *:size-6">
+                      <Icon name="folder" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{t}</span>
+                      <span className="block text-sm text-muted">
+                        페이지 {data.filter((p) => p.tags.includes(t)).length}개
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {loose.length > 0 && (
+            <section className="space-y-2">
+              {allTags.length > 0 && (
+                <h2 className="font-semibold">폴더에 없는 페이지</h2>
+              )}
+              {list(loose)}
+            </section>
+          )}
         </div>
       ) : (
         list(data)

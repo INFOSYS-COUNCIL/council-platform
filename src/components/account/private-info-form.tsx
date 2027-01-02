@@ -159,7 +159,7 @@ export function PrivateInfoForm({
             <p id="consent-error" className="pl-6 text-danger">{errors.consent}</p>
           )}
           <p id="consent-detail" className="pl-6 text-muted">
-            이메일·이름·학번을 로그인과 본인 확인, 학생회 연락(건의 처리, 행사
+            이메일·이름·학번을 로그인과 본인 확인, 학생회 연락(문의 처리, 행사
             안내)에 쓰고 계정을 삭제할 때까지 보관합니다. 학번은 본인과 회장단만
             봅니다. 동의하지 않을 수 있지만, 그러면 로그인이 필요한 기능을 쓸 수
             없습니다. 학생회 구성원의 이름과 직책은 첫 화면 조직도에 공개됩니다.{" "}

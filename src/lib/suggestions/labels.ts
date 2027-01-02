@@ -7,12 +7,12 @@ export const SUGGESTION_STATUS_LABELS: Record<SuggestionStatus, string> = {
   RECEIVED: "접수됨",
   IN_REVIEW: "검토 중",
   RESOLVED: "답변 완료",
-  CLOSED: "철회됨", // 작성자가 철회한 건의에만 쓴다
+  CLOSED: "철회됨", // 작성자가 철회한 문의에만 쓴다
 };
-// 처리자가 고르는 상태. "마감됨"은 사용 피드백으로 없앴다(철회된 건의만 CLOSED).
+// 처리자가 고르는 상태. "마감됨"은 사용 피드백으로 없앴다(철회된 문의만 CLOSED).
 export const SUGGESTION_STATUS_ORDER: readonly SuggestionStatus[] = ["RECEIVED", "IN_REVIEW", "RESOLVED"];
 
-// 건의 공개 범위. 작성자 신원과 내부 메모는 어느 쪽이든 공개되지 않는다
+// 문의 공개 범위. 작성자 신원과 내부 메모는 어느 쪽이든 공개되지 않는다
 export const SUGGESTION_VISIBILITY = {
   COUNCIL: { label: "비공개", description: "나와 학생회만 볼 수 있습니다." },
   PUBLIC: { label: "전체 공개", description: "로그인한 학생 누구나 제목·내용과 학생회 답변을 볼 수 있습니다. 작성자 이름은 공개되지 않습니다." },

@@ -42,7 +42,7 @@ export function NewSuggestionForm({ requestId }: { requestId: string }) {
           </label>
         ))}
       </fieldset>
-      <SubmitButton pendingLabel="제출하는 중…">건의 제출</SubmitButton>
+      <SubmitButton pendingLabel="제출하는 중…">문의 제출</SubmitButton>
       <FormMessage state={state} />
     </form>
   );

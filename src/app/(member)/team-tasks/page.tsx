@@ -29,10 +29,10 @@ import { assignTask } from "../tasks/actions";
 import { AssignButton } from "./assign-button";
 
 export const metadata: Metadata = {
-  title: "업무 현황",
+  title: "업무 트래커",
 };
 
-// 업무 공간 > 업무 현황 (관리에서 옮겨 왔다). 사이드바도 같은 Role에게만 보인다
+// 업무 공간 > 업무 트래커 (관리에서 옮겨 왔다). 사이드바도 같은 Role에게만 보인다
 const TEAM_TASKS_ROLES = ["EXECUTIVE", "DIRECTOR"] as const;
 
 type Task = {
@@ -49,7 +49,7 @@ type Task = {
 export default function TeamTasksPage() {
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader icon="chart" title="업무 현황" />
+      <PageHeader icon="chart" title="업무 트래커" />
       <PageSuspense fallback={<p role="status">불러오는 중…</p>}>
         <TeamTasksContent />
       </PageSuspense>
