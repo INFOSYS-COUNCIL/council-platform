@@ -2,7 +2,7 @@
 -- 실행: npx supabase test db
 -- 모든 계정은 가짜다. 트랜잭션 끝에 rollback되어 DB에 남지 않는다.
 begin;
-select plan(18);
+select plan(30);
 
 -- E: 회장단 / M: 재무국 국원(만드는 사람) / M2: 홍보국 국원 / M3: 재무국 국원 / S: 학생회가 아닌 학생
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
@@ -142,6 +142,73 @@ select is(
 set local request.jwt.claims = '{"sub":"e6300000-0000-0000-0000-000000000001","role":"authenticated"}';
 with gone as (delete from public.page_folders where path like '가짜폴더%' returning 1)
 select is((select count(*)::int from gone), 2, '회장단은 / 다른 사람이 만든 폴더도 / 지울 수 있다');
+
+-- 폴더 이름 바꾸기·옮기기·색, 페이지 옮기기
+set local request.jwt.claims = '{"sub":"a6300000-0000-0000-0000-000000000001","role":"authenticated"}';
+insert into ids select 'mine', (public.create_page('00000000-0000-0000-0000-000000000001', '내 페이지', '\x0000', '\x00',
+  array['가짜업무/축제', '가짜업무용품'])).id;
+select lives_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜업무', '가짜행사') $$,
+  '안의 것이 모두 내 것이면 / 국원도 폴더 이름을 / 바꿀 수 있다'
+);
+select is(
+  (select array_to_string(tags, ',') from public.meeting_minutes where id = (select id from ids where name = 'mine')),
+  '가짜업무용품,가짜행사/축제',
+  '이름을 바꾸면 / 안의 경로만 바뀌고 / 이름이 비슷한 폴더는 그대로다'
+);
+select lives_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜행사/축제', '가짜축제') $$,
+  '하위 폴더를 / 맨 위로 / 옮길 수 있다'
+);
+select is(
+  (select count(*)::int from public.page_folders where path = '가짜행사'),
+  1,
+  '마지막 폴더가 나가도 / 원래 위 폴더는 / 남는다'
+);
+select throws_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜축제', '가짜축제/안') $$,
+  '22023', null,
+  '폴더를 / 자기 안으로 / 옮길 수 없다'
+);
+select throws_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜축제', '가짜행사') $$,
+  '23505', null,
+  '이미 있는 폴더 이름으로 / 바꿀 수 / 없다'
+);
+select throws_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜축제', repeat('가', 101)) $$,
+  '22023', null,
+  '100자를 넘는 경로로 바꿔 / 태그가 사라지는 일이 / 없다'
+);
+select lives_ok(
+  $$ select public.move_pages(array[(select id from ids where name = 'mine')], '가짜축제', '가짜행사/안내') $$,
+  '만든 국원은 / 페이지를 다른 폴더로 / 옮길 수 있다'
+);
+select is(
+  (select array_to_string(tags, ',') from public.meeting_minutes where id = (select id from ids where name = 'mine')),
+  '가짜업무용품,가짜행사/안내',
+  '페이지를 옮기면 / 떠난 폴더만 바뀌고 / 다른 폴더는 그대로다'
+);
+
+set local request.jwt.claims = '{"sub":"a6300000-0000-0000-0000-000000000003","role":"authenticated"}';
+select throws_ok(
+  $$ select public.move_page_folder('00000000-0000-0000-0000-000000000001', '가짜행사', '빼앗은폴더') $$,
+  '42501', null,
+  '다른 사람의 페이지가 든 폴더는 / 국원이 / 바꿀 수 없다'
+);
+select throws_ok(
+  $$ select public.move_pages(array[(select id from ids where name = 'mine')], '가짜행사/안내', '') $$,
+  '42501', null,
+  '다른 사람의 페이지는 / 국원이 / 옮길 수 없다'
+);
+
+set local request.jwt.claims = '{"sub":"e6300000-0000-0000-0000-000000000001","role":"authenticated"}';
+select public.set_page_folder_color('00000000-0000-0000-0000-000000000001', '가짜행사/안내', 'teal');
+select is(
+  (select color from public.page_folders where path = '가짜행사/안내'),
+  'teal',
+  '회장단은 / 태그로만 생긴 폴더에도 / 색을 넣을 수 있다'
+);
 
 select * from finish();
 rollback;

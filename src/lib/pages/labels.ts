@@ -34,3 +34,24 @@ export function subfolders(paths: string[], folder: string): string[] {
     ),
   ].sort((a, b) => a.localeCompare(b, "ko"));
 }
+
+// "업무/축제" → "업무". 맨 위 폴더면 ""
+export function parentFolder(path: string): string {
+  return path.split("/").slice(0, -1).join("/");
+}
+
+// 폴더를 옮길 수 있는 곳("" = 맨 위): 지금 있는 곳과 자기 안은 뺀다
+export function canMoveFolder(path: string, to: string): boolean {
+  return to !== parentFolder(path) && (!to || !isInFolder(to, path));
+}
+
+// 중간 폴더까지 모두. "업무/축제"만 있어도 "업무"가 들어간다
+export function allFolders(paths: string[]): string[] {
+  return [
+    ...new Set(
+      paths.flatMap((p) =>
+        p.split("/").map((_, i, all) => all.slice(0, i + 1).join("/")),
+      ),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "ko"));
+}

@@ -10,7 +10,7 @@ import {
 } from "@/lib/actions/result";
 import { requireMember } from "@/lib/auth/session";
 import { templateState } from "@/lib/meetings/ydoc";
-import { folderPath, PAGE_SCOPES, parseTags, type PageScope } from "@/lib/pages/labels";
+import { folderPath, PAGE_SCOPES, parentFolder, parseTags, type PageScope } from "@/lib/pages/labels";
 import { createClient } from "@/lib/supabase/server";
 
 // 페이지 쓰기. 권한과 값 규칙은 DB 함수(create_page·update_page·delete_page)가 다시 검사한다.
@@ -139,7 +139,11 @@ export async function createFolder(
   const supabase = await createClient();
   const { error } = await supabase
     .from("page_folders")
-    .insert({ term_id: membership.termId, path });
+    .insert({
+      term_id: membership.termId,
+      path,
+      color: text(formData, "color") || null,
+    });
   if (error)
     return actionFailure(
       error.code === "23505" ? "이미 있는 폴더입니다." : rpcErrorMessage(error),
@@ -162,6 +166,69 @@ export async function deleteFolder(
     .eq("path", path);
   if (error) return actionFailure(rpcErrorMessage(error));
   if (!count) return actionFailure("폴더를 지울 수 없습니다. 만든 사람과 회장단만 지울 수 있습니다.");
-  const parent = path.split("/").slice(0, -1).join("/");
+  const parent = parentFolder(path);
   redirect(parent ? `/pages?${new URLSearchParams({ tag: parent })}` : "/pages");
+}
+
+// 폴더 이름 바꾸기와 옮기기는 같은 일이다: 안에 든 페이지와 하위 폴더의 경로를 DB가 한 번에 고친다
+export async function moveFolder(from: string, to: string): Promise<ActionState> {
+  const membership = await requireMember("/pages");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_page_folder", {
+    p_term_id: membership.termId,
+    p_from: from,
+    p_to: to,
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("폴더를 옮겼습니다.");
+}
+
+export async function renameFolder(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const path = text(formData, "path");
+  const name = text(formData, "name");
+  if (!name || /[,/]/.test(name))
+    return actionFailure("폴더 이름을 쉼표와 / 없이 적어 주세요.");
+  const result = await moveFolder(path, folderPath(`${parentFolder(path)}/${name}`));
+  return result.status === "success"
+    ? actionSuccess("폴더 이름을 바꿨습니다.")
+    : result;
+}
+
+export async function setFolderColor(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const membership = await requireMember("/pages");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_page_folder_color", {
+    p_term_id: membership.termId,
+    p_path: text(formData, "path"),
+    // 빈 값은 기본색(null). 생성된 타입은 null을 받는다고 적지 않는다
+    p_color: (text(formData, "color") || null) as string,
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess("폴더 색을 바꿨습니다.");
+}
+
+// from·to가 ""이면 맨 위(폴더 없음)
+export async function movePages(
+  ids: string[],
+  from: string,
+  to: string,
+): Promise<ActionState> {
+  await requireMember("/pages");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_pages", {
+    p_page_ids: ids,
+    p_from: from,
+    p_to: to,
+  });
+  if (error) return actionFailure(rpcErrorMessage(error));
+  refresh();
+  return actionSuccess(`페이지 ${ids.length}개를 옮겼습니다.`);
 }
