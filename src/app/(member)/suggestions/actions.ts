@@ -13,7 +13,7 @@ import { requireMember, requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { SUGGESTION_STATUS_ORDER, type SuggestionStatus } from "@/lib/suggestions/labels";
 
-// 건의 제출·철회(작성자)와 처리(배정된 처리자·회장단). 권한은 DB 함수가 검사한다(기획서 7장).
+// 문의 제출·철회(작성자)와 처리(배정된 처리자·회장단). 권한은 DB 함수가 검사한다(기획서 7장).
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -31,7 +31,7 @@ export async function submitSuggestion(_prev: ActionState, formData: FormData): 
   await requireUser("/suggestions/new");
   const title = text(formData, "title");
   const content = text(formData, "content");
-  // 폼을 열 때 만든 요청 번호. 두 번 눌러도 건의는 하나만 생긴다
+  // 폼을 열 때 만든 요청 번호. 두 번 눌러도 문의는 하나만 생긴다
   const requestId = text(formData, "request_id");
   const visibility = text(formData, "visibility") === "PUBLIC" ? "PUBLIC" : "COUNCIL";
 
@@ -57,7 +57,7 @@ export async function withdrawSuggestion(_prev: ActionState, formData: FormData)
   await requireUser("/suggestions");
   const supabase = await createClient();
   const { error } = await supabase.rpc("withdraw_suggestion", { p_suggestion_id: text(formData, "suggestion_id") });
-  return done(error, "건의를 철회했습니다.");
+  return done(error, "문의를 철회했습니다.");
 }
 
 async function handlerContext(formData: FormData) {
@@ -118,11 +118,11 @@ export async function deleteSuggestionMessage(_prev: ActionState, formData: Form
   return done(error, "글을 지웠습니다.");
 }
 
-// 건의 삭제: 회장단 또는 맡은 국의 국장만(DB 함수가 검사). 지운 뒤 처리 목록으로 간다.
+// 문의 삭제: 회장단 또는 맡은 국의 국장만(DB 함수가 검사). 지운 뒤 처리 목록으로 간다.
 export async function deleteSuggestion(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { id, supabase } = await handlerContext(formData);
   const { error } = await supabase.rpc("delete_suggestion", { p_suggestion_id: id });
   if (error) return actionFailure(rpcErrorMessage(error));
   refresh();
-  return actionSuccess("건의를 지웠습니다.");
+  return actionSuccess("문의를 지웠습니다.");
 }

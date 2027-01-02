@@ -89,13 +89,13 @@ export async function createTask(_prev: ActionState, formData: FormData): Promis
   });
   if (error) return actionFailure(rpcErrorMessage(error));
 
-  // 업무 현황의 창에서 만들면 그 화면에 남아 다음 사람에게 이어서 배분한다
+  // 업무 트래커의 창에서 만들면 그 화면에 남아 다음 사람에게 이어서 배분한다
   if (formData.has("stay")) return done(null, "업무를 배분했습니다.");
   refresh();
   redirect(`/tasks/${data.id}`);
 }
 
-// 업무 현황에서 담당자 없는 업무를 배분한다. 오래된 화면에서 눌러 남이 정한 담당자를 덮어쓰지 않게 한 번 더 본다
+// 업무 트래커에서 담당자 없는 업무를 배분한다. 오래된 화면에서 눌러 남이 정한 담당자를 덮어쓰지 않게 한 번 더 본다
 export async function assignTask(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { taskId, supabase } = await taskContext(formData);
   const userIds = formData.getAll("assignee_ids").map(String);

@@ -92,7 +92,7 @@ async function DashboardContent({
       ? sundayOf(weekParam)
       : thisSunday;
   const supabase = await createClient();
-  // 업무·일정 추가와 건의 처리는 국장·회장단만(DB 함수가 다시 검사한다). 국원에게는 버튼·칸을 보이지 않는다
+  // 업무·일정 추가와 문의 처리는 국장·회장단만(DB 함수가 다시 검사한다). 국원에게는 버튼·칸을 보이지 않는다
   const isMember = membership.role === "MEMBER";
   const suggestionScope = handlerFilter(membership, me);
   const summaryTasks = () => {
@@ -164,7 +164,7 @@ async function DashboardContent({
       .neq("status", "ARCHIVED")
       .order("updated_at", { ascending: false })
       .limit(1),
-    // 건의 처리 화면과 같은 범위(회장단 전체, 국장 자기 국·자신에게 배정) 중 아직 끝나지 않은 건. 국원은 부르지 않는다
+    // 문의 처리 화면과 같은 범위(회장단 전체, 국장 자기 국·자신에게 배정) 중 아직 끝나지 않은 건. 국원은 부르지 않는다
     isMember
       ? null
       : (() => {
@@ -250,7 +250,7 @@ async function DashboardContent({
           ...(suggestions
             ? [
                 {
-                  label: "처리할 건의",
+                  label: "처리할 문의",
                   icon: "chat" as IconName,
                   count: suggestions.error ? null : suggestions.count,
                   href: "/council/suggestions",
@@ -320,11 +320,11 @@ async function DashboardContent({
           </Column>
           {suggestions && (
             <Column
-              title="처리할 건의"
+              title="처리할 문의"
               count={suggestions.count}
               failed={!!suggestions.error}
               empty={suggestions.data?.length === 0}
-              emptyText="처리할 건의가 없습니다."
+              emptyText="처리할 문의가 없습니다."
               action={
                 <Link
                   href="/council/suggestions"

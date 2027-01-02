@@ -11,9 +11,9 @@ import { NotificationBell } from "./notification-bell";
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "홈", icon: "home" },
-  { href: "/suggestions/new", label: "건의하기", icon: "edit" },
-  { href: "/suggestions", label: "내 건의", icon: "chat" },
-  { href: "/suggestions/public", label: "모두의 건의", icon: "globe" },
+  { href: "/suggestions/new", label: "문의하기", icon: "edit" },
+  { href: "/suggestions", label: "내 문의", icon: "chat" },
+  { href: "/suggestions/public", label: "모두의 문의", icon: "globe" },
   { href: "/photos", label: "갤러리", icon: "image" },
   { href: "/recruit", label: "학생회 모집", icon: "user" },
 ];

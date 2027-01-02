@@ -12,7 +12,7 @@ import { SUGGESTION_VISIBILITY } from "@/lib/suggestions/labels";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "내 건의",
+  title: "내 문의",
 };
 
 // 로그인한 학생 누구나. 알림이 없으므로 여기서 처리 상태를 확인한다(기획서 13.2절).
@@ -21,15 +21,15 @@ export default function MySuggestionsPage() {
     <div className="space-y-6">
       <PageHeader
         icon="chat"
-        title="내 건의"
-        description="학생회에 남긴 건의와 처리 상태를 확인합니다."
+        title="내 문의"
+        description="학생회에 남긴 문의와 처리 상태를 확인합니다."
       />
       <PageSuspense fallback={<Skeleton className="h-48" />}>
         <MySuggestions />
       </PageSuspense>
-      {/* 건의하기는 이 화면에만 둔다. 목록 박스와 같은 폭으로 바로 아래에 */}
+      {/* 문의하기는 이 화면에만 둔다. 목록 박스와 같은 폭으로 바로 아래에 */}
       <LinkButton href="/suggestions/new" className="min-h-14 w-full text-base">
-        건의하기
+        문의하기
       </LinkButton>
     </div>
   );
@@ -38,7 +38,7 @@ export default function MySuggestionsPage() {
 async function MySuggestions() {
   const me = await requireUser("/suggestions");
   const supabase = await createClient();
-  // 내가 쓴 건의만: 작성자 표는 본인 행만 보인다
+  // 내가 쓴 문의만: 작성자 표는 본인 행만 보인다
   // shortcut: 쪽 나누기 없이 최근 100건. 한 학생이 기수 안에 100건을 넘기면 쪽 이동을 붙인다
   const { data, error } = await supabase
     .from("suggestion_authors")
@@ -50,7 +50,7 @@ async function MySuggestions() {
   const rows = data
     .flatMap((r) => (r.suggestion ? [r.suggestion] : []))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  if (rows.length === 0) return <EmptyState title="아직 건의가 없습니다." />;
+  if (rows.length === 0) return <EmptyState title="아직 문의가 없습니다." />;
 
   return (
     <ul className="workspace-list">

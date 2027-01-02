@@ -14,9 +14,9 @@ const NOTIFICATION_TEXT: Record<string, string> = {
   TASK_CREATED: "새 업무",
   TASK_ASSIGNED: "업무 담당자로 배정됐습니다",
   TASK_REVIEW: "업무 검토 요청",
-  SUGGESTION_SUBMITTED: "새 건의가 접수됐습니다",
-  SUGGESTION_ASSIGNED: "건의가 배정됐습니다",
-  SUGGESTION_STATUS: "내 건의의 처리 상태가 바뀌었습니다",
+  SUGGESTION_SUBMITTED: "새 문의가 접수됐습니다",
+  SUGGESTION_ASSIGNED: "문의가 배정됐습니다",
+  SUGGESTION_STATUS: "내 문의의 처리 상태가 바뀌었습니다",
 };
 
 // 내 알림과 안 읽은 개수. 알림은 수신자에게만, 제목은 RLS로 볼 수 있을 때만 나온다.

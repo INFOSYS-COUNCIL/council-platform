@@ -254,7 +254,7 @@ function NextTerm({
             진행 중인 기수가 됩니다.
           </li>
           <li>
-            처리 중인 건의 {p.open_suggestions}건이 새 기수로 옮겨집니다. 담당
+            처리 중인 문의 {p.open_suggestions}건이 새 기수로 옮겨집니다. 담당
             국은 같은 이름의 국으로 다시 잇고(없으면 비움), 담당자는 비웁니다.
           </li>
           <li>

@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageSuspense } from "@/components/ui/page-suspense";
 
 export const metadata: Metadata = {
-  title: "공개 건의",
+  title: "공개 문의",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,7 +37,7 @@ async function PublicSuggestion({
   const supabase = await createClient();
   const [{ data: s, error }, { data: answers, error: answersError }] =
     await Promise.all([
-      // 공개 건의만 연다. 처리자는 RLS로 다른 건의도 보이므로 공개 여부를 여기서도 확인한다
+      // 공개 문의만 연다. 처리자는 RLS로 다른 문의도 보이므로 공개 여부를 여기서도 확인한다
       supabase
         .from("suggestions")
         .select("id, title, content, status, created_at")
@@ -66,7 +66,7 @@ async function PublicSuggestion({
         actions={<SuggestionStatusBadge status={s.status} />}
       />
       <p>
-        <SecondaryLinkButton icon="arrow-left" href="/suggestions/public">모두의 건의
+        <SecondaryLinkButton icon="arrow-left" href="/suggestions/public">모두의 문의
         </SecondaryLinkButton>
       </p>
       <Section title="내용">
